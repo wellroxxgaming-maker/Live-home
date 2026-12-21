@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Stream Studio — Control Panel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', sans-serif; }
+    body { background: #f9f9f9; color: #0f0f0f; display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* Top Header */
+    header {
+      height: 64px; background: #ffffff; border-bottom: 1px solid #e5e5e5;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px; position: sticky; top: 0; z-index: 100;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+    .brand-icon { background: #cc0000; color: #fff; padding: 4px 8px; border-radius: 6px; font-size: 12px; }
+    .status-pill {
+      display: flex; align-items: center; gap: 8px;
+      background: #e6f4ea; color: #137333; border: 1px solid #ceead6;
+      padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 500;
+    }
+    .dot { width: 8px; height: 8px; background: #137333; border-radius: 50%; }
+
+    /* Main Layout */
+    .layout { display: flex; flex: 1; }
+
+    /* Left Sidebar */
+    aside {
+      width: 250px; background: #ffffff; border-right: 1px solid #e5e5e5;
+      padding: 16px 0; display: flex; flex-direction: column;
+    }
+    .profile-box { text-align: center; padding: 12px 16px 20px; border-bottom: 1px solid #f0f0f0; }
+    .avatar {
+      width: 64px; height: 64px; border-radius: 50%; background: #065fd4; color: #fff;
+      font-size: 22px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 10px;
+    }
+    .profile-box h4 { font-size: 14px; font-weight: 500; }
+    .profile-box p { font-size: 12px; color: #606060; margin-top: 2px; }
+    nav { margin-top: 8px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 12px; padding: 12px 24px;
+      font-size: 14px; color: #606060; cursor: pointer; font-weight: 500;
+      border-left: 3px solid transparent; transition: 0.15s;
+    }
+    .nav-item:hover { background: #f2f2f2; color: #0f0f0f; }
+    .nav-item.active { background: #f9f9f9; color: #cc0000; border-left-color: #cc0000; }
+
+    /* Content Area */
+    main { flex: 1; padding: 28px 32px; overflow-y: auto; max-width: 1100px; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .page-title { font-size: 22px; font-weight: 500; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+
+    /* Buttons */
+    .btn {
+      border: none; padding: 9px 18px; border-radius: 4px; font-size: 13px;
+      font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-primary { background: #065fd4; color: #fff; }
+    .btn-primary:hover { background: #054cb0; }
+    .btn-google {
+      background: #ffffff; color: #3c4043; border: 1px solid #dadce0;
+      padding: 10px 20px; font-weight: 500; box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+    .btn-google:hover { background: #f8f9fa; }
+    .btn-kick { background: #53fc18; color: #000; font-weight: 700; }
+
+    /* Cards & Grid */
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-bottom: 24px; }
+    .card {
+      background: #ffffff; border: 1px solid #e5e5e5; border-radius: 8px;
+      padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+    }
+    .card h3 { font-size: 15px; font-weight: 500; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+    .stat-num { font-size: 26px; font-weight: 700; color: #0f0f0f; margin-top: 6px; }
+    .stat-sub { font-size: 12px; color: #606060; margin-top: 4px; }
+    .badge { font-size: 11px; padding: 3px 8px; border-radius: 4px; font-weight: 500; background: #e6f4ea; color: #137333; }
+    .badge.gray { background: #f1f3f4; color: #5f6368; }
+
+    /* Forms */
+    label { display: block; font-size: 12px; color: #606060; margin-bottom: 6px; font-weight: 500; }
+    input[type="text"], input[type="password"], select {
+      width: 100%; padding: 10px 12px; border: 1px solid #ccc; border-radius: 4px;
+      font-size: 13px; margin-bottom: 14px; outline: none; background: #fff;
+    }
+    input:focus, select:focus { border-color: #065fd4; }
+    .hint { font-size: 12px; color: #606060; margin-bottom: 14px; line-height: 1.5; }
+
+    .toggle-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 0; border-bottom: 1px solid #f0f0f0; font-size: 14px;
+    }
+    .toggle-row:last-child { border-bottom: none; }
+
+    .chat-log {
+      height: 220px; overflow-y: auto; border: 1px solid #e5e5e5; border-radius: 6px;
+      padding: 12px; background: #fafafa; font-size: 13px; line-height: 1.6;
+    }
+    .chat-entry { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #eee; }
+    .chat-user { font-weight: 700; color: #065fd4; }
+    .chat-ai { font-weight: 500; color: #137333; display: block; margin-top: 2px; }
+
+    @media (max-width: 768px) {
+      aside { width: 100%; flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid #e5e5e5; padding: 0; }
+      .profile-box { display: none; }
+      nav { display: flex; margin: 0; }
+      .nav-item { padding: 12px 14px; white-space: nowrap; border-left: none; border-bottom: 3px solid transparent; }
+      .nav-item.active { border-bottom-color: #cc0000; }
+      .layout { flex-direction: column; }
+      main { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <span class="brand-icon">STUDIO</span>
+      <span>AI Stream Studio</span>
+    </div>
+    <div class="status-pill">
+      <span class="dot"></span>
+      <span>Ready for 24×7 Stream</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside>
+      <div class="profile-box">
+        <div class="avatar">WR</div>
+        <h4>Well ROXX Gaming</h4>
+        <p>Private Control Panel</p>
+      </div>
+      <nav>
+        <div class="nav-item active" onclick="showTab('dashboard', this)">Dashboard</div>
+        <div class="nav-item" onclick="showTab('drive', this)">4-Batch Drive Videos</div>
+        <div class="nav-item" onclick="showTab('accounts', this)">Accounts & Streaming</div>
+        <div class="nav-item" onclick="showTab('ai', this)">AI Voice & Commentary</div>
+        <div class="nav-item" onclick="showTab('chat', this)">Live Chat Monitor</div>
+        <div class="nav-item" onclick="showTab('music', this)">Music Library</div>
+      </nav>
+    </aside>
+
+    <main>
+      <!-- 1. DASHBOARD -->
+      <div id="dashboard" class="section active">
+        <div class="page-title">
+          <span>Dashboard Overview</span>
+          <button class="btn btn-primary" onclick="saveConfig()">Save All Settings</button>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <h3>Active Schedule</h3>
+            <div class="stat-num">4 Batches</div>
+            <div class="stat-sub">6 Hours each • Auto-loop 24/7</div>
+          </div>
+          <div class="card">
+            <h3>Commentary Language</h3>
+            <div class="stat-num">English</div>
+            <div class="stat-sub">Multi-language chat → English reply</div>
+          </div>
+          <div class="card">
+            <h3>Voice Mode</h3>
+            <div class="stat-num">Auto</div>
+            <div class="stat-sub">Boy / Girl driver detection</div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Quick Checklist</h3>
+          <div class="toggle-row"><span>1. Connect Google Drive video links (4 Batches)</span><span class="badge gray">Pending</span></div>
+          <div class="toggle-row"><span>2. Connect YouTube (OAuth) & Kick</span><span class="badge gray">Pending</span></div>
+          <div class="toggle-row"><span>3. Add GEMINI_API_KEY in GitHub Secrets</span><span class="badge">Done</span></div>
+        </div>
+      </div>
+
+      <!-- 2. GOOGLE DRIVE 4-BATCH VIDEOS -->
+      <div id="drive" class="section">
+        <div class="page-title">
+          <span>Google Drive — 4-Batch Videos</span>
+          <button class="btn btn-primary" onclick="saveConfig()">Save Links</button>
+        </div>
+        <div class="card">
+          <h3>Connect Your Google Drive Folder / Videos</h3>
+          <p class="hint">Paste the shareable Google Drive links for each 6-hour video. Save these same links as <strong>BATCH_1_URL</strong> to <strong>BATCH_4_URL</strong> in GitHub Secrets so the automated stream runner can download them.</p>
+          <label>Batch 1 — First_6_Hours.mp4 (06:00 AM – 12:00 PM IST)</label>
+          <input type="text" id="b1" placeholder="https://drive.google.com/file/d/..." />
+
+          <label>Batch 2 — Second_6_Hours.mp4 (12:00 PM – 06:00 PM IST)</label>
+          <input type="text" id="b2" placeholder="https://drive.google.com/file/d/..." />
+
+          <label>Batch 3 — Third_6_Hours.mp4 (06:00 PM – 12:00 AM IST)</label>
+          <input type="text" id="b3" placeholder="https://drive.google.com/file/d/..." />
+
+          <label>Batch 4 — Fourth_6_Hours.mp4 (12:00 AM – 06:00 AM IST)</label>
+          <input type="text" id="b4" placeholder="https://drive.google.com/file/d/..." />
+        </div>
+      </div>
+
+      <!-- 3. ACCOUNTS & STREAMING (YOUTUBE OAUTH + KICK) -->
+      <div id="accounts" class="section">
+        <div class="page-title">
+          <span>Accounts & Streaming Platforms</span>
+        </div>
+        <div class="card">
+          <h3>YouTube Live (Recommended: OAuth Login) <span class="badge">Chat + Subs</span></h3>
+          <p class="hint">Using <strong>Continue with Google (OAuth 2.0)</strong> lets the bot safely read Live Chat and detect new subscribers without storing your Google password.</p>
+          <button class="btn btn-google" onclick="alert('To activate real Google login, add your OAuth Client ID from Google Cloud Console.')">
+            Continue with Google
+          </button>
+          <div style="margin-top: 18px;">
+            <label>Fallback YouTube Stream Key (RTMP)</label>
+            <input type="password" id="ytKey" placeholder="xxxx-xxxx-xxxx-xxxx-xxxx" />
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Kick Live Connection <span class="badge gray">Optional</span></h3>
+          <p class="hint">Enter your Kick RTMP Stream Key for video output and your Kick Channel Username so the bot can read chat messages.</p>
+          <label>Kick Channel Username</label>
+          <input type="text" id="kickUser" placeholder="e.g. g-e-o-r-g-u-rex" />
+          <label>Kick Stream Key (from Creator Dashboard)</label>
+          <input type="password" id="kickKey" placeholder="sk_us-west-2_..." />
+          <button class="btn btn-kick" onclick="saveConfig()">Connect Kick</button>
+        </div>
+      </div>
+
+      <!-- 4. AI VOICE & COMMENTARY -->
+      <div id="ai" class="section">
+        <div class="page-title">
+          <span>AI Voice & Commentary Settings</span>
+          <button class="btn btn-primary" onclick="saveConfig()">Save Settings</button>
+        </div>
+        <div class="card">
+          <h3>Voice & Pacing</h3>
+          <label>Stream Commentary Language</label>
+          <select id="lang">
+            <option value="en" selected>English (Global Audience)</option>
+            <option value="ml">Malayalam</option>
+          </select>
+
+          <label>Driver Gender Voice Switching</label>
+          <select id="voiceMode">
+            <option value="auto" selected>Auto Detect (Boy = Male Voice / Girl = Female Voice)</option>
+            <option value="male">Always Male (en-US-ChristopherNeural)</option>
+            <option value="female">Always Female (en-US-JennyNeural)</option>
+          </select>
+
+          <div class="toggle-row">
+            <span>Natural Gap / Silence (15–30 seconds between comments)</span>
+            <input type="checkbox" checked />
+          </div>
+          <div class="toggle-row">
+            <span>Mention truck brand, cargo, weather & overtaking cars</span>
+            <input type="checkbox" checked />
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. LIVE CHAT MONITOR -->
+      <div id="chat" class="section">
+        <div class="page-title">
+          <span>Live Chat & AI Moderation</span>
+        </div>
+        <div class="card">
+          <h3>Real-Time Multi-Language → English Reply</h3>
+          <div class="chat-log">
+            <div class="chat-entry">
+              <span class="chat-user">Saneesh:</span> ഹായ് ബ്രോ, സുഖമാണോ?
+              <span class="chat-ai">AI Host (EN): "Hey Saneesh bro! How are you doing? Hope you're enjoying the drive!"</span>
+            </div>
+            <div class="chat-entry">
+              <span class="chat-user">Carlos_MX:</span> Hola amigo, buen camión!
+              <span class="chat-ai">AI Host (EN): "Hey Carlos! Thanks man, appreciate you tuning in from Mexico!"</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. MUSIC LIBRARY -->
+      <div id="music" class="section">
+        <div class="page-title">
+          <span>Background Music Library</span>
+        </div>
+        <div class="card">
+          <h3>GitHub <code>music/</code> Folder</h3>
+          <p class="hint">Upload your MP3 tracks to the <strong>music/</strong> folder in your private GitHub repository. The engine will automatically play them softly during long highway cruising.</p>
+          <div class="toggle-row">
+            <span>Smart Ducking (Auto-lower music when AI or video audio speaks)</span>
+            <input type="checkbox" checked />
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function showTab(tabId, el) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    function saveConfig() {
+      const data = {
+        b1: document.getElementById('b1').value,
+        b2: document.getElementById('b2').value,
+        b3: document.getElementById('b3').value,
+        b4: document.getElementById('b4').value,
+        kickUser: document.getElementById('kickUser').value
+      };
+      localStorage.setItem('ai_stream_config', JSON.stringify(data));
+      alert('Saved in browser! Remember to copy your Drive URLs & Stream Keys into GitHub Secrets for the automated 24x7 runner.');
+    }
+
+    window.onload = () => {
+      const saved = JSON.parse(localStorage.getItem('ai_stream_config') || '{}');
+      if (saved.b1) document.getElementById('b1').value = saved.b1;
+      if (saved.b2) document.getElementById('b2').value = saved.b2;
+      if (saved.b3) document.getElementById('b3').value = saved.b3;
+      if (saved.b4) document.getElementById('b4').value = saved.b4;
+      if (saved.kickUser) document.getElementById('kickUser').value = saved.kickUser;
+    };
+  </script>
+</body>
+</html>
