@@ -70,3 +70,87 @@ export default {
     );
   }
 };
+export async function handleLiveChatTick(request, env) {
+  const { accessToken, liveChatId, pageToken = "", commands = {}, spamConfig = {} } = await request.json();
+  if (!accessToken || !liveChatId) {
+    return Response.json({ ok: false, error: "missing_oauth_or_chat_id" }, { status: 400 });
+  }
+
+  const qs = new URLSearchParams({
+    liveChatId,
+    part: "snippet,authorDetails",
+    maxResults: "50"
+  });
+  if (pageToken) qs.set("pageToken", pageToken);
+
+  const listRes = await fetch(
+    `https://www.googleapis.com/youtube/v3/liveChat/messages?${qs.toString()}`,
+    { headers: { Authorization: `Bearer ${accessToken}` } }
+  );
+  const data = await listRes.json();
+  if (!listRes.ok) {
+    return Response.json({ ok: false, error: "yt_poll_failed", details: data }, { status: 502 });
+  }
+
+  const replies = [];
+  for (const item of data.items || []) {
+    const text = (item.snippet?.displayMessage || "").trim();
+    const author = item.authorDetails?.displayName || "Viewer";
+    const cmdKey = text.split(/\s+/)[0]?.toLowerCase();
+
+    if (spamConfig.blockLinks && /(https?:\/\/|www\.)/i.test(text)) {
+      replies.push({ author, action: "DELETE_OR_TIMEOUT", reason: "link_blocked" });
+      continue;
+    }
+
+    if (cmdKey && commands[cmdKey]) {
+      const replyText = `@${author} ${commands[cmdKey]}`;
+      await fetch("https://www.googleapis.com/youtube/v3/liveChat/messages?part=snippet", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          snippet: {
+            liveChatId,
+            type: "textMessageEvent",
+            textMessageDetails: { messageText: replyText }
+          }
+        })
+      });
+      replies.push({ author, action: "REPLIED", text: replyText });
+    }
+  }
+
+  return Response.json({
+    ok: true,
+    pollIntervalMs: data.pollingIntervalMillis || 5000,
+    nextPageToken: data.nextPageToken || null,
+    replies
+  });
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const cors = {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization"
+    };
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: cors });
+    }
+
+    if (url.pathname === "/livechat/tick" && request.method === "POST") {
+      const res = await handleLiveChatTick(request, env);
+      const headers = new Headers(res.headers);
+      Object.entries(cors).forEach(([k, v]) => headers.set(k, v));
+      return new Response(res.body, { status: res.status, headers });
+    }
+
+    return Response.json({ ok: true, service: "creatorhomehub-worker" }, { headers: cors });
+  }
+};
