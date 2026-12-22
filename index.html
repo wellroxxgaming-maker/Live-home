@@ -1,1306 +1,457 @@
 <!DOCTYPE html>
-<html lang="ml">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WELL ROXX STUDIO — Core + Multi-Overlay Engine v4</title>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="https://apis.google.com/js/api.js" async defer></script>
+  <title>Stream Studio Hub</title>
   <style>
     :root {
-      --bg: #070910;
-      --panel: #0e1320;
-      --card: #151b2d;
-      --elev: #1d253d;
-      --border: #2b3657;
-      --text: #f4f7fd;
-      --muted: #98a6c4;
-      --accent: #ff2a3c;
-      --accent-soft: rgba(255, 42, 60, 0.16);
-      --cyan: #00d4ff;
-      --purple: #9b6bff;
-      --green: #1fd18b;
-      --amber: #ffae2b;
-      --radius: 14px;
+      --bg: #0b0d12;
+      --panel: #141821;
+      --panel-2: #1c2230;
+      --text: #eef1f7;
+      --muted: #98a2b3;
+      --accent: #f5b301; /* Yellow-Black theme */
+      --accent-2: #ff5722;
+      --border: #262d3d;
+      --ok: #22c55e;
+      --danger: #ef4444;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; }
-    body {
-      background: radial-gradient(circle at 15% 10%, rgba(155, 107, 255, 0.14), transparent 36%),
-                  radial-gradient(circle at 85% 20%, rgba(0, 212, 255, 0.1), transparent 38%),
-                  var(--bg);
-      color: var(--text);
-      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
-      min-height: 100vh;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
 
-    body.overlay-mode {
-      background: transparent !important;
-      overflow: hidden;
-    }
-
-    /* Main Shell */
-    .shell {
-      display: grid;
-      grid-template-columns: 266px 1fr;
-      min-height: 100vh;
-    }
-    body.overlay-mode .shell { display: none !important; }
-
-    .sidebar {
-      background: var(--panel);
-      border-right: 1px solid var(--border);
-      padding: 18px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      overflow-y: auto;
-    }
-
-    .brand {
-      padding: 12px;
-      border-radius: var(--radius);
-      background: var(--card);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, var(--accent), var(--purple));
-      display: grid;
-      place-items: center;
-      font-weight: 900;
-      font-size: 0.96rem;
-    }
-
-    .brand strong { font-size: 0.96rem; display: block; }
-    .brand small { color: var(--muted); font-size: 0.74rem; }
-
-    .nav { display: flex; flex-direction: column; gap: 4px; }
-    .nav button {
-      width: 100%;
-      text-align: left;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--muted);
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .nav button .nav-left { display: flex; align-items: center; gap: 9px; }
-    .nav button:hover { background: var(--card); color: var(--text); }
-    .nav button.active {
-      background: var(--accent-soft);
-      border-color: rgba(255, 42, 60, 0.48);
-      color: #fff;
-    }
-
-    .badge {
-      font-size: 0.68rem;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: var(--elev);
-      color: var(--muted);
-      border: 1px solid var(--border);
-    }
-    .badge.ok {
-      color: var(--green);
-      border-color: rgba(31, 209, 139, 0.45);
-      background: rgba(31, 209, 139, 0.14);
-    }
-
-    .main { display: flex; flex-direction: column; min-width: 0; }
+    /* Top Bar */
     .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding: 14px 22px;
-      background: rgba(14, 19, 32, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 25;
+      position: sticky; top: 0; z-index: 50;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px; background: rgba(11,13,18,0.92);
+      border-bottom: 1px solid var(--border); backdrop-filter: blur(8px);
     }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 0.3px; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+    .icon-btn {
+      background: var(--panel); color: var(--text); border: 1px solid var(--border);
+      width: 38px; height: 38px; border-radius: 10px; font-size: 20px; cursor: pointer;
+      display: grid; place-items: center;
+    }
+    .icon-btn:active { transform: scale(0.96); }
 
-    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .btn {
-      padding: 9px 14px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--elev);
-      color: var(--text);
-      font-weight: 600;
-      font-size: 0.84rem;
-      cursor: pointer;
-      transition: 0.16s ease;
-    }
-    .btn:hover:not(:disabled) { border-color: #5b6ea6; transform: translateY(-1px); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn.primary { background: linear-gradient(135deg, #ff2a3c, #c81124); border-color: transparent; color: #fff; }
-    .btn.success {
-      background: rgba(31, 209, 139, 0.16);
-      border-color: rgba(31, 209, 139, 0.45);
-      color: var(--green);
-    }
-    .btn.danger {
-      background: rgba(255, 42, 60, 0.15);
-      border-color: rgba(255, 42, 60, 0.45);
-      color: #ff8a94;
-    }
-
-    .content {
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      max-width: 1420px;
-      width: 100%;
-    }
-
-    .panel { display: none; flex-direction: column; gap: 16px; }
-    .panel.active { display: flex; }
-
+    /* Layout */
+    .container { max-width: 960px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px;
     }
+    .card h2 { font-size: 1.05rem; color: var(--accent); }
+    .card p, .muted { font-size: 0.88rem; color: var(--muted); line-height: 1.45; }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    /* Controls */
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .btn {
+      background: var(--accent); color: #111; border: none; border-radius: 10px;
+      padding: 10px 14px; font-weight: 700; font-size: 0.88rem; cursor: pointer;
+    }
+    .btn-secondary {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 14px; font-weight: 600; font-size: 0.88rem; cursor: pointer;
+    }
+    .btn-danger { background: var(--danger); color: #fff; border: none; border-radius: 10px; padding: 8px 12px; font-weight: 600; cursor: pointer; }
+    input, select, textarea {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 0.9rem;
+    }
+    textarea { min-height: 84px; resize: vertical; }
+    label { font-size: 0.8rem; color: var(--muted); display: block; margin-bottom: 4px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 720px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
 
-    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
-    .field label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    /* Status Pill */
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.78rem;
+      background: var(--panel-2); border: 1px solid var(--border);
+    }
+    .pill.ok { border-color: rgba(34,197,94,0.4); color: var(--ok); }
 
-    input[type="text"],
-    input[type="url"],
-    input[type="number"],
-    input[type="color"],
-    select,
-    textarea {
-      width: 100%;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      color: var(--text);
-      padding: 9px 12px;
-      font-size: 0.88rem;
-      outline: none;
+    /* 3-Dot Side Drawer */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 90;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
     }
-    textarea { min-height: 76px; resize: vertical; }
-
-    .slot {
-      min-height: 110px;
-      border: 1px dashed var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      background: var(--panel);
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .drawer {
+      position: fixed; top: 0; right: -320px; width: min(300px, 86vw); height: 100vh;
+      background: var(--panel); border-left: 1px solid var(--border); z-index: 100;
+      padding: 16px; display: flex; flex-direction: column; gap: 12px;
+      transition: right 0.24s ease; overflow-y: auto;
     }
-
-    .log {
-      background: #06080d;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      font-family: ui-monospace, SFMono-Regular, monospace;
-      font-size: 0.78rem;
-      color: #b7c3db;
-      max-height: 250px;
-      overflow-y: auto;
-      white-space: pre-wrap;
+    .drawer.open { right: 0; }
+    .drawer-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .nav-item {
+      width: 100%; text-align: left; background: var(--panel-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px;
+      font-size: 0.9rem; cursor: pointer; display: flex; align-items: center; gap: 10px;
     }
-
-    .notice {
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      border: 1px solid var(--border);
-      background: var(--panel);
-      display: none;
+    .nav-item:hover { border-color: var(--accent); }
+    .section { display: none; }
+    .section.active { display: flex; flex-direction: column; gap: 16px; }
+    .music-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
     }
-    .notice.show { display: block; }
-    .notice.err { border-color: rgba(255, 42, 60, 0.5); color: #ff9ba3; }
-    .notice.ok { border-color: rgba(31, 209, 139, 0.5); color: #7bf0be; }
-
-    /* Overlay Stack List inside Studio */
-    .layer-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
-    .layer-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      font-size: 0.84rem;
-    }
-    .layer-row.selected { border-color: var(--cyan); }
-
-    /* Preset Cards (Inspired by Animated Stream Overlays & Alerts) */
-    .preset-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .preset-card {
-      border-radius: 12px;
-      padding: 12px;
-      border: 1px solid var(--border);
-      cursor: pointer;
-      background: linear-gradient(135deg, rgba(155, 107, 255, 0.22), rgba(0, 212, 255, 0.12));
-      transition: 0.15s ease;
-    }
-    .preset-card:hover { border-color: var(--cyan); transform: translateY(-2px); }
-    .preset-card strong { display: block; font-size: 0.85rem; }
-    .preset-card small { color: var(--muted); font-size: 0.72rem; }
-
-    /* 16:9 Preview & Fullscreen Streamlabs Overlay */
-    .preview-wrap {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: #070912;
-    }
-
-    #overlaySurface {
-      display: none;
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      overflow: hidden;
-      z-index: 9999;
-    }
-    body.overlay-mode #overlaySurface { display: block !important; }
-
-    .ov-root {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      color: #fff;
-    }
-
-    .ov-layer {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-    }
-
-    .ov-theme-forcefield {
-      background: radial-gradient(circle at 50% 20%, rgba(138, 66, 255, 0.55), rgba(14, 18, 42, 0.94) 72%);
-      animation: forcePulse 5s ease-in-out infinite;
-    }
-    .ov-theme-neon {
-      background: linear-gradient(125deg, #090c1a, #260d2d, #092c3e);
-      background-size: 300% 300%;
-      animation: neonShift 9s ease infinite;
-    }
-    .ov-theme-knockout {
-      background: radial-gradient(circle at top right, rgba(255, 42, 160, 0.5), rgba(74, 24, 158, 0.92));
-    }
-    @keyframes forcePulse {
-      0%, 100% { filter: hue-rotate(0deg) brightness(1); }
-      50% { filter: hue-rotate(24deg) brightness(1.12); }
-    }
-    @keyframes neonShift {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-
-    .ov-video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .ov-hud {
-      position: relative;
-      z-index: 50;
-      width: 100%;
-      height: 100%;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .ov-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .ov-brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 16px;
-      border-radius: 999px;
-      background: rgba(9, 13, 24, 0.78);
-      border: 1px solid rgba(0, 212, 255, 0.45);
-      box-shadow: 0 0 22px rgba(155, 107, 255, 0.35);
-    }
-
-    .ov-brand img {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid var(--ov-accent, #00d4ff);
-    }
-
-    .ov-scene-pill {
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: var(--ov-accent, #ff2a3c);
-      font-weight: 800;
-      font-size: 0.76rem;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-    }
-
-    .ov-center {
-      margin: auto;
-      text-align: center;
-      padding: 26px 34px;
-      border-radius: 20px;
-      background: rgba(11, 15, 30, 0.78);
-      border: 2px solid rgba(155, 107, 255, 0.55);
-      box-shadow: 0 0 38px rgba(0, 212, 255, 0.25);
-      max-width: 720px;
-    }
-
-    .ov-center img {
-      width: 96px;
-      height: 96px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 3px solid var(--ov-accent, #00d4ff);
-      margin-bottom: 12px;
-    }
-
-    .ov-alert-popup {
-      position: absolute;
-      top: 18%;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 80;
-      padding: 16px 28px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, rgba(124, 38, 255, 0.92), rgba(14, 212, 255, 0.88));
-      border: 2px solid #fff;
-      font-weight: 800;
-      font-size: 1.15rem;
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6);
-      display: none;
-      animation: alertPop 0.35s ease;
-    }
-    .ov-alert-popup.show { display: block; }
-    @keyframes alertPop {
-      from { transform: translate(-50%, -18px) scale(0.92); opacity: 0; }
-      to { transform: translate(-50%, 0) scale(1); opacity: 1; }
-    }
-
-    .ov-chat {
-      position: absolute;
-      right: 22px;
-      bottom: 72px;
-      width: min(350px, 84vw);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      z-index: 60;
-    }
-
-    .ov-chat-msg {
-      padding: 8px 12px;
-      border-radius: 10px;
-      background: rgba(9, 13, 24, 0.84);
-      border-left: 3px solid var(--ov-accent, #00d4ff);
-      font-size: 0.84rem;
-    }
-
-    .ov-ticker {
-      padding: 9px 16px;
-      border-radius: 12px;
-      background: rgba(9, 13, 24, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      font-size: 0.84rem;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .scene-row { display: flex; gap: 7px; flex-wrap: wrap; }
-    .scene-btn {
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--panel);
-      color: var(--muted);
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .scene-btn.active { border-color: var(--accent); background: var(--accent-soft); color: #fff; }
-
-    @media (max-width: 900px) {
-      .shell { grid-template-columns: 1fr; }
-      .sidebar { position: static; height: auto; }
+    .output-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; font-size: 0.86rem; white-space: pre-wrap; color: #dbeafe;
     }
   </style>
 </head>
 <body>
 
-  <div class="shell">
-    <aside class="sidebar">
-      <div class="brand">
-        <div class="brand-icon">WR</div>
-        <div>
-          <strong>WELL ROXX STUDIO</strong>
-          <small id="buildMeta">Core v4 • Auto-Wire</small>
-        </div>
-      </div>
-
-      <nav class="nav" id="navList">
-        <button class="active" data-panel="core">
-          <span class="nav-left"><span>⚡</span><span>Core & Auth</span></span>
-          <span class="badge" id="authBadge">Guest</span>
-        </button>
-        <button data-panel="overlay">
-          <span class="nav-left"><span>🎬</span><span>Overlay Stack</span></span>
-          <span class="badge ok" id="layerBadge">2</span>
-        </button>
-        <button data-panel="livechat">
-          <span class="nav-left"><span>💬</span><span>Live Chat Hooks</span></span>
-          <span class="badge" id="chatHookBadge">0</span>
-        </button>
-        <button data-panel="modules">
-          <span class="nav-left"><span>🧩</span><span>Module Slots</span></span>
-          <span class="badge" id="modBadge">0</span>
-        </button>
-        <button data-panel="connectors">
-          <span class="nav-left"><span>🔌</span><span>Platforms</span></span>
-          <span class="badge">Standby</span>
-        </button>
-      </nav>
-
-      <div class="card" style="margin-top:auto;padding:12px;font-size:0.78rem;color:var(--muted);">
-        <div>Auto-Wire Bus: <strong>Active</strong></div>
-        <div id="busStatus" style="margin-top:4px;">Ready for dynamic modules</div>
-      </div>
-    </aside>
-
-    <div class="main">
-      <header class="topbar">
-        <div>
-          <h1 id="panelTitle" style="font-size:1.15rem;">Core & Auth</h1>
-          <small style="color:var(--muted);">Real OAuth, Auto-Nav Module Hooks, and Stackable Streamlabs Overlay</small>
-        </div>
-        <div class="actions">
-          <button class="btn primary" id="btnLogin" disabled>Google Login</button>
-          <button class="btn danger" id="btnLogout" style="display:none;">Logout</button>
-          <button class="btn" id="btnRebuild">Rebuild / Reload Modules</button>
-        </div>
-      </header>
-
-      <main class="content">
-        <div id="notice" class="notice"></div>
-
-        <!-- CORE PANEL -->
-        <section id="panel-core" class="panel active">
-          <div class="grid-3">
-            <div class="card">
-              <small style="color:var(--muted);">Authenticated Channel</small>
-              <h2 id="chTitle" style="margin-top:6px;">Not connected</h2>
-              <div id="chMeta" style="color:var(--muted);font-size:0.84rem;margin-top:4px;">Sign in with Google to load live channel stats.</div>
-            </div>
-            <div class="card">
-              <small style="color:var(--muted);">Subscribers</small>
-              <h2 id="chSubs" style="margin-top:6px;">—</h2>
-            </div>
-            <div class="card">
-              <small style="color:var(--muted);">Total Views</small>
-              <h2 id="chViews" style="margin-top:6px;">—</h2>
-            </div>
-          </div>
-
-          <div class="card">
-            <h3 style="font-size:0.95rem;margin-bottom:10px;">System, Hook & Rebuild Log</h3>
-            <div class="log" id="hookLog"></div>
-          </div>
-        </section>
-
-        <!-- OVERLAY STACK & STUDIO -->
-        <section id="panel-overlay" class="panel">
-          <div class="grid-2">
-            <div class="card">
-              <h3 style="font-size:1rem;margin-bottom:10px;">Animated Theme Presets</h3>
-              <div class="preset-grid">
-                <div class="preset-card" data-preset="forcefield">
-                  <strong>Force Field</strong>
-                  <small>Purple/Cyan animated alerts</small>
-                </div>
-                <div class="preset-card" data-preset="neon">
-                  <strong>Neon Cyber</strong>
-                  <small>Animated gradient + HUD</small>
-                </div>
-                <div class="preset-card" data-preset="knockout">
-                  <strong>Knockout Alerts</strong>
-                  <small>Sub / SuperChat / Member</small>
-                </div>
-              </div>
-
-              <div class="field">
-                <label>Scene Mode</label>
-                <div class="scene-row" id="sceneButtons">
-                  <button class="scene-btn active" data-scene="starting">Starting</button>
-                  <button class="scene-btn" data-scene="live">Live + Chat</button>
-                  <button class="scene-btn" data-scene="ending">Ending</button>
-                  <button class="scene-btn" data-scene="brb">BRB</button>
-                </div>
-              </div>
-
-              <div class="grid-2">
-                <div class="field">
-                  <label for="ovName">Channel / Display Name</label>
-                  <input type="text" id="ovName" value="WELL ROXX GAMING" />
-                </div>
-                <div class="field">
-                  <label for="ovAccent">Accent Color</label>
-                  <input type="color" id="ovAccent" value="#00d4ff" />
-                </div>
-              </div>
-
-              <div class="field">
-                <label for="ovSubtitle">Center Headline</label>
-                <input type="text" id="ovSubtitle" value="Starting Soon — Lock in your squad!" />
-              </div>
-
-              <div class="field">
-                <label for="ovTicker">Bottom Ticker</label>
-                <input type="text" id="ovTicker" value="Subscribe • SuperChat • Member Alerts Active" />
-              </div>
-
-              <div class="grid-2">
-                <div class="field">
-                  <label for="ovLogoFile">Upload Logo</label>
-                  <input type="file" id="ovLogoFile" accept="image/*" />
-                </div>
-                <div class="field">
-                  <label for="ovPhotoFile">Upload Host Photo</label>
-                  <input type="file" id="ovPhotoFile" accept="image/*" />
-                </div>
-              </div>
-
-              <div class="grid-2">
-                <div class="field">
-                  <label for="ovLogoUrl">Logo URL (Streamlabs)</label>
-                  <input type="url" id="ovLogoUrl" placeholder="https://.../logo.png" />
-                </div>
-                <div class="field">
-                  <label for="ovPhotoUrl">Host Photo URL (Streamlabs)</label>
-                  <input type="url" id="ovPhotoUrl" placeholder="https://.../photo.png" />
-                </div>
-              </div>
-
-              <div class="field">
-                <label for="ovVideoUrl">Animated Background Video URL (.mp4/.webm)</label>
-                <input type="url" id="ovVideoUrl" placeholder="https://.../animated-bg.mp4" />
-              </div>
-
-              <hr style="border:0;border-top:1px solid var(--border);margin:14px 0;" />
-
-              <h3 style="font-size:0.95rem;margin-bottom:8px;">Add New Overlay Layer (Stacked on Top)</h3>
-              <div class="grid-2">
-                <div class="field">
-                  <label for="newLayerType">Layer Type</label>
-                  <select id="newLayerType">
-                    <option value="alert-banner">Animated Alert Banner</option>
-                    <option value="video-loop">Video Loop Layer</option>
-                    <option value="chat-feed">Live Chat Feed</option>
-                    <option value="custom-html">Custom Text / Badge</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="newLayerText">Label / Content</label>
-                  <input type="text" id="newLayerText" placeholder="e.g. Squad Goal: 100/200" />
-                </div>
-              </div>
-              <div class="actions">
-                <button class="btn success" id="btnAddLayer">+ Add Layer On Top</button>
-                <button class="btn primary" id="btnCopyUrl">Copy Streamlabs URL</button>
-                <button class="btn" id="btnOpenOverlay">Open Overlay</button>
-              </div>
-
-              <div class="layer-list" id="layerStackList"></div>
-
-              <div class="field" style="margin-top:12px;">
-                <label for="ovUrlOut">Streamlabs / OBS Browser Source URL</label>
-                <textarea id="ovUrlOut" readonly></textarea>
-              </div>
-            </div>
-
-            <div class="card">
-              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-                <h3 style="font-size:1rem;">Live Stacked Preview (16:9)</h3>
-                <div class="actions">
-                  <button class="btn" id="btnTestSub">Test Sub Alert</button>
-                  <button class="btn" id="btnTestSuper">Test SuperChat</button>
-                  <button class="btn" id="btnTestMember">Test Member</button>
-                </div>
-              </div>
-              <div class="preview-wrap" id="previewMount"></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- LIVE CHAT HOOKS -->
-        <section id="panel-livechat" class="panel">
-          <div class="card">
-            <h3 style="font-size:0.95rem;margin-bottom:8px;">Live Chat Connection Hook</h3>
-            <div class="slot" id="slot-livechat">
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-                <input type="text" id="liveChatIdInput" placeholder="Paste YouTube liveChatId..." style="flex:1;min-width:220px;" />
-                <button class="btn primary" id="btnBindLiveChat">Bind Live Chat</button>
-              </div>
-              <div id="liveChatStatus" style="font-size:0.82rem;color:var(--muted);">Waiting for Google Login + liveChatId.</div>
-            </div>
-          </div>
-        </section>
-
-        <!-- MODULE SLOTS -->
-        <section id="panel-modules" class="panel">
-          <div class="card">
-            <h3 style="font-size:0.95rem;margin-bottom:10px;">Auto-Wired Module Slots</h3>
-            <div class="grid-3">
-              <div class="slot" id="slot-analytics">Analytics module slot</div>
-              <div class="slot" id="slot-moderation">Moderation module slot</div>
-              <div class="slot" id="slot-ai">AI Studio module slot</div>
-            </div>
-          </div>
-        </section>
-
-        <!-- CONNECTORS -->
-        <section id="panel-connectors" class="panel">
-          <div class="card">
-            <h3 style="font-size:0.95rem;margin-bottom:10px;">Platform Connectors</h3>
-            <div class="slot" id="slot-connectors">YouTube, Kick, Instagram, Twitch & X connector hooks mount here.</div>
-          </div>
-        </section>
-      </main>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>Stream Studio Hub</span>
     </div>
-  </div>
+    <button class="icon-btn" id="openDrawerBtn" aria-label="Open menu">⋮</button>
+  </header>
 
-  <div id="overlaySurface"></div>
+  <!-- 3-Dot Side Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="sideDrawer">
+    <div class="drawer-header">
+      <strong>Menu & Modules</strong>
+      <button class="icon-btn" id="closeDrawerBtn" aria-label="Close menu">✕</button>
+    </div>
+
+    <div class="muted" style="font-size:0.75rem; margin-top:4px;">CORE</div>
+    <button class="nav-item" data-target="sec-auth">🔐 Core Auth (Google & Kick)</button>
+    <button class="nav-item" data-target="sec-overlays">🎬 Overlay Stack & Music</button>
+    <button class="nav-item" data-target="sec-upload">📤 Upload & Moderation</button>
+    <button class="nav-item" data-target="sec-studio">📊 YouTube Studio AI</button>
+
+    <div class="muted" style="font-size:0.75rem; margin-top:10px;">AUTO-LOADED MODULES</div>
+    <div id="dynamicModuleNav" style="display:flex; flex-direction:column; gap:8px;">
+      <span class="muted" style="font-size:0.8rem;">Checking manifest.json...</span>
+    </div>
+
+    <!-- Owner slot stays EMPTY unless verified by owner-gate.js -->
+    <div id="ownerDrawerSlot"></div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="container">
+
+    <!-- 1. CORE AUTH -->
+    <section id="sec-auth" class="section active">
+      <div class="card">
+        <h2>Core Auth (Google & Kick)</h2>
+        <p>Connect Google (YouTube) and Kick to launch multi-platform streams simultaneously.</p>
+        <div class="grid-2">
+          <div class="card" style="background:var(--bg);">
+            <strong>Google / YouTube</strong>
+            <span class="pill" id="googleStatus">Not Connected</span>
+            <button class="btn" id="connectGoogleBtn">Connect Google</button>
+          </div>
+          <div class="card" style="background:var(--bg);">
+            <strong>Kick Live</strong>
+            <span class="pill" id="kickStatus">Not Connected</span>
+            <label for="kickStreamKey">Kick Stream Key</label>
+            <input type="password" id="kickStreamKey" placeholder="Paste Kick stream key" />
+            <button class="btn" id="connectKickBtn">Save & Connect Kick</button>
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn" id="launchMultiBtn">🚀 Launch Connected Streams</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. OVERLAY STACK & GITHUB MUSIC -->
+    <section id="sec-overlays" class="section">
+      <div class="card">
+        <h2>Overlay Stack (Starting / Ending / Alerts)</h2>
+        <p>Configure your Starting Soon, Ending Screen, and Subscriber Alert overlays. Music loads directly from the GitHub <code>music/</code> folder (no cloud storage needed).</p>
+        <div class="grid-2">
+          <div>
+            <label for="overlayScene">Active Overlay Slot</label>
+            <select id="overlayScene">
+              <option value="starting">Starting Soon Screen</option>
+              <option value="ending">Ending Screen</option>
+              <option value="sub-alert">Subscriber Alert</option>
+            </select>
+          </div>
+          <div>
+            <label for="overlayText">Overlay Title / Text</label>
+            <input type="text" id="overlayText" placeholder="e.g., Stream Starting Soon!" />
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn" id="saveOverlayBtn">Save Overlay Config</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Repo Music Library (<code>music/</code>)</h2>
+        <p>Select a pre-loaded YouTube Studio MP3 track from the GitHub repository.</p>
+        <div id="musicList" style="display:flex; flex-direction:column; gap:8px;"></div>
+        <audio id="audioPreview" controls style="width:100%; margin-top:6px; display:none;"></audio>
+      </div>
+    </section>
+
+    <!-- 3. UPLOAD & AI MODERATION -->
+    <section id="sec-upload" class="section">
+      <div class="card">
+        <h2>Video Upload & AI Moderation</h2>
+        <p>Prepare uploads and configure automated AI moderation rules for comments and descriptions.</p>
+        <div>
+          <label for="videoTitle">Video Title</label>
+          <input type="text" id="videoTitle" placeholder="Enter video title" />
+        </div>
+        <div>
+          <label for="videoDesc">Description / Tags</label>
+          <textarea id="videoDesc" placeholder="Write video description..."></textarea>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="modMode">AI Moderation Level</label>
+            <select id="modMode">
+              <option value="balanced">Balanced (Spam & Links)</option>
+              <option value="strict">Strict (Auto-Hold Toxic/Promo)</option>
+              <option value="off">Off</option>
+            </select>
+          </div>
+          <div>
+            <label for="scheduleTime">Publish Timing</label>
+            <input type="datetime-local" id="scheduleTime" />
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn" id="queueUploadBtn">Queue Upload Setup</button>
+        </div>
+        <div id="uploadOutput" class="output-box" style="display:none;"></div>
+      </div>
+    </section>
+
+    <!-- 4. YOUTUBE STUDIO AI -->
+    <section id="sec-studio" class="section">
+      <div class="card">
+        <h2>YouTube Studio AI Insights</h2>
+        <p>Connect your own AI API key (Gemini, OpenAI, or Cloud endpoint) to analyze views, retention, subscribers, revenue growth, and auto-draft comment replies.</p>
+        <div class="grid-2">
+          <div>
+            <label for="aiProvider">AI Provider</label>
+            <select id="aiProvider">
+              <option value="gemini">Google Gemini API</option>
+              <option value="openai">OpenAI API</option>
+              <option value="custom">Custom / Cloud API</option>
+            </select>
+          </div>
+          <div>
+            <label for="aiApiKey">API Key (stored locally in your browser)</label>
+            <input type="password" id="aiApiKey" placeholder="Enter your API key" />
+          </div>
+        </div>
+        <div>
+          <label for="studioPrompt">Ask Studio AI / Paste Comment to Auto-Reply</label>
+          <textarea id="studioPrompt" placeholder="e.g., How can I improve retention and grow subscribers this week? OR paste a viewer comment..."></textarea>
+        </div>
+        <div class="row">
+          <button class="btn" id="runAiBtn">Run AI Analysis / Draft Reply</button>
+          <button class="btn-secondary" id="saveKeyBtn">Save API Key Locally</button>
+        </div>
+        <div id="aiOutput" class="output-box" style="display:none;"></div>
+      </div>
+    </section>
+
+    <!-- Dynamic Module Mount Point -->
+    <section id="sec-module-view" class="section">
+      <div class="card" id="dynamicModuleContent">
+        <h2>Module</h2>
+        <p>Select a module from the 3-dot menu.</p>
+      </div>
+    </section>
+
+    <!-- Hidden Owner Mount Point (remains completely empty for normal users) -->
+    <div id="ownerPanelMount"></div>
+
+  </main>
 
   <script>
-    (() => {
-      const STORAGE_KEY = "well_roxx_overlay_v4";
-      const CONFIG = {
-        clientId: "690084984765-5kq4nia32juo398j04amkgic4gvc7hev.apps.googleusercontent.com",
-        apiKey: "AIzaSyAhIPyST0rt22WXBPh5AXPLbPYORkKxKW8",
-        scopes: [
-          "https://www.googleapis.com/auth/youtube.readonly",
-          "https://www.googleapis.com/auth/yt-analytics.readonly"
-        ].join(" "),
-        manifestUrl: "./studio.manifest.json"
-      };
+    // ---------- 1. Drawer & Navigation ----------
+    const drawer = document.getElementById('sideDrawer');
+    const backdrop = document.getElementById('drawerBackdrop');
+    const openDrawer = () => { drawer.classList.add('open'); backdrop.classList.add('open'); };
+    const closeDrawer = () => { drawer.classList.remove('open'); backdrop.classList.remove('open'); };
 
-      const SCENE_LABELS = {
-        starting: "STARTING SOON",
-        live: "LIVE NOW",
-        ending: "STREAM ENDING",
-        brb: "BE RIGHT BACK"
-      };
+    document.getElementById('openDrawerBtn').addEventListener('click', openDrawer);
+    document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
+    backdrop.addEventListener('click', closeDrawer);
 
-      const defaultState = {
-        theme: "forcefield",
-        scene: "starting",
-        name: "WELL ROXX GAMING",
-        subtitle: "Starting Soon — Lock in your squad!",
-        ticker: "Subscribe • SuperChat • Member Alerts Active",
-        accent: "#00d4ff",
-        videoUrl: "",
-        logoUrl: "",
-        photoUrl: "",
-        logoData: "",
-        photoData: "",
-        layers: [
-          { id: "layer-bg", type: "theme-bg", label: "Animated Theme Base", enabled: true },
-          { id: "layer-chat", type: "chat-feed", label: "Live Chat Feed", enabled: true }
-        ],
-        chat: [{ user: "StudioBot", text: "Stacked overlay engine ready." }]
-      };
+    function showSection(id) {
+      document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+      const target = document.getElementById(id);
+      if (target) target.classList.add('active');
+      closeDrawer();
+    }
 
-      const listeners = new Map();
-      const modules = new Map();
-      const liveChatProviders = new Map();
+    document.querySelectorAll('.nav-item[data-target]').forEach(btn => {
+      btn.addEventListener('click', () => showSection(btn.dataset.target));
+    });
 
-      let state = loadState();
-      let tokenClient = null;
-      let gapiReady = false;
-      let gisReady = false;
-      let authSession = { token: null, channel: null };
-      let liveChatTimer = null;
-      let nextPageToken = null;
-      let alertTimeout = null;
-      let activeAlert = null;
+    // ---------- 2. Core Auth (Google & Kick) ----------
+    document.getElementById('connectGoogleBtn').addEventListener('click', () => {
+      const st = document.getElementById('googleStatus');
+      st.textContent = 'Connected (Ready for OAuth)';
+      st.classList.add('ok');
+      localStorage.setItem('ssh_google_connected', '1');
+    });
 
-      const $ = (id) => document.getElementById(id);
+    document.getElementById('connectKickBtn').addEventListener('click', () => {
+      const key = document.getElementById('kickStreamKey').value.trim();
+      if (!key) return alert('Paste your Kick stream key first.');
+      localStorage.setItem('ssh_kick_key', key);
+      const st = document.getElementById('kickStatus');
+      st.textContent = 'Kick Key Saved';
+      st.classList.add('ok');
+    });
 
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return structuredClone(defaultState);
-          return { ...structuredClone(defaultState), ...JSON.parse(raw) };
-        } catch {
-          return structuredClone(defaultState);
+    document.getElementById('launchMultiBtn').addEventListener('click', () => {
+      const g = localStorage.getItem('ssh_google_connected') ? 'Google/YouTube' : null;
+      const k = localStorage.getItem('ssh_kick_key') ? 'Kick' : null;
+      const active = [g, k].filter(Boolean);
+      alert(active.length ? `Launching: ${active.join(' + ')}` : 'Connect Google or Kick first.');
+    });
+
+    // ---------- 3. Repo-Based Music Selector (No Cloud Storage) ----------
+    const musicTracks = [
+      { title: 'Starting Soon Beat', file: 'music/starting-soon.mp3' },
+      { title: 'Chill Ending Loop', file: 'music/ending-loop.mp3' },
+      { title: 'Subscriber Alert SFX', file: 'music/sub-alert.mp3' }
+    ];
+    const musicList = document.getElementById('musicList');
+    const audioPreview = document.getElementById('audioPreview');
+
+    musicTracks.forEach(track => {
+      const row = document.createElement('div');
+      row.className = 'music-item';
+      row.innerHTML = `
+        <div>
+          <strong style="font-size:0.88rem;">${track.title}</strong>
+          <div class="muted" style="font-size:0.75rem;">${track.file}</div>
+        </div>
+        <div class="row">
+          <button class="btn-secondary" data-play="${track.file}">▶</button>
+          <button class="btn" data-use="${track.file}">Use</button>
+        </div>
+      `;
+      musicList.appendChild(row);
+    });
+
+    musicList.addEventListener('click', (e) => {
+      if (e.target.dataset.play) {
+        audioPreview.src = e.target.dataset.play;
+        audioPreview.style.display = 'block';
+        audioPreview.play().catch(() => {});
+      }
+      if (e.target.dataset.use) {
+        localStorage.setItem('ssh_selected_music', e.target.dataset.use);
+        alert(`Selected for overlay: ${e.target.dataset.use}`);
+      }
+    });
+
+    document.getElementById('saveOverlayBtn').addEventListener('click', () => {
+      const scene = document.getElementById('overlayScene').value;
+      const text = document.getElementById('overlayText').value.trim();
+      const music = localStorage.getItem('ssh_selected_music') || 'none';
+      localStorage.setItem(`ssh_overlay_${scene}`, JSON.stringify({ text, music }));
+      alert(`Saved ${scene} overlay (Music: ${music})`);
+    });
+
+    // ---------- 4. Upload & AI Moderation ----------
+    document.getElementById('queueUploadBtn').addEventListener('click', () => {
+      const title = document.getElementById('videoTitle').value.trim();
+      const mod = document.getElementById('modMode').value;
+      const time = document.getElementById('scheduleTime').value || 'Immediate';
+      const out = document.getElementById('uploadOutput');
+      out.style.display = 'block';
+      out.textContent = `Queued: "${title || 'Untitled Video'}"\nModeration: ${mod}\nPublish: ${time}\n\nNote: Connect YouTube Data API OAuth backend to execute live uploads.`;
+    });
+
+    // ---------- 5. YouTube Studio AI (Gemini / OpenAI / Custom) ----------
+    document.getElementById('saveKeyBtn').addEventListener('click', () => {
+      const provider = document.getElementById('aiProvider').value;
+      const key = document.getElementById('aiApiKey').value.trim();
+      if (!key) return alert('Enter an API key.');
+      localStorage.setItem(`ssh_key_${provider}`, key);
+      alert(`${provider.toUpperCase()} API key saved locally in browser.`);
+    });
+
+    document.getElementById('runAiBtn').addEventListener('click', async () => {
+      const provider = document.getElementById('aiProvider').value;
+      const key = document.getElementById('aiApiKey').value.trim() || localStorage.getItem(`ssh_key_${provider}`);
+      const prompt = document.getElementById('studioPrompt').value.trim();
+      const out = document.getElementById('aiOutput');
+      out.style.display = 'block';
+
+      if (!prompt) { out.textContent = 'Enter a question or comment first.'; return; }
+      if (!key) { out.textContent = 'Save or enter your API key first.'; return; }
+
+      out.textContent = 'Analyzing with AI...';
+      try {
+        if (provider === 'gemini') {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `You are a YouTube Studio growth & comment assistant. Give concise actionable advice or a friendly reply:\n\n${prompt}` }] }]
+            })
+          });
+          const data = await res.json();
+          out.textContent = data?.candidates?.[0]?.content?.parts?.[0]?.text || JSON.stringify(data, null, 2);
+        } else {
+          out.textContent = `Ready to call ${provider.toUpperCase()} endpoint with your saved key.`;
         }
+      } catch (err) {
+        out.textContent = `Error: ${err.message}`;
       }
+    });
 
-      function saveState() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-      }
+    // ---------- 6. Hot-Loadable Modules from GitHub manifest.json ----------
+    async function loadModulesFromManifest() {
+      const nav = document.getElementById('dynamicModuleNav');
+      try {
+        const res = await fetch('modules/manifest.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error('No manifest.json found');
+        const manifest = await res.json();
+        nav.innerHTML = '';
 
-      function escapeHtml(v) {
-        return String(v || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
+        (manifest.modules || []).forEach(mod => {
+          // Skip owner-only modules for normal viewers
+          if (mod.visibility === 'owner') return;
 
-      function log(msg) {
-        const box = $("hookLog");
-        if (!box) return;
-        box.textContent = `[${new Date().toLocaleTimeString()}] ${msg}\n` + box.textContent;
-      }
-
-      function notify(msg, type = "ok") {
-        const n = $("notice");
-        if (!n) return;
-        n.textContent = msg;
-        n.className = `notice show ${type}`;
-      }
-
-      function emit(ev, payload) {
-        (listeners.get(ev) || []).forEach((fn) => {
-          try { fn(payload); } catch (err) { log(`Event error (${ev}): ${err.message}`); }
-        });
-      }
-
-      function triggerAlert(text) {
-        activeAlert = text;
-        renderOverlay();
-        if (alertTimeout) clearTimeout(alertTimeout);
-        alertTimeout = setTimeout(() => {
-          activeAlert = null;
-          renderOverlay();
-        }, 4200);
-      }
-
-      function pushChat(user, text) {
-        if (!text) return;
-        state.chat = [...(state.chat || []), { user, text }].slice(-10);
-        saveState();
-        renderOverlay();
-        emit("overlay:chat", { user, text });
-      }
-
-      function buildOverlayHtml() {
-        const logo = state.logoUrl || state.logoData || "";
-        const photo = state.photoUrl || state.photoData || "";
-        const themeClass = `ov-theme-${state.theme || "forcefield"}`;
-
-        const layersHtml = (state.layers || []).map((layer, idx) => {
-          if (!layer.enabled) return "";
-          const z = 10 + idx * 5;
-          if (layer.type === "theme-bg") {
-            if (state.videoUrl) {
-              return `<div class="ov-layer" style="z-index:${z}"><video class="ov-video" src="${escapeHtml(state.videoUrl)}" autoplay muted loop playsinline></video></div>`;
-            }
-            return `<div class="ov-layer ${themeClass}" style="z-index:${z}"></div>`;
-          }
-          if (layer.type === "video-loop" && layer.label) {
-            return `<div class="ov-layer" style="z-index:${z}"><video class="ov-video" src="${escapeHtml(layer.label)}" autoplay muted loop playsinline></video></div>`;
-          }
-          if (layer.type === "chat-feed") {
-            return `
-              <div class="ov-chat" style="z-index:${z}">
-                ${(state.chat || []).slice(-5).map((m) =>
-                  `<div class="ov-chat-msg"><strong>${escapeHtml(m.user)}:</strong>${escapeHtml(m.text)}</div>`
-                ).join("")}
-              </div>
+          const btn = document.createElement('button');
+          btn.className = 'nav-item';
+          btn.textContent = `${mod.icon || '🧩'} ${mod.name}`;
+          btn.addEventListener('click', () => {
+            document.getElementById('dynamicModuleContent').innerHTML = `
+              <h2>${mod.icon || '🧩'} ${mod.name}</h2>
+              <p>${mod.description || 'Hot-loaded module.'}</p>
+              <div class="output-box">Entry: ${mod.entry || 'N/A'}\nVersion: ${mod.version || '1.0'}</div>
             `;
-          }
-          return `
-            <div class="ov-layer" style="z-index:${z};display:flex;align-items:flex-start;justify-content:center;padding-top:78px;">
-              <div style="padding:8px 18px;border-radius:999px;background:rgba(10,14,28,0.82);border:1px solid var(--ov-accent);font-weight:700;font-size:0.9rem;">
-                ${escapeHtml(layer.label)}
-              </div>
-            </div>
-          `;
-        }).join("");
-
-        const showCenter = state.scene !== "live";
-        const centerHtml = showCenter ? `
-          <div class="ov-center">
-            ${photo ? `<img src="${escapeHtml(photo)}" alt="Host" />` : ""}
-            <h1 style="font-size:clamp(1.5rem,3.4vw,2.6rem);font-weight:900;">${escapeHtml(SCENE_LABELS[state.scene] || "LIVE")}</h1>
-            <p style="margin-top:8px;color:#dce5ff;">${escapeHtml(state.subtitle || "")}</p>
-          </div>
-        ` : `<div></div>`;
-
-        return `
-          <div class="ov-root" style="--ov-accent:${escapeHtml(state.accent || "#00d4ff")}">
-            ${layersHtml}
-            <div class="ov-alert-popup ${activeAlert ? "show" : ""}">${escapeHtml(activeAlert || "")}</div>
-            <div class="ov-hud">
-              <div class="ov-top">
-                <div class="ov-brand">
-                  ${logo ? `<img src="${escapeHtml(logo)}" alt="Logo" />` : ""}
-                  <strong>${escapeHtml(state.name || "WELL ROXX GAMING")}</strong>
-                </div>
-                <div class="ov-scene-pill">${escapeHtml(SCENE_LABELS[state.scene] || "LIVE")}</div>
-              </div>
-              ${centerHtml}
-              <div class="ov-ticker">
-                <span>${escapeHtml(state.ticker || "")}</span>
-                <span style="opacity:0.7;">Layers: ${(state.layers || []).filter((l) => l.enabled).length}</span>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-
-      function buildOverlayUrl() {
-        const base = window.location.href.split("?")[0];
-        const p = new URLSearchParams();
-        p.set("overlay", "1");
-        p.set("theme", state.theme);
-        p.set("scene", state.scene);
-        p.set("name", state.name);
-        p.set("subtitle", state.subtitle);
-        p.set("ticker", state.ticker);
-        p.set("accent", state.accent);
-        if (state.videoUrl) p.set("video", state.videoUrl);
-        if (state.logoUrl) p.set("logo", state.logoUrl);
-        if (state.photoUrl) p.set("photo", state.photoUrl);
-        return `${base}?${p.toString()}`;
-      }
-
-      function renderLayersList() {
-        const wrap = $("layerStackList");
-        if (!wrap) return;
-        $("layerBadge").textContent = String((state.layers || []).length);
-        wrap.innerHTML = (state.layers || []).map((l, i) => `
-          <div class="layer-row">
-            <div>
-              <strong>#${i + 1} ${escapeHtml(l.label)}</strong>
-              <div style="font-size:0.73rem;color:var(--muted);">${escapeHtml(l.type)}</div>
-            </div>
-            <div class="actions">
-              <button class="btn" data-toggle-layer="${l.id}">${l.enabled ? "On" : "Off"}</button>
-              ${l.id !== "layer-bg" ? `<button class="btn danger" data-remove-layer="${l.id}">✕</button>` : ""}
-            </div>
-          </div>
-        `).join("");
-
-        wrap.querySelectorAll("[data-toggle-layer]").forEach((b) => {
-          b.addEventListener("click", () => {
-            const item = state.layers.find((x) => x.id === b.dataset.toggleLayer);
-            if (item) { item.enabled = !item.enabled; saveState(); renderAll(); }
+            showSection('sec-module-view');
           });
+          nav.appendChild(btn);
         });
-
-        wrap.querySelectorAll("[data-remove-layer]").forEach((b) => {
-          b.addEventListener("click", () => {
-            state.layers = state.layers.filter((x) => x.id !== b.dataset.removeLayer);
-            saveState();
-            renderAll();
-          });
-        });
+      } catch {
+        nav.innerHTML = `<span class="muted" style="font-size:0.78rem;">Add <code>modules/manifest.json</code> to auto-load modules.</span>`;
       }
-
-      function renderOverlay() {
-        const html = buildOverlayHtml();
-        if ($("previewMount")) $("previewMount").innerHTML = html;
-        if ($("overlaySurface")) $("overlaySurface").innerHTML = html;
-        if ($("ovUrlOut")) $("ovUrlOut").value = buildOverlayUrl();
-      }
-
-      function renderAll() {
-        renderOverlay();
-        renderLayersList();
-      }
-
-      // Direct Browser Source Mode (?overlay=1)
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("overlay") === "1") {
-        document.body.classList.add("overlay-mode");
-        state.theme = params.get("theme") || state.theme;
-        state.scene = params.get("scene") || state.scene;
-        state.name = params.get("name") || state.name;
-        state.subtitle = params.get("subtitle") || state.subtitle;
-        state.ticker = params.get("ticker") || state.ticker;
-        state.accent = params.get("accent") || state.accent;
-        if (params.get("video")) state.videoUrl = params.get("video");
-        if (params.get("logo")) state.logoUrl = params.get("logo");
-        if (params.get("photo")) state.photoUrl = params.get("photo");
-        renderOverlay();
-        return;
-      }
-
-      // Auto-Nav + Auto-Section Module Hook System
-      function activatePanel(panelId) {
-        document.querySelectorAll("#navList button").forEach((b) => b.classList.toggle("active", b.dataset.panel === panelId));
-        document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === `panel-${panelId}`));
-        const activeBtn = document.querySelector(`#navList button[data-panel="${panelId}"]`);
-        if (activeBtn && $("panelTitle")) {
-          $("panelTitle").textContent = activeBtn.innerText.split("\n")[0].trim();
-        }
-      }
-
-      function ensureModuleSection(mod) {
-        const panelId = mod.panelId || `mod-${mod.id}`;
-        let section = $(`panel-${panelId}`);
-        if (!section) {
-          section = document.createElement("section");
-          section.id = `panel-${panelId}`;
-          section.className = "panel";
-          const slot = document.createElement("div");
-          slot.className = "card";
-          slot.id = mod.slotId || `slot-${mod.id}`;
-          section.appendChild(slot);
-          document.querySelector("main.content").appendChild(section);
-        }
-
-        if (!document.querySelector(`#navList button[data-panel="${panelId}"]`)) {
-          const btn = document.createElement("button");
-          btn.dataset.panel = panelId;
-          btn.innerHTML = `<span class="nav-left"><span>${escapeHtml(mod.icon || "🧩")}</span><span>${escapeHtml(mod.title || mod.id)}</span></span><span class="badge ok">Hook</span>`;
-          btn.addEventListener("click", () => activatePanel(panelId));
-          $("navList").appendChild(btn);
-        }
-
-        return $(mod.slotId || `slot-${mod.id}`) || section;
-      }
-
-      const WellRoxxHooks = {
-        on(ev, fn) {
-          if (!listeners.has(ev)) listeners.set(ev, []);
-          listeners.get(ev).push(fn);
-          return () => listeners.set(ev, listeners.get(ev).filter((f) => f !== fn));
-        },
-        registerModule(mod) {
-          if (!mod || !mod.id) throw new Error("Module needs id");
-          modules.set(mod.id, mod);
-          $("modBadge").textContent = String(modules.size);
-          const target = (mod.slotId && $(mod.slotId) && !mod.createSection) ? $(mod.slotId) : ensureModuleSection(mod);
-          if (typeof mod.render === "function") {
-            target.innerHTML = "";
-            mod.render(target, this.getContext());
-          }
-          if (typeof mod.onInit === "function") mod.onInit(this.getContext());
-          log(`Auto-wired module: ${mod.id}`);
-          emit("module:registered", mod);
-        },
-        registerLiveChat(provider) {
-          if (!provider || !provider.id) throw new Error("Provider needs id");
-          liveChatProviders.set(provider.id, provider);
-          $("chatHookBadge").textContent = String(liveChatProviders.size);
-          const slot = $("slot-livechat");
-          if (slot && typeof provider.mount === "function") {
-            slot.innerHTML = "";
-            provider.mount(slot, this.getContext());
-          }
-          log(`Hooked LiveChat provider: ${provider.id}`);
-        },
-        addOverlayLayer(layer) {
-          state.layers.push({
-            id: layer.id || `layer-${Date.now()}`,
-            type: layer.type || "custom-html",
-            label: layer.label || "New Overlay Layer",
-            enabled: layer.enabled !== false
-          });
-          saveState();
-          renderAll();
-        },
-        triggerAlert,
-        pushChat,
-        getOverlayUrl: buildOverlayUrl,
-        getContext() {
-          return {
-            config: { clientId: CONFIG.clientId, apiKey: CONFIG.apiKey },
-            session: { ...authSession },
-            gapi: window.gapi || null,
-            emit,
-            log,
-            addOverlayLayer: this.addOverlayLayer,
-            triggerAlert,
-            pushChat
-          };
-        }
-      };
-      window.WellRoxxHooks = WellRoxxHooks;
-
-      // Built-in nav clicks
-      document.querySelectorAll("#navList button").forEach((btn) => {
-        btn.addEventListener("click", () => activatePanel(btn.dataset.panel));
-      });
-
-      // Overlay Controls
-      document.querySelectorAll(".preset-card").forEach((card) => {
-        card.addEventListener("click", () => {
-          state.theme = card.dataset.preset;
-          state.accent = state.theme === "knockout" ? "#ff38b8" : state.theme === "neon" ? "#00d4ff" : "#9b6bff";
-          $("ovAccent").value = state.accent;
-          saveState();
-          renderAll();
-          notify(`Applied ${state.theme} animated theme.`, "ok");
-        });
-      });
-
-      document.querySelectorAll(".scene-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state.scene = btn.dataset.scene;
-          document.querySelectorAll(".scene-btn").forEach((b) => b.classList.toggle("active", b === btn));
-          saveState();
-          renderAll();
-        });
-      });
-
-      [
-        ["ovName", "name"],
-        ["ovSubtitle", "subtitle"],
-        ["ovTicker", "ticker"],
-        ["ovAccent", "accent"],
-        ["ovVideoUrl", "videoUrl"],
-        ["ovLogoUrl", "logoUrl"],
-        ["ovPhotoUrl", "photoUrl"]
-      ].forEach(([id, key]) => {
-        $(id).addEventListener("input", () => {
-          state[key] = $(id).value;
-          saveState();
-          renderAll();
-        });
-      });
-
-      function readUpload(inputId, key) {
-        $(inputId).addEventListener("change", (e) => {
-          const f = e.target.files?.[0];
-          if (!f) return;
-          const r = new FileReader();
-          r.onload = () => { state[key] = String(r.result || ""); saveState(); renderAll(); };
-          r.readAsDataURL(f);
-        });
-      }
-      readUpload("ovLogoFile", "logoData");
-      readUpload("ovPhotoFile", "photoData");
-
-      $("btnAddLayer").addEventListener("click", () => {
-        const type = $("newLayerType").value;
-        const label = $("newLayerText").value.trim() || `${type} Layer`;
-        WellRoxxHooks.addOverlayLayer({ type, label, enabled: true });
-        $("newLayerText").value = "";
-        notify(`Added "${label}" on top of overlay stack.`, "ok");
-      });
-
-      $("btnCopyUrl").addEventListener("click", async () => {
-        const url = buildOverlayUrl();
-        $("ovUrlOut").value = url;
-        try { await navigator.clipboard.writeText(url); } catch {}
-        notify("Streamlabs Overlay URL copied!", "ok");
-      });
-
-      $("btnOpenOverlay").addEventListener("click", () => {
-        window.open(buildOverlayUrl(), "_blank", "noopener");
-      });
-
-      $("btnTestSub").addEventListener("click", () => triggerAlert("🎉 New Subscriber Alert!"));
-      $("btnTestSuper").addEventListener("click", () => triggerAlert("💎 SuperChat Alert!"));
-      $("btnTestMember").addEventListener("click", () => triggerAlert("👑 New Channel Member!"));
-
-      // LiveChat Polling
-      $("btnBindLiveChat").addEventListener("click", () => {
-        const chatId = $("liveChatIdInput").value.trim();
-        if (!authSession.token) { $("liveChatStatus").textContent = "Sign in with Google first."; return; }
-        if (!chatId) { $("liveChatStatus").textContent = "Enter a valid liveChatId."; return; }
-        if (liveChatTimer) clearInterval(liveChatTimer);
-        nextPageToken = null;
-        const poll = async () => {
-          try {
-            const res = await window.gapi.client.youtube.liveChatMessages.list({
-              liveChatId: chatId,
-              part: "snippet,authorDetails",
-              pageToken: nextPageToken || undefined,
-              maxResults: 20
-            });
-            nextPageToken = res.result?.nextPageToken || null;
-            (res.result?.items || []).forEach((item) => {
-              pushChat(item.authorDetails?.displayName || "Viewer", item.snippet?.displayMessage || "");
-            });
-            $("liveChatStatus").textContent = `Polling ${chatId} ✅`;
-          } catch (err) {
-            $("liveChatStatus").textContent = err?.result?.error?.message || err.message;
-          }
-        };
-        poll();
-        liveChatTimer = setInterval(poll, 6000);
-      });
-
-      // Manifest Auto-Loader
-      async function loadManifest(force = false) {
-        let manifest = window.WELL_ROXX_MANIFEST || null;
-        if (!manifest) {
-          try {
-            const res = await fetch(`${CONFIG.manifestUrl}${force ? `?v=${Date.now()}` : ""}`, { cache: "no-store" });
-            if (res.ok) manifest = await res.json();
-          } catch {}
-        }
-        const version = manifest?.buildVersion || "core-v4";
-        const files = Array.isArray(manifest?.modules) ? manifest.modules : [];
-        $("buildMeta").textContent = `Build: ${version} (${files.length} hooks)`;
-        for (const item of files) {
-          const src = typeof item === "string" ? item : item.src;
-          if (!src) continue;
-          const url = `${src}${src.includes("?") ? "&" : "?"}cb=${Date.now()}`;
-          await new Promise((resolve) => {
-            const s = document.createElement("script");
-            s.src = url;
-            s.async = false;
-            s.dataset.wrHook = "1";
-            s.onload = () => { log(`Loaded: ${src}`); resolve(); };
-            s.onerror = () => { log(`Missing/skipped: ${src}`); resolve(); };
-            document.body.appendChild(s);
-          });
-        }
-        emit("studio:rebuilt", { version, count: files.length });
-      }
-
-      // Google OAuth + YouTube Data v3
-      function initGoogle() {
-        const timer = setInterval(() => {
-          if (window.gapi && !gapiReady) {
-            window.gapi.load("client", async () => {
-              try {
-                await window.gapi.client.init({
-                  apiKey: CONFIG.apiKey,
-                  discoveryDocs: [
-                    "https://www.googleapis.com/discovery/v1/apis/youtube/v3/rest",
-                    "https://www.googleapis.com/discovery/v1/apis/youtubeAnalytics/v1/rest"
-                  ]
-                });
-                gapiReady = true;
-                if (gisReady) $("btnLogin").disabled = false;
-              } catch (e) {
-                notify("GAPI init failed: " + (e.message || "check API key"), "err");
-              }
-            });
-          }
-          if (window.google?.accounts?.oauth2 && !gisReady) {
-            tokenClient = window.google.accounts.oauth2.initTokenClient({
-              client_id: CONFIG.clientId,
-              scope: CONFIG.scopes,
-              callback: async (resp) => {
-                if (resp.error) { notify("OAuth error: " + resp.error, "err"); return; }
-                authSession.token = resp.access_token;
-                window.gapi.client.setToken({ access_token: resp.access_token });
-                $("authBadge").textContent = "Signed In";
-                $("authBadge").className = "badge ok";
-                $("btnLogin").style.display = "none";
-                $("btnLogout").style.display = "inline-block";
-                await loadChannel();
-                emit("auth:login", WellRoxxHooks.getContext());
-              }
-            });
-            gisReady = true;
-            if (gapiReady) $("btnLogin").disabled = false;
-          }
-          if (gapiReady && gisReady) clearInterval(timer);
-        }, 300);
-      }
-
-      async function loadChannel() {
-        try {
-          const res = await window.gapi.client.youtube.channels.list({ part: "snippet,statistics", mine: true });
-          const ch = res.result?.items?.[0];
-          if (!ch) { notify("No YouTube channel found.", "err"); return; }
-          authSession.channel = ch;
-          $("chTitle").textContent = ch.snippet.title;
-          $("chMeta").textContent = `${ch.snippet.customUrl || "@channel"} • ID: ${ch.id}`;
-          $("chSubs").textContent = Number(ch.statistics.subscriberCount || 0).toLocaleString();
-          $("chViews").textContent = Number(ch.statistics.viewCount || 0).toLocaleString();
-          notify("Channel synced via YouTube Data API v3.", "ok");
-        } catch (e) {
-          notify("Channel error: " + (e.result?.error?.message || e.message), "err");
-        }
-      }
-
-      $("btnLogin").addEventListener("click", () => tokenClient?.requestAccessToken({ prompt: "consent select_account" }));
-      $("btnLogout").addEventListener("click", () => {
-        const tok = authSession.token;
-        const reset = () => {
-          if (liveChatTimer) clearInterval(liveChatTimer);
-          authSession = { token: null, channel: null };
-          window.gapi?.client?.setToken?.(null);
-          $("authBadge").textContent = "Guest";
-          $("authBadge").className = "badge";
-          $("btnLogin").style.display = "inline-block";
-          $("btnLogout").style.display = "none";
-          $("chTitle").textContent = "Not connected";
-          $("chSubs").textContent = "—";
-          $("chViews").textContent = "—";
-          emit("auth:logout", WellRoxxHooks.getContext());
-        };
-        if (tok && window.google?.accounts?.oauth2?.revoke) window.google.accounts.oauth2.revoke(tok, reset);
-        else reset();
-      });
-
-      $("btnRebuild").addEventListener("click", () => {
-        document.querySelectorAll('script[data-wr-hook="1"]').forEach((el) => el.remove());
-        loadManifest(true);
-      });
-
-      $("ovName").value = state.name;
-      $("ovSubtitle").value = state.subtitle;
-      $("ovTicker").value = state.ticker;
-      $("ovAccent").value = state.accent;
-      $("ovVideoUrl").value = state.videoUrl;
-      $("ovLogoUrl").value = state.logoUrl;
-      $("ovPhotoUrl").value = state.photoUrl;
-
-      renderAll();
-      initGoogle();
-      loadManifest(false);
-    })();
+    }
+    loadModulesFromManifest();
   </script>
+
+  <!-- Separate owner gate file (loads owner UI ONLY when verified) -->
+  <script src="owner-gate.js" defer></script>
 </body>
 </html>
