@@ -3,591 +3,538 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StreamStudio — YouTube & Kick Dashboard + Upload AI</title>
+  <title>StreamElements Studio — Creator Home Hub</title>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
-      --bg: #090c12;
-      --sidebar: #0e131d;
-      --panel: #141a27;
-      --panel-2: #192133;
-      --border: #243049;
-      --text: #f3f4f6;
-      --muted: #94a3b8;
-      --accent: #f59e0b;
-      --accent-2: #fbbf24;
-      --live: #10b981;
-      --kick: #53fc18;
-      --info: #38bdf8;
-      --danger: #ef4444;
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-2: #f9fafb;
+      --border: #e5e7eb;
+      --text: #111827;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #0ea5e9;
+      --ok: #15803d;
+      --warn: #b45309;
+      --sidebar-w: 244px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      display: flex;
       min-height: 100vh;
     }
 
-    .sidebar {
-      width: 272px;
-      background: var(--sidebar);
-      border-right: 1px solid var(--border);
-      position: fixed;
-      inset: 0 auto 0 0;
-      overflow-y: auto;
-      z-index: 60;
-      padding-bottom: 28px;
-    }
-    .brand {
-      padding: 18px 20px;
+    .topbar {
+      height: 54px;
+      background: var(--surface);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-weight: 800;
-      font-size: 17px;
+      padding: 0 16px;
+      position: sticky;
+      top: 0;
+      z-index: 60;
     }
-    .brand-left { display: flex; align-items: center; gap: 10px; }
-    .brand-dot {
-      width: 11px; height: 11px; border-radius: 50%;
-      background: var(--accent); box-shadow: 0 0 14px var(--accent);
+    .tb-left { display: flex; align-items: center; gap: 10px; }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); cursor: pointer; font-size: 16px;
     }
-    .nav-section { padding: 12px 12px 4px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; }
+    .brand-icon {
+      width: 24px; height: 24px; border-radius: 6px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #fff; display: grid; place-items: center; font-size: 11px; font-weight: 900;
+    }
+    .tb-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .pill-soon {
+      font-size: 10px; padding: 2px 7px; border-radius: 999px;
+      background: #eef2ff; color: #3730a3; font-weight: 700;
+    }
+    .pill-live {
+      font-size: 10px; padding: 2px 7px; border-radius: 999px;
+      background: #dcfce7; color: var(--ok); font-weight: 700;
+    }
+
+    .shell { display: flex; min-height: calc(100vh - 54px); }
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 12px 10px 36px;
+      position: sticky;
+      top: 54px;
+      height: calc(100vh - 54px);
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+    .nav-btn {
+      width: 100%; border: none; background: transparent; color: #374151;
+      padding: 8px 10px; border-radius: 8px; font-size: 12.5px; text-align: left;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .nav-btn:hover { background: var(--surface-2); }
+    .nav-btn.active { background: #eff6ff; color: var(--primary); font-weight: 700; }
+    .nav-group { margin-top: 10px; }
     .nav-title {
-      font-size: 10px; text-transform: uppercase; letter-spacing: .09em;
-      color: var(--muted); font-weight: 700; padding: 0 10px 8px;
+      font-size: 11px; font-weight: 700; color: var(--muted);
+      padding: 6px 10px; text-transform: uppercase; letter-spacing: .04em;
     }
-    .nav-item {
-      width: 100%; display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; padding: 9px 12px; border-radius: 8px; border: none;
-      background: transparent; color: var(--text); font-size: 13px; cursor: pointer;
-      text-align: left; margin-bottom: 2px;
-    }
-    .nav-item:hover { background: var(--panel-2); }
-    .nav-item.active {
-      background: rgba(245, 158, 11, .16); color: var(--accent-2); font-weight: 700;
-    }
-    .pill-badge { font-size: 10px; padding: 2px 7px; border-radius: 999px; font-weight: 700; }
-    .b-live { background: rgba(16,185,129,.18); color: var(--live); }
-    .b-kick { background: rgba(83,252,24,.16); color: var(--kick); }
-    .b-soon { background: rgba(148,163,184,.18); color: #cbd5e1; }
-    .b-ai { background: rgba(56,189,248,.18); color: var(--info); }
+    .nav-sub { padding-left: 20px; }
 
-    .main { margin-left: 272px; flex: 1; min-width: 0; display: flex; flex-direction: column; }
-    .topbar {
-      position: sticky; top: 0; z-index: 40;
-      background: rgba(14,19,29,.92); backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 24px; display: flex; flex-wrap: wrap; gap: 10px;
-      align-items: center; justify-content: space-between;
-    }
-    .platform-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .chip {
-      font-size: 12px; padding: 5px 11px; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--panel); font-weight: 600;
-    }
-    .chip.live { border-color: rgba(16,185,129,.5); color: var(--live); }
-    .chip.kick { border-color: rgba(83,252,24,.5); color: var(--kick); }
-    .chip.soon { color: var(--muted); opacity: .78; }
-
-    .auth-box { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .content { padding: 24px; max-width: 1460px; width: 100%; }
+    .main { flex: 1; padding: 22px; max-width: 1240px; min-width: 0; }
     .view { display: none; }
     .view.active { display: block; }
 
-    h1 { font-size: 24px; margin-bottom: 4px; }
-    .sub { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+    .page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .page-title { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+    .page-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
 
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin-bottom: 18px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; margin-bottom: 18px; }
     .card {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px; margin-bottom: 16px;
     }
-    .card h3 { font-size: 15px; margin-bottom: 10px; }
-    .kpi-l { font-size: 12px; color: var(--muted); }
-    .kpi-v { font-size: 24px; font-weight: 800; margin: 6px 0 2px; }
-    .kpi-s { font-size: 12px; color: var(--live); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 
-    .btn {
-      background: var(--accent); color: #090c12; border: none; border-radius: 8px;
-      padding: 8px 13px; font-weight: 700; font-size: 12px; cursor: pointer;
-    }
-    .btn:hover { background: var(--accent-2); }
-    .btn-kick { background: var(--kick); color: #052e16; }
-    .btn-ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-danger { background: rgba(239,68,68,.18); color: #fca5a5; border: 1px solid rgba(239,68,68,.4); }
+    .kpi { font-size: 24px; font-weight: 800; margin: 6px 0 4px; }
+    .muted { color: var(--muted); font-size: 12.5px; line-height: 1.55; }
 
+    label { display: block; font-size: 11.5px; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
     input, select, textarea {
-      width: 100%; background: #0c1018; border: 1px solid var(--border);
-      color: var(--text); border-radius: 8px; padding: 8px 10px; font-size: 13px;
+      width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px;
+      background: var(--surface-2); color: var(--text); font-size: 12.5px;
     }
-    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .stack { display: flex; flex-direction: column; gap: 10px; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { color: var(--muted); font-size: 12px; }
+    th { color: var(--muted); }
 
-    .log-box {
-      background: #090d14; border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px; max-height: 260px; overflow-y: auto; font-family: ui-monospace, monospace;
-      font-size: 12px; line-height: 1.55;
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 11px 0; border-bottom: 1px solid #f1f5f9;
     }
+    .toggle-row:last-child { border-bottom: none; }
+    .switch { position: relative; width: 38px; height: 22px; display: inline-block; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; background: #d1d5db; border-radius: 999px; cursor: pointer; transition: .2s; }
+    .slider:before { content: ""; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; }
+    .switch input:checked + .slider { background: var(--primary); }
+    .switch input:checked + .slider:before { transform: translateX(16px); }
 
     canvas.thumb-canvas {
-      width: 100%; aspect-ratio: 16/9; border-radius: 10px; border: 1px solid var(--border);
-      background: #0c1018;
+      width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; border: 1px solid var(--border);
+      background: #0f172a;
+    }
+    .log-box {
+      background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 12px;
+      font-family: ui-monospace, monospace; font-size: 12px; max-height: 220px; overflow-y: auto; line-height: 1.55;
     }
 
     #toast {
-      position: fixed; right: 22px; bottom: 22px; z-index: 9999;
-      background: #111827; color: #fff; border: 1px solid var(--accent);
-      padding: 10px 15px; border-radius: 10px; font-size: 13px; opacity: 0;
-      transition: opacity .2s; pointer-events: none;
+      position: fixed; right: 18px; bottom: 18px; background: #111827; color: #fff;
+      padding: 10px 14px; border-radius: 8px; font-size: 12px; opacity: 0; pointer-events: none; transition: .2s; z-index: 200;
     }
     #toast.show { opacity: 1; }
 
-    .menu-toggle { display: none; }
-    @media (max-width: 980px) {
-      .menu-toggle { display: inline-flex; }
-      .sidebar { transform: translateX(-100%); transition: transform .2s; }
-      .sidebar.open { transform: translateX(0); }
-      .main { margin-left: 0; }
-      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    @media (max-width: 920px) {
+      .sidebar { position: fixed; left: -260px; z-index: 90; transition: left .2s; }
+      .sidebar.open { left: 0; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <aside class="sidebar" id="sidebar">
-    <div class="brand">
-      <div class="brand-left"><span class="brand-dot"></span><span>StreamStudio</span></div>
-      <span class="pill-badge b-live">YT + KICK</span>
+  <header class="topbar">
+    <div class="tb-left">
+      <button class="icon-btn" onclick="toggleSidebar()">☰</button>
+      <div class="brand"><span class="brand-icon">SE</span><span>StreamElements Studio</span></div>
+      <span class="pill-live">YouTube Active</span>
+      <span class="pill-soon">Kick · Soon</span>
+      <span class="pill-soon">Twitch · Soon</span>
+      <span class="pill-soon">X · Soon</span>
     </div>
-
-    <div class="nav-section">
-      <div class="nav-title">Core Studio</div>
-      <button class="nav-item active" data-view="dashboard">Dashboard</button>
-      <button class="nav-item" data-view="upload-studio">Upload AI Studio <span class="pill-badge b-ai">AI</span></button>
-      <button class="nav-item" data-view="activity">Activity Feed</button>
-      <button class="nav-item" data-view="reports">Data &amp; Reports</button>
-      <button class="nav-item" data-view="ai-growth">AI Growth Engine</button>
+    <div class="tb-right">
+      <button class="btn" onclick="connectGoogleOAuth()">Google OAuth</button>
+      <button class="btn btn-primary" onclick="copyText(location.href, 'Studio URL copied')">Import</button>
     </div>
+  </header>
 
-    <div class="nav-section">
-      <div class="nav-title">Streaming Tools</div>
-      <button class="nav-item" data-view="overlay-gallery">Overlays Gallery</button>
-      <button class="nav-item" data-view="overlays">My Overlays</button>
-      <button class="nav-item" data-view="overlay-settings">Overlay Settings <span class="pill-badge b-live">OBS</span></button>
-    </div>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <button class="nav-btn" data-view="reports">Data &amp; reports</button>
+      <button class="nav-btn active" data-view="dashboard">Dashboard <span class="pill-live">AI Growth</span></button>
+      <button class="nav-btn" data-view="ai-upload">AI Upload Studio <span class="pill-soon">API</span></button>
+      <button class="nav-btn" data-view="ai-apis">AI Connectivity (GPT / Claude)</button>
+      <button class="nav-btn" data-view="activity">Activity feed</button>
+      <button class="nav-btn" data-view="revenue">Revenue history</button>
 
-    <div class="nav-section">
-      <div class="nav-title">Chatbot &amp; AI Mod</div>
-      <button class="nav-item" data-view="bot-overview">Live Chat &amp; Mod <span class="pill-badge b-kick">KICK AI</span></button>
-      <button class="nav-item" data-view="bot-commands">Chat Commands</button>
-      <button class="nav-item" data-view="bot-modules">Auto-Mod Drivers</button>
-      <button class="nav-item" data-view="bot-timers">Timers &amp; Countdowns</button>
-    </div>
-
-    <div class="nav-section">
-      <div class="nav-title">Auth &amp; Worker</div>
-      <button class="nav-item" data-view="integrations">OAuth &amp; API Connect</button>
-      <button class="nav-item" data-view="worker-setup">Cloudflare Worker Server</button>
-      <button class="nav-item" data-view="coming-soon">Twitch / X <span class="pill-badge b-soon">Soon</span></button>
-    </div>
-  </aside>
-
-  <div class="main">
-    <header class="topbar">
-      <div class="platform-chips">
-        <button class="btn btn-ghost menu-toggle" onclick="toggleSidebar()">Menu</button>
-        <span class="chip live" id="yt-chip">● YouTube · Ready</span>
-        <span class="chip kick" id="kick-chip">● Kick · Ready</span>
-        <span class="chip soon">Twitch · Coming Soon</span>
-        <span class="chip soon">X · Coming Soon</span>
+      <div class="nav-group">
+        <div class="nav-title">Streaming tools</div>
+        <button class="nav-btn nav-sub" data-view="overlays-gallery">Overlays gallery</button>
+        <button class="nav-btn nav-sub" data-view="overlays">Overlays</button>
+        <button class="nav-btn nav-sub" data-view="se-live">SE.Live</button>
       </div>
 
-      <div class="auth-box">
-        <button class="btn" onclick="startGoogleOAuth()">Google OAuth</button>
-        <button class="btn btn-kick" onclick="startKickOAuth()">Kick OAuth</button>
-        <button class="btn btn-ghost" onclick="syncYouTubeStats()">Sync YT</button>
+      <div class="nav-group">
+        <div class="nav-title">Chatbot &amp; AI Control</div>
+        <button class="nav-btn nav-sub" data-view="bot-ai">AI Chat Controller</button>
+        <button class="nav-btn nav-sub" data-view="bot-commands">Chat commands</button>
+        <button class="nav-btn nav-sub" data-view="bot-timers">Timers &amp; counters</button>
       </div>
-    </header>
 
-    <main class="content">
-      <!-- 1. DASHBOARD -->
+      <div class="nav-group">
+        <div class="nav-title">Other</div>
+        <button class="nav-btn nav-sub" data-view="permissions">Account permissions</button>
+        <button class="nav-btn nav-sub" data-view="profile">Profile page</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- 1. DASHBOARD (AI Growth Focus, NOT Chat Moderation) -->
       <section id="view-dashboard" class="view active">
-        <h1>Dashboard</h1>
-        <p class="sub">YouTube + Kick unified studio (Twitch &amp; X Coming Soon).</p>
+        <div class="page-head">
+          <div>
+            <h1 class="page-title" id="dash-title">Dashboard — AI Channel Growth</h1>
+            <p class="page-sub">Retention hooks, best upload windows, audience growth &amp; revenue telemetry.</p>
+          </div>
+          <div class="row">
+            <button class="btn btn-primary" onclick="refreshGrowthPlan()">Generate Growth Plan</button>
+            <button class="btn" onclick="switchView('ai-upload')">Open AI Upload</button>
+          </div>
+        </div>
 
         <div class="grid-3">
-          <div class="card"><div class="kpi-l">YouTube Subscribers</div><div class="kpi-v" id="kpi-subs">12,480</div><div class="kpi-s">Google OAuth + Data API v3</div></div>
-          <div class="card"><div class="kpi-l">Kick Channel Status</div><div class="kpi-v" id="kpi-kick">OAuth Ready</div><div class="kpi-s" style="color:var(--kick);">AI Chat Mod Armed</div></div>
-          <div class="card"><div class="kpi-l">Cloudflare Cron Worker</div><div class="kpi-v" id="kpi-worker">09:00 IST</div><div class="kpi-s">Auto-schedule / AI Proxy</div></div>
+          <div class="card">
+            <div class="muted">YouTube Subscribers</div>
+            <div class="kpi" id="kpi-subs">12,480</div>
+            <div class="muted">OAuth + Data API v3</div>
+          </div>
+          <div class="card">
+            <div class="muted">Predicted Growth Lift</div>
+            <div class="kpi" id="kpi-lift">+18.4%</div>
+            <div class="muted">Peak slot: 7:30 PM – 9:30 PM IST</div>
+          </div>
+          <div class="card">
+            <div class="muted">Revenue &amp; Tips</div>
+            <div class="kpi" id="kpi-rev">$1,284.50</div>
+            <div class="muted">Super Chats + Members + Tips</div>
+          </div>
         </div>
 
         <div class="grid-2">
           <div class="card">
-            <h3>Live Activity Feed</h3>
-            <div class="log-box" id="dash-activity-log"></div>
+            <strong style="display:block;margin-bottom:8px;">AI Growth Roadmap (Retention &amp; Reach)</strong>
+            <div id="growth-roadmap" class="muted"></div>
           </div>
           <div class="card">
-            <h3>AI Growth &amp; Auto-Upload Plan</h3>
-            <p style="font-size:13px;color:var(--muted);line-height:1.65;">
-              • Peak YouTube / Kick hours: <strong>7:30 PM – 10:00 PM IST</strong>.<br>
-              • Background 09:00 AM IST visibility/publish runs via <strong>Cloudflare Worker Cron</strong> (works even if phone screen is off).<br>
-              • Kick &amp; YouTube chat moderation uses <strong>2-strike warning → auto-block</strong>.
-            </p>
+            <strong style="display:block;margin-bottom:8px;">Top Regions &amp; Upload Timing</strong>
+            <table>
+              <tr><th>Region</th><th>Best Time (IST)</th><th>Format</th></tr>
+              <tr><td>India (Kerala / South)</td><td>7:30 PM – 9:30 PM</td><td>Shorts + Live</td></tr>
+              <tr><td>Gulf / Middle East</td><td>9:30 PM – 11:30 PM</td><td>Sim / Highlights</td></tr>
+              <tr><td>Global / EU</td><td>12:30 AM – 2:30 AM</td><td>Subtitled Clips</td></tr>
+            </table>
           </div>
         </div>
       </section>
 
-      <!-- 2. UPLOAD AI STUDIO -->
-      <section id="view-upload-studio" class="view">
-        <h1>Upload AI Studio</h1>
-        <p class="sub">Auto-upload queue, AI API connector, thumbnail &amp; hashtag generator, privacy &amp; scheduled slots.</p>
-
-        <div class="grid-2">
-          <div class="card">
-            <h3>AI API &amp; Auto-Upload Settings</h3>
-            <div style="display:flex;flex-direction:column;gap:10px;">
-              <div><label>Cloudflare Worker URL</label><input id="cfg-worker-top" /></div>
-              <div><label>AI API Key (Local)</label><input id="cfg-ai-key" type="password" placeholder="Optional Gemini / AI key" /></div>
-              <div class="row">
-                <label style="display:flex;align-items:center;gap:6px;margin:0;color:var(--text);"><input id="cfg-auto-upload" type="checkbox" style="width:auto;" checked /> Auto-Upload</label>
-                <label style="display:flex;align-items:center;gap:6px;margin:0;color:var(--text);"><input id="cfg-cron-9am" type="checkbox" style="width:auto;" checked /> 09:00 IST Worker Trigger</label>
-              </div>
-              <button class="btn" onclick="saveWorkerAndAi()">Save AI &amp; Worker Config</button>
-            </div>
+      <!-- 2. DEDICATED AI UPLOAD SECTION -->
+      <section id="view-ai-upload" class="view">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">AI Upload Studio</h1>
+            <p class="page-sub">Dedicated AI API connector, auto-thumbnail &amp; hashtag generator, privacy &amp; scheduled upload queue.</p>
           </div>
-
-          <div class="card">
-            <h3>Video Metadata, Privacy &amp; Schedule</h3>
-            <div style="display:flex;flex-direction:column;gap:10px;">
-              <div><label>Title / Topic</label><input id="up-title" value="Truckers of Europe 3 — 580 HP Hill Climb" /></div>
-              <div class="grid-2" style="margin-bottom:0;">
-                <div><label>Privacy</label><select id="up-privacy"><option value="private">Private</option><option value="unlisted">Unlisted</option><option value="public">Public</option></select></div>
-                <div><label>Schedule (IST)</label><input id="up-schedule" type="datetime-local" /></div>
-              </div>
-              <div><label>Hashtags</label><textarea id="up-hashtags" rows="2">#gaming #youtube #kick #livestream</textarea></div>
-              <div class="row">
-                <button class="btn" onclick="generateThumbAndTags()">Generate Thumbnail &amp; Tags</button>
-                <button class="btn btn-ghost" onclick="queueUploadJob()">Queue Auto-Upload</button>
-              </div>
-            </div>
-          </div>
+          <button class="btn btn-primary" onclick="switchView('ai-apis')">Configure AI APIs</button>
         </div>
 
         <div class="grid-2">
-          <div class="card">
-            <h3>Thumbnail Preview</h3>
+          <div class="card stack">
+            <strong>Video &amp; AI Metadata Builder</strong>
+            <div><label>Video Title / Topic</label><input id="up-title" value="Truckers of Europe 3 — 580 HP Hill Climb" /></div>
+            <div class="grid-2">
+              <div><label>Privacy</label><select id="up-privacy"><option value="unlisted">Unlisted</option><option value="private">Private</option><option value="public">Public</option></select></div>
+              <div><label>Schedule (IST)</label><input id="up-schedule" type="datetime-local" /></div>
+            </div>
+            <div><label>AI Hashtags &amp; Description</label><textarea id="up-desc" rows="3">#gaming #youtube #livestream #truckersofeurope3</textarea></div>
+            <div class="row">
+              <button class="btn btn-primary" onclick="buildAiThumbnailAndTags()">Generate AI Thumbnail &amp; Tags</button>
+              <button class="btn" onclick="addUploadJob()">Queue Auto-Upload</button>
+            </div>
+          </div>
+
+          <div class="card stack">
+            <strong>Generated Thumbnail Preview</strong>
             <canvas id="thumb-canvas" class="thumb-canvas" width="640" height="360"></canvas>
-          </div>
-          <div class="card">
-            <h3>Upload Queue</h3>
-            <table><thead><tr><th>Title</th><th>Privacy</th><th>Action</th></tr></thead><tbody id="upload-queue-body"></tbody></table>
-          </div>
-        </div>
-      </section>
-
-      <!-- 3. KICK & YOUTUBE AI CHAT MODERATION -->
-      <section id="view-bot-overview" class="view">
-        <h1>Live Chat &amp; Kick AI Moderation</h1>
-        <p class="sub">Test channel-origin bot replies, link blocking, toxic filters, and 2-strike spam auto-blocking for Kick &amp; YouTube.</p>
-
-        <div class="card" style="margin-bottom:14px;">
-          <div class="row">
-            <select id="mod-platform" style="max-width:150px;">
-              <option value="KICK">Kick Channel</option>
-              <option value="YOUTUBE">YouTube Live</option>
-            </select>
-            <input id="mod-user" value="Viewer_99" style="max-width:160px;" />
-            <input id="mod-msg" placeholder="Test !discord, spam link, or repeat message..." style="flex:1;min-width:200px;" />
-            <button class="btn btn-kick" onclick="runModEngine()">Send to AI Mod</button>
-            <button class="btn btn-ghost" onclick="dispatchModToWorker()">Send via Worker</button>
+            <div class="row">
+              <button class="btn" onclick="downloadThumb()">Download PNG</button>
+              <button class="btn" onclick="copyText(document.getElementById('up-desc').value, 'Metadata copied')">Copy Tags</button>
+            </div>
           </div>
         </div>
 
         <div class="card">
-          <h3>Moderation &amp; Bot Engine Log</h3>
-          <div class="log-box" id="mod-log"></div>
+          <strong style="display:block;margin-bottom:8px;">Upload Queue</strong>
+          <table><thead><tr><th>Title</th><th>Privacy</th><th>Schedule</th><th>Action</th></tr></thead><tbody id="upload-queue"></tbody></table>
         </div>
       </section>
 
-      <!-- 4. OAUTH & API CONNECT -->
-      <section id="view-integrations" class="view">
-        <h1>OAuth &amp; API Connect</h1>
-        <p class="sub">Locked Google OAuth, YouTube Data API v3 Key, and Kick OAuth Client ID[span_1](start_span)[span_1](end_span).</p>
-        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
-          <div><label>Google OAuth Client ID</label><input id="id-google" readonly /></div>
-          <div><label>YouTube Data API v3 Key</label><input id="id-yt-key" readonly /></div>
-          <div><label>Kick OAuth Client ID</label><input id="id-kick" readonly /></div>
-          <div><label>Kick Redirect URI</label><input id="id-kick-redirect" /></div>
+      <!-- 3. AI CONNECTIVITY (ChatGPT, Claude, Gemini, Worker) -->
+      <section id="view-ai-apis" class="view">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">AI Connectivity (ChatGPT &amp; Claude)</h1>
+            <p class="page-sub">Connect ChatGPT (OpenAI), Claude (Anthropic), Gemini, and Cloudflare Worker routing.</p>
+          </div>
+          <button class="btn btn-primary" onclick="saveAiConnections()">Save AI APIs</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="card stack">
+            <strong>ChatGPT (OpenAI)</strong>
+            <div><label>Model</label><input id="gpt-model" value="gpt-4o-mini" /></div>
+            <div><label>API Key / Proxy Token</label><input id="gpt-key" type="password" placeholder="sk-... or routed via Worker" /></div>
+          </div>
+          <div class="card stack">
+            <strong>Claude (Anthropic)</strong>
+            <div><label>Model</label><input id="claude-model" value="claude-3-5-sonnet-latest" /></div>
+            <div><label>API Key / Proxy Token</label><input id="claude-key" type="password" placeholder="sk-ant-... or routed via Worker" /></div>
+          </div>
+        </div>
+
+        <div class="card stack">
+          <strong>Active Routing Engine</strong>
+          <div class="grid-2">
+            <div>
+              <label>Primary AI Engine for Chat Control</label>
+              <select id="active-ai-engine">
+                <option value="chatgpt">ChatGPT (OpenAI)</option>
+                <option value="claude">Claude (Anthropic)</option>
+                <option value="gemini">Gemini (Google AI Studio)</option>
+              </select>
+            </div>
+            <div>
+              <label>Cloudflare Worker Endpoint</label>
+              <input id="worker-endpoint" value="https://creatorhomehub.roxxgaming56.workers.dev" />
+            </div>
+          </div>
+          <button class="btn" onclick="testAiRouting()">Test AI Engine Connection</button>
+        </div>
+      </section>
+
+      <!-- 4. AI CHAT CONTROLLER (ChatGPT/Claude driven chat actions) -->
+      <section id="view-bot-ai" class="view">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">AI Chat Controller</h1>
+            <p class="page-sub">Control live chat responses, hype prompts, and pinned replies using ChatGPT or Claude.</p>
+          </div>
+        </div>
+
+        <div class="card stack">
+          <div class="toggle-row"><div><strong>Auto-Answer Viewer Questions (ChatGPT/Claude)</strong><div class="muted">Replies with channel rules &amp; stream info.</div></div><label class="switch"><input type="checkbox" id="ai-chat-auto" checked /><span class="slider"></span></label></div>
+          <div class="toggle-row"><div><strong>Hype &amp; Poll Prompts</strong><div class="muted">Posts engagement prompts during slow chat.</div></div><label class="switch"><input type="checkbox" id="ai-chat-hype" checked /><span class="slider"></span></label></div>
           <div class="row">
-            <button class="btn" onclick="copyText(CONFIG.googleClientId, 'Google OAuth Copied')">Copy Google ID</button>
-            <button class="btn btn-kick" onclick="copyText(CONFIG.kickClientId, 'Kick OAuth Copied')">Copy Kick ID</button>
-            <button class="btn btn-ghost" onclick="copyText(CONFIG.youtubeApiKey, 'YT API Key Copied')">Copy YT Key</button>
+            <input id="ai-chat-prompt" placeholder="Ask ChatGPT/Claude to draft a live chat reply..." style="flex:1;min-width:220px;" />
+            <button class="btn btn-primary" onclick="runAiChatController()">Generate &amp; Copy Reply</button>
           </div>
+          <div class="log-box" id="ai-chat-log"></div>
         </div>
       </section>
 
-      <!-- 5. CLOUDFLARE WORKER SERVER TEMPLATE -->
-      <section id="view-worker-setup" class="view">
-        <h1>Cloudflare Worker Server (24/7 AI &amp; Kick Mod)</h1>
-        <p class="sub">Deploy this Worker to <code>https://creatorhomehub.roxxgaming56.workers.dev</code> for background AI calls, 09:00 IST cron hooks, and Kick moderation[span_2](start_span)[span_2](end_span).</p>
-        <div class="card">
-          <div class="row" style="margin-bottom:10px;">
-            <button class="btn" onclick="copyText(document.getElementById('cf-worker-code').textContent, 'Worker Code Copied')">Copy Worker Code</button>
+      <!-- OTHER STREAM ELEMENTS VIEWS -->
+      <section id="view-reports" class="view"><div class="card"><strong>Data &amp; reports</strong><p class="muted" style="margin-top:6px;">Audience retention, CTR &amp; watch-time breakdown ready.</p></div></section>
+      <section id="view-activity" class="view"><div class="card"><strong>Activity feed</strong><p class="muted" style="margin-top:6px;">Real-time YouTube events stream.</p></div></section>
+      <section id="view-revenue" class="view"><div class="card"><strong>Revenue history</strong><p class="muted" style="margin-top:6px;">Super Chats, Memberships &amp; Stripe ledger.</p></div></section>
+      <section id="view-overlays-gallery" class="view"><div class="card"><strong>Overlays gallery</strong><div class="row" style="margin-top:10px;"><button class="btn btn-primary" onclick="copyText('https://studio.local/obs/force-field', 'OBS URL copied')">Copy Force Field OBS URL</button></div></div></section>
+      <section id="view-overlays" class="view"><div class="card"><strong>Overlays</strong><p class="muted" style="margin-top:6px;">OBS browser source scenes.</p></div></section>
+      <section id="view-se-live" class="view"><div class="card"><strong>SE.Live</strong><p class="muted" style="margin-top:6px;">Desktop OBS companion config.</p></div></section>
+      <section id="view-bot-commands" class="view"><div class="card"><strong>Chat commands</strong><p class="muted" style="margin-top:6px;">!discord · !specs · !sub</p></div></section>
+      <section id="view-bot-timers" class="view"><div class="card"><strong>Timers &amp; counters</strong><p class="muted" style="margin-top:6px;">900s reminder timer active.</p></div></section>
+      <section id="view-permissions" class="view">
+        <div class="card stack">
+          <strong>Account permissions</strong>
+          <div class="muted">Google OAuth Client ID: <code>690084984765-5kq4nia32juo398j04amkgic4gvc7hev.apps.googleusercontent.com</code></div>
+          <div class="muted">Kick OAuth Client ID: <code>01MAEN97MJ2YYY12T5WSA9TXSP</code></div>
+          <div class="row">
+            <button class="btn btn-primary" onclick="connectGoogleOAuth()">Manage Google Permissions</button>
+            <button class="btn" onclick="toast('Kick permissions: Coming Soon')">Kick · Coming Soon</button>
           </div>
-          <pre id="cf-worker-code" class="log-box" style="max-height:360px;">export default {
-  async scheduled(event, env, ctx) {
-    // Runs on Cloudflare Cron (e.g. 03:30 UTC = 09:00 IST)
-    ctx.waitUntil(Promise.resolve("Cron 09:00 IST tick"));
-  },
-  async fetch(request, env) {
-    const url = new URL(request.url);
-    const cors = {
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type, Authorization"
-    };
-    if (request.method === "OPTIONS") return new Response(null, { headers: cors });
-
-    if (url.pathname === "/kick/moderate" && request.method === "POST") {
-      const body = await request.json();
-      const text = String(body.message || "");
-      const blocked = /https?:\/\/|www\.|scam|hack/i.test(text);
-      return Response.json({ ok: true, platform: "kick", action: blocked ? "BLOCK" : "ALLOW" }, { headers: cors });
-    }
-
-    if (url.pathname === "/ai" && request.method === "POST") {
-      const body = await request.json();
-      return Response.json({ ok: true, text: "Worker AI proxy active for: " + (body.prompt || "") }, { headers: cors });
-    }
-
-    return Response.json({ status: "StreamStudio Worker Online" }, { headers: cors });
-  }
-};</pre>
         </div>
       </section>
-
-      <!-- PLACEHOLDER SECTIONS FOR FULL NAVIGATION CONTINUITY -->
-      <section id="view-activity" class="view"><h1>Activity Feed</h1><div class="card">Live events synced.</div></section>
-      <section id="view-reports" class="view"><h1>Data &amp; Reports</h1><div class="card">Channel analytics ready.</div></section>
-      <section id="view-ai-growth" class="view"><h1>AI Growth Engine</h1><div class="card">Retention &amp; peak-hour hooks active.</div></section>
-      <section id="view-overlay-gallery" class="view"><h1>Overlays Gallery</h1><div class="card"><button class="btn" onclick="copyText('https://studio.local/obs/theme/main', 'OBS URL Copied')">Copy Main OBS URL</button></div></section>
-      <section id="view-overlays" class="view"><h1>My Overlays</h1><div class="card">Saved OBS overlays ready.</div></section>
-      <section id="view-overlay-settings" class="view"><h1>Overlay Settings</h1><div class="card">1920x1080 · Alert Volume 80% · One-click OBS copy ready.</div></section>
-      <section id="view-bot-commands" class="view"><h1>Chat Commands</h1><div class="card">!discord · !specs · !sub</div></section>
-      <section id="view-bot-modules" class="view"><h1>Auto-Mod Drivers</h1><div class="card">Link Block · Toxic Filter · 2-Strike Spam Guard</div></section>
-      <section id="view-bot-timers" class="view"><h1>Timers &amp; Countdowns</h1><div class="card">Sub Reminder (900s) · Next Drop Countdown</div></section>
-      <section id="view-coming-soon" class="view"><h1>Twitch &amp; X</h1><div class="card"><span class="pill-badge b-soon">Coming Soon</span></div></section>
+      <section id="view-profile" class="view"><div class="card"><strong>Profile page</strong><p class="muted" style="margin-top:6px;">creatorhomehub's profile</p></div></section>
     </main>
   </div>
 
-  <div id="toast">Copied!</div>
+  <div id="toast">Copied</div>
 
   <script>
-    const CONFIG = {
+    const STUDIO_IDS = {
       googleClientId: "690084984765-5kq4nia32juo398j04amkgic4gvc7hev.apps.googleusercontent.com",
       youtubeApiKey: "AIzaSyAhIPyST0rt22WXBPh5AXPLbPYORkKxKW8",
-      kickClientId: "01MAEN97MJ2YYY12T5WSA9TXSP",
-      workerUrl: localStorage.getItem("ss_worker_url") || "https://creatorhomehub.roxxgaming56.workers.dev",
-      kickRedirectUri: localStorage.getItem("ss_kick_redirect") || (location.origin !== "null" ? location.origin + location.pathname : "https://example.com")
+      kickClientId: "01MAEN97MJ2YYY12T5WSA9TXSP"
     };
 
-    const STORAGE_KEY = "streamstudio_v2_state";
-    const state = (() => {
+    const STORE_KEY = "se_studio_v3";
+    const store = (() => {
       try {
         return {
           queue: [],
-          strikes: {},
-          activity: [
-            { platform: "YOUTUBE", event: "Subscriber", user: "Arjun K." },
-            { platform: "KICK", event: "OAuth Ready", user: "01MAEN97MJ2YYY12T5WSA9TXSP" }
-          ],
-          ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}")
+          engine: "chatgpt",
+          worker: "https://creatorhomehub.roxxgaming56.workers.dev",
+          ...JSON.parse(localStorage.getItem(STORE_KEY) || "{}")
         };
       } catch {
-        return { queue: [], strikes: {}, activity: [] };
+        return { queue: [], engine: "chatgpt", worker: "https://creatorhomehub.roxxgaming56.workers.dev" };
       }
     })();
 
-    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-    function toggleSidebar() { document.getElementById("sidebar").classList.toggle("open"); }
-
+    function saveStore() { localStorage.setItem(STORE_KEY, JSON.stringify(store)); }
     function toast(msg) {
       const el = document.getElementById("toast");
-      el.textContent = msg + " ✓";
+      el.textContent = msg;
       el.classList.add("show");
       setTimeout(() => el.classList.remove("show"), 1800);
     }
-    function copyText(text, label = "Copied") {
-      navigator.clipboard?.writeText(String(text || ""));
-      toast(label);
-    }
+    function copyText(text, label) { navigator.clipboard?.writeText(String(text || "")); toast(label); }
+    function toggleSidebar() { document.getElementById("sidebar").classList.toggle("open"); }
 
-    function switchView(viewId) {
-      document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.view === viewId));
-      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + viewId));
+    function switchView(id) {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === id));
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + id));
       document.getElementById("sidebar").classList.remove("open");
     }
 
-    // Google OAuth
-    function startGoogleOAuth() {
-      if (!window.google?.accounts?.oauth2) { toast("Google GIS loading..."); return; }
+    function connectGoogleOAuth() {
+      if (!window.google?.accounts?.oauth2) { toast("Google OAuth loading..."); return; }
       const client = google.accounts.oauth2.initTokenClient({
-        client_id: CONFIG.googleClientId,
-        scope: "https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.force-ssl",
-        callback: (resp) => {
-          if (resp.access_token) {
-            localStorage.setItem("ss_yt_token", resp.access_token);
-            document.getElementById("yt-chip").textContent = "● YouTube · Connected";
-            toast("Google OAuth Connected");
+        client_id: STUDIO_IDS.googleClientId,
+        scope: "https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.force-ssl https://www.googleapis.com/auth/youtube.upload",
+        callback: async (resp) => {
+          if (!resp.access_token) return;
+          const res = await fetch("https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&mine=true", {
+            headers: { Authorization: "Bearer " + resp.access_token }
+          });
+          if (res.ok) {
+            const d = await res.json();
+            const ch = d.items?.[0];
+            if (ch) {
+              document.getElementById("dash-title").textContent = "Dashboard — " + ch.snippet.title;
+              document.getElementById("kpi-subs").textContent = Number(ch.statistics.subscriberCount || 0).toLocaleString();
+              toast("Connected: " + ch.snippet.title);
+            }
           }
         }
       });
       client.requestAccessToken({ prompt: "consent" });
     }
 
-    // Kick OAuth
-    function startKickOAuth() {
-      const redirect = encodeURIComponent(CONFIG.kickRedirectUri);
-      const stateParam = Math.random().toString(36).slice(2);
-      const scope = encodeURIComponent("user:read channel:read chat:write");
-      const url = `https://id.kick.com/oauth/authorize?response_type=code&client_id=${encodeURIComponent(CONFIG.kickClientId)}&redirect_uri=${redirect}&scope=${scope}&state=${stateParam}`;
-      window.open(url, "_blank", "noopener");
-      document.getElementById("kick-chip").textContent = "● Kick · Auth Opened";
-      toast("Kick OAuth Opened");
+    function refreshGrowthPlan() {
+      document.getElementById("growth-roadmap").innerHTML =
+        "• <strong>0–8s Hook:</strong> Show peak gameplay/result before branding.<br>" +
+        "• <strong>Upload Window:</strong> 7:30 PM – 9:30 PM IST for highest browse CTR.<br>" +
+        "• <strong>Retention Loop:</strong> Pin a 1-line viewer question &amp; clip top 30s moments for Shorts.";
+      toast("Growth plan updated");
     }
 
-    async function syncYouTubeStats() {
-      const token = localStorage.getItem("ss_yt_token");
-      if (token) {
-        const res = await fetch("https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&mine=true", {
-          headers: { Authorization: "Bearer " + token }
-        });
-        if (res.ok) {
-          const data = await res.json();
-          const ch = data.items?.[0];
-          if (ch) {
-            document.getElementById("kpi-subs").textContent = Number(ch.statistics.subscriberCount || 0).toLocaleString();
-            document.getElementById("yt-chip").textContent = "● YouTube · " + ch.snippet.title;
-            toast("YouTube Synced");
-            return;
-          }
-        }
-      }
-      toast("Connect Google OAuth to load your channel");
-    }
-
-    function saveWorkerAndAi() {
-      CONFIG.workerUrl = document.getElementById("cfg-worker-top").value.trim() || CONFIG.workerUrl;
-      localStorage.setItem("ss_worker_url", CONFIG.workerUrl);
-      localStorage.setItem("ss_ai_key", document.getElementById("cfg-ai-key").value.trim());
-      toast("Worker & AI Config Saved");
-    }
-
-    function generateThumbAndTags() {
+    function buildAiThumbnailAndTags() {
       const title = document.getElementById("up-title").value || "Stream Highlight";
       const canvas = document.getElementById("thumb-canvas");
       const ctx = canvas.getContext("2d");
       const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-      grad.addColorStop(0, "#090c12");
-      grad.addColorStop(0.65, "#1e293b");
-      grad.addColorStop(1, "#53fc18");
+      grad.addColorStop(0, "#0f172a");
+      grad.addColorStop(1, "#2563eb");
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "#53fc18";
+      ctx.fillStyle = "#facc15";
       ctx.font = "bold 20px Inter, sans-serif";
-      ctx.fillText("YOUTUBE + KICK AI STUDIO", 34, 62);
+      ctx.fillText("AI UPLOAD STUDIO", 34, 60);
       ctx.fillStyle = "#ffffff";
-      ctx.font = "800 36px Inter, sans-serif";
-      ctx.fillText(title.slice(0, 28), 34, 175);
-      toast("Thumbnail Generated");
+      ctx.font = "800 34px Inter, sans-serif";
+      ctx.fillText(title.slice(0, 30), 34, 175);
+      const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 14) || "stream";
+      document.getElementById("up-desc").value = `${title}\n#gaming #youtube #shorts #${slug}`;
+      toast("AI Thumbnail & Tags generated");
     }
 
-    function queueUploadJob() {
+    function downloadThumb() {
+      const a = document.createElement("a");
+      a.download = "ai-thumbnail.png";
+      a.href = document.getElementById("thumb-canvas").toDataURL("image/png");
+      a.click();
+    }
+
+    function addUploadJob() {
       const title = document.getElementById("up-title").value.trim() || "Untitled";
       const privacy = document.getElementById("up-privacy").value;
-      state.queue.unshift({ title, privacy });
-      saveState();
+      const schedule = document.getElementById("up-schedule").value || "Next 09:00 IST Slot";
+      store.queue.unshift({ title, privacy, schedule });
+      saveStore();
       renderQueue();
-      toast("Queued for Auto-Upload");
-    }
-
-    function runModEngine() {
-      const platform = document.getElementById("mod-platform").value;
-      const user = document.getElementById("mod-user").value.trim() || "Viewer";
-      const msg = document.getElementById("mod-msg").value.trim();
-      if (!msg) return;
-      const log = document.getElementById("mod-log");
-
-      if (/https?:\/\/|www\.|scam|hack/i.test(msg)) {
-        log.innerHTML += `<div>[${platform} AUTO-BLOCK] ${user}: blocked link/toxic text</div>`;
-        log.scrollTop = log.scrollHeight;
-        return;
-      }
-
-      const key = `${platform}:${user}:${msg.toLowerCase()}`;
-      const count = (state.strikes[key] || 0) + 1;
-      state.strikes[key] = count;
-      saveState();
-
-      if (count === 2) {
-        log.innerHTML += `<div>[${platform} WARN 2/3] ${user}: Please stop repeating the same message.</div>`;
-      } else if (count >= 3) {
-        log.innerHTML += `<div>[${platform} BLOCKED] ${user}: Auto-blocked after repeated spam.</div>`;
-      } else if (msg.startsWith("!")) {
-        log.innerHTML += `<div>[${platform} BOT REPLY] ${msg} → Live on YouTube &amp; Kick!</div>`;
-      } else {
-        log.innerHTML += `<div>[${platform} CHAT] ${user}: ${msg}</div>`;
-      }
-      log.scrollTop = log.scrollHeight;
-    }
-
-    async function dispatchModToWorker() {
-      const msg = document.getElementById("mod-msg").value.trim();
-      const platform = document.getElementById("mod-platform").value.toLowerCase();
-      try {
-        const res = await fetch(`${CONFIG.workerUrl}/kick/moderate`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ platform, message: msg })
-        });
-        const data = await res.json();
-        document.getElementById("mod-log").innerHTML += `<div>[WORKER] ${JSON.stringify(data)}</div>`;
-        toast("Worker Response Received");
-      } catch {
-        toast("Worker reachable check: deploy /kick/moderate route");
-      }
+      toast("Queued for AI Upload");
     }
 
     function renderQueue() {
-      document.getElementById("upload-queue-body").innerHTML = state.queue.map((q, i) => `
-        <tr><td>${q.title}</td><td>${q.privacy}</td>
-        <td><button class="btn btn-danger" onclick="state.queue.splice(${i},1);saveState();renderQueue();">Remove</button></td></tr>
-      `).join("") || "<tr><td colspan='3'>No queued uploads.</td></tr>";
+      document.getElementById("upload-queue").innerHTML = store.queue.map((q, i) => `
+        <tr><td>${q.title}</td><td>${q.privacy}</td><td>${q.schedule}</td>
+        <td><button class="btn" onclick="store.queue.splice(${i},1);saveStore();renderQueue();">Remove</button></td></tr>
+      `).join("") || "<tr><td colspan='4'>No queued uploads yet.</td></tr>";
     }
 
-    function renderActivity() {
-      document.getElementById("dash-activity-log").innerHTML = state.activity.map(a =>
-        `<div>[${a.platform}] <strong>${a.event}</strong> — ${a.user}</div>`
-      ).join("");
+    function saveAiConnections() {
+      store.engine = document.getElementById("active-ai-engine").value;
+      store.worker = document.getElementById("worker-endpoint").value.trim() || store.worker;
+      saveStore();
+      toast("AI API connections saved");
     }
 
-    document.querySelectorAll(".nav-item").forEach(btn => btn.addEventListener("click", () => switchView(btn.dataset.view)));
+    async function testAiRouting() {
+      const engine = document.getElementById("active-ai-engine").value;
+      const endpoint = document.getElementById("worker-endpoint").value.trim();
+      try {
+        const res = await fetch(`${endpoint}/ai`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ provider: engine, prompt: "ping" })
+        });
+        toast(res.ok ? `${engine.toUpperCase()} route reachable` : "Worker returned error");
+      } catch {
+        toast("Check Worker URL / CORS");
+      }
+    }
+
+    function runAiChatController() {
+      const engine = document.getElementById("active-ai-engine").value;
+      const q = document.getElementById("ai-chat-prompt").value.trim() || "Welcome everyone to the stream!";
+      const line = `[${engine.toUpperCase()} CONTROLLER] ${q}`;
+      const box = document.getElementById("ai-chat-log");
+      box.innerHTML += `<div>${line}</div>`;
+      box.scrollTop = box.scrollHeight;
+      copyText(line, "AI chat line copied");
+    }
+
+    document.querySelectorAll(".nav-btn[data-view]").forEach(b => b.addEventListener("click", () => switchView(b.dataset.view)));
     window.addEventListener("load", () => {
-      document.getElementById("id-google").value = CONFIG.googleClientId;
-      document.getElementById("id-yt-key").value = CONFIG.youtubeApiKey;
-      document.getElementById("id-kick").value = CONFIG.kickClientId;
-      document.getElementById("id-kick-redirect").value = CONFIG.kickRedirectUri;
-      document.getElementById("cfg-worker-top").value = CONFIG.workerUrl;
+      document.getElementById("active-ai-engine").value = store.engine;
+      document.getElementById("worker-endpoint").value = store.worker;
+      refreshGrowthPlan();
+      buildAiThumbnailAndTags();
       renderQueue();
-      renderActivity();
-      generateThumbAndTags();
     });
   </script>
 </body>
