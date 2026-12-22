@@ -3,785 +3,455 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Creator Home Hub — All-in-One Creator Panel</title>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <title>Well Roxx Studio Hub — 120+ Overlays, Multi-AI & Chatbot</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,1,0" />
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', sans-serif; }
-    body { background: #f9f9f9; color: #0f0f0f; display: flex; flex-direction: column; min-height: 100vh; }
+    :root {
+      --bg: #f1f3f6;
+      --surface: #ffffff;
+      --surface-2: #f7f8fa;
+      --text: #111111;
+      --muted: #5c6068;
+      --border: #e1e4e8;
+      --accent: #ff0000;
+      --green: #00a854;
+      --blue: #2563eb;
+      --purple: #7c3aed;
+      --shadow: 0 8px 24px rgba(0,0,0,0.06);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0c0c0e;
+        --surface: #16161a;
+        --surface-2: #202026;
+        --text: #f3f3f6;
+        --muted: #a1a1aa;
+        --border: #2c2c34;
+        --shadow: 0 10px 28px rgba(0,0,0,0.45);
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; min-height: 100vh; }
+    .app { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 
-    /* Header */
-    header {
-      height: 64px; background: #ffffff; border-bottom: 1px solid #e5e5e5;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0 24px; position: sticky; top: 0; z-index: 100;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
-    .brand-icon { background: #cc0000; color: #fff; padding: 4px 8px; border-radius: 6px; font-size: 12px; }
-    .status-pill {
-      display: flex; align-items: center; gap: 8px;
-      background: #e6f4ea; color: #137333; border: 1px solid #ceead6;
-      padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 500; white-space: nowrap;
-    }
-    .dot { width: 8px; height: 8px; background: #137333; border-radius: 50%; flex-shrink: 0; }
+    /* Header & Tabs */
+    .header { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; box-shadow: var(--shadow); }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand .material-symbols-rounded { font-size: 32px; color: var(--accent); }
+    .brand h1 { font-size: 18px; font-weight: 800; }
+    .brand p { font-size: 12px; color: var(--muted); }
 
-    /* Layout */
-    .layout { display: flex; flex: 1; }
-    aside {
-      width: 255px; background: #ffffff; border-right: 1px solid #e5e5e5;
-      padding: 16px 0; display: flex; flex-direction: column; flex-shrink: 0;
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer;
     }
-    .profile-box { text-align: center; padding: 12px 16px 20px; border-bottom: 1px solid #f0f0f0; }
-    .avatar {
-      width: 64px; height: 64px; border-radius: 50%; background: #065fd4; color: #fff;
-      font-size: 22px; font-weight: 700; display: flex; align-items: center; justify-content: center;
-      margin: 0 auto 10px;
-    }
-    .profile-box h4 { font-size: 14px; font-weight: 500; }
-    .profile-box p { font-size: 12px; color: #606060; margin-top: 2px; }
-    nav { margin-top: 8px; }
-    .nav-item {
-      display: flex; align-items: center; gap: 10px; padding: 12px 22px;
-      font-size: 14px; color: #606060; cursor: pointer; font-weight: 500;
-      border-left: 3px solid transparent; transition: 0.15s;
-    }
-    .nav-item:hover { background: #f2f2f2; color: #0f0f0f; }
-    .nav-item.active { background: #f9f9f9; color: #cc0000; border-left-color: #cc0000; }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-    /* Content */
-    main { flex: 1; padding: 28px 32px; overflow-y: auto; max-width: 1100px; width: 100%; }
-    .section { display: none; }
-    .section.active { display: block; }
-    .page-title { font-size: 22px; font-weight: 500; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .section { display: none; flex-direction: column; gap: 14px; }
+    .section.active { display: flex; }
 
-    /* Buttons */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px; }
+    .card h2 { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .ov-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+
+    input, textarea, select {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 13px;
+    }
+    label { font-size: 12px; font-weight: 700; color: var(--muted); display: block; margin-bottom: 4px; }
+
     .btn {
-      border: none; padding: 9px 18px; border-radius: 4px; font-size: 13px;
-      font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer;
     }
-    .btn-primary { background: #065fd4; color: #fff; }
-    .btn-primary:hover { background: #054cb0; }
-    .btn-red { background: #cc0000; color: #fff; }
-    .btn-red:hover { background: #aa0000; }
-    .btn-ig { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); color: #fff; }
-    .btn-google {
-      background: #ffffff; color: #3c4043; border: 1px solid #dadce0;
-      padding: 10px 20px; font-weight: 500; box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-    }
+    .btn.primary { background: var(--accent); color: #fff; border: none; }
+    .btn.green { background: var(--green); color: #fff; border: none; }
 
-    /* Cards & Grid */
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-bottom: 24px; }
-    .card {
-      background: #ffffff; border: 1px solid #e5e5e5; border-radius: 8px;
-      padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 2px rgba(0,0,0,0.02);
-    }
-    .card h3 { font-size: 15px; font-weight: 500; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .stat-num { font-size: 24px; font-weight: 700; color: #0f0f0f; margin-top: 6px; }
-    .stat-sub { font-size: 12px; color: #606060; margin-top: 4px; }
-    .badge { font-size: 11px; padding: 3px 8px; border-radius: 4px; font-weight: 500; background: #e6f4ea; color: #137333; white-space: nowrap; }
-    .badge.gray { background: #f1f3f4; color: #5f6368; }
-    .badge.blue { background: #e8f0fe; color: #1967d2; }
-    .badge.ig { background: #fce8f3; color: #c2185b; }
+    /* Checkboxes */
+    .check-row { display: flex; align-items: center; gap: 8px; padding: 9px 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .check-row input { width: auto; accent-color: var(--accent); }
 
-    .promo-banner {
-      background: linear-gradient(135deg, #111827, #1f2937); color: #fff;
-      border-radius: 8px; padding: 18px 20px; margin-bottom: 20px;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
-    }
-    .promo-banner p { font-size: 13px; color: #d1d5db; margin-top: 4px; }
-    .notice-box {
-      border-left: 4px solid #cc0000; background: #fff8f8; padding: 12px 14px;
-      border-radius: 4px; font-size: 13px; line-height: 1.5; margin-bottom: 16px; color: #333;
-    }
-    .notice-box.info { border-left-color: #065fd4; background: #f0f6ff; }
+    /* Overlay Card */
+    .ov-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .ov-preview { height: 54px; border-radius: 10px; display: flex; align-items: center; gap: 8px; padding: 0 12px; color: #fff; font-weight: 800; font-size: 13px; }
+    .ov-meta { font-size: 12px; color: var(--muted); }
 
-    /* Forms */
-    label { display: block; font-size: 12px; color: #606060; margin-bottom: 6px; font-weight: 500; }
-    input[type="text"], input[type="password"], input[type="file"], input[type="url"], input[type="number"], input[type="datetime-local"], select, textarea {
-      width: 100%; padding: 10px 12px; border: 1px solid #ccc; border-radius: 4px;
-      font-size: 13px; margin-bottom: 14px; outline: none; background: #fff;
-    }
-    textarea { resize: vertical; min-height: 80px; }
-    input:focus, select:focus, textarea:focus { border-color: #065fd4; }
-    .hint { font-size: 12px; color: #606060; margin-bottom: 14px; line-height: 1.5; }
-    .toggle-row {
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
-      padding: 12px 0; border-bottom: 1px solid #f0f0f0; font-size: 14px;
-    }
-    .toggle-row:last-child { border-bottom: none; }
-
-    /* Progress Bar */
-    .progress-wrap { width: 100%; background: #e5e5e5; border-radius: 6px; height: 14px; overflow: hidden; margin-top: 12px; display: none; }
-    .progress-bar { height: 100%; width: 0%; background: #065fd4; transition: width 0.2s; }
-
-    /* Output / Chat Logs */
-    .chat-log, .output-box {
-      max-height: 280px; overflow-y: auto; border: 1px solid #e5e5e5; border-radius: 6px;
-      padding: 12px; background: #fafafa; font-size: 13px; line-height: 1.6; margin-top: 12px; white-space: pre-wrap;
-    }
-    .chat-entry, .req-entry { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #eee; }
-    .chat-entry:last-child, .req-entry:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
-    .chat-user { font-weight: 700; color: #065fd4; }
-    .chat-ai { font-weight: 500; color: #137333; display: block; margin-top: 4px; }
-    .req-reply { background: #eef6ff; border-left: 3px solid #065fd4; padding: 8px 10px; margin-top: 8px; border-radius: 4px; font-size: 12px; }
-    .req-reply a { color: #065fd4; font-weight: 500; text-decoration: none; }
-
-    /* Super Chat Running Ticker */
-    .ticker-wrap {
-      width: 100%; overflow: hidden; background: rgba(15,15,15,0.92); color: #fff;
-      border-radius: 6px; padding: 10px 0; margin-top: 12px; white-space: nowrap;
-    }
-    .ticker-text {
-      display: inline-block; padding-left: 100%; animation: marquee 18s linear infinite;
-      font-size: 14px; font-weight: 500;
-    }
-    .ticker-text span { color: #facc15; margin-right: 32px; }
-    @keyframes marquee {
-      0% { transform: translate(0, 0); }
-      100% { transform: translate(-100%, 0); }
-    }
-
-    /* Mobile Responsive */
-    @media (max-width: 768px) {
-      header { padding: 0 14px; height: 56px; }
-      .brand { font-size: 15px; gap: 8px; }
-      .status-pill { font-size: 11px; padding: 4px 10px; }
-      .layout { flex-direction: column; }
-      aside {
-        width: 100%; border-right: none; border-bottom: 1px solid #e5e5e5;
-        padding: 0; background: #fff; position: sticky; top: 56px; z-index: 90;
-      }
-      .profile-box { display: none; }
-      nav { display: flex; overflow-x: auto; margin: 0; scrollbar-width: none; }
-      nav::-webkit-scrollbar { display: none; }
-      .nav-item {
-        padding: 12px 14px; white-space: nowrap; font-size: 13px;
-        border-left: none; border-bottom: 3px solid transparent; flex-shrink: 0;
-      }
-      .nav-item.active { border-left: none; border-bottom-color: #cc0000; background: #fff; }
-      main { padding: 16px 14px 32px; }
-      .page-title { font-size: 18px; }
-      .page-title .btn { width: 100%; }
-      .grid { grid-template-columns: 1fr; gap: 12px; }
-      .card { padding: 16px; }
-      .promo-banner { flex-direction: column; align-items: flex-start; }
-    }
+    .step-box { background: var(--surface-2); border-left: 4px solid var(--blue); border-radius: 10px; padding: 12px; font-size: 13px; line-height: 1.55; }
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; background: rgba(124,58,237,0.14); color: var(--purple); }
+    pre.output { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 12px; white-space: pre-wrap; max-height: 280px; overflow: auto; }
+    .note { font-size: 12px; color: var(--muted); background: var(--surface-2); padding: 8px 10px; border-radius: 8px; border: 1px dashed var(--border); }
   </style>
 </head>
 <body>
+<div class="app">
 
-  <header>
+  <!-- Header -->
+  <div class="header">
     <div class="brand">
-      <span class="brand-icon">HUB</span>
-      <span>Creator Home Hub</span>
+      <span class="material-symbols-rounded">play_circle</span>
+      <div>
+        <h1>Well Roxx Studio Hub</h1>
+        <p>120+ Overlays • Multi-AI (Gemini / ChatGPT / Claude) • Live Chatbot</p>
+      </div>
     </div>
-    <div class="status-pill">
-      <span class="dot"></span>
-      <span id="headerStatus">Ready</span>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="openTab('ai', this)"><span class="material-symbols-rounded">smart_toy</span>YouTube & AI</button>
+      <button class="tab-btn" onclick="openTab('overlays', this)"><span class="material-symbols-rounded">layers</span>120+ Overlays</button>
+      <button class="tab-btn" onclick="openTab('bot', this)"><span class="material-symbols-rounded">forum</span>Chatbot & Alerts</button>
+      <button class="tab-btn" onclick="openTab('guide', this)"><span class="material-symbols-rounded">menu_book</span>User Guide</button>
     </div>
-  </header>
-
-  <div class="layout">
-    <aside>
-      <div class="profile-box">
-        <div class="avatar">WR</div>
-        <h4>Well ROXX Gaming</h4>
-        <p>Creator Home Hub</p>
-      </div>
-      <nav>
-        <div class="nav-item active" onclick="showTab('dashboard', this)">Dashboard</div>
-        <div class="nav-item" onclick="showTab('uploader', this)">Upload & AI SEO</div>
-        <div class="nav-item" onclick="showTab('audit', this)">Channel Audit</div>
-        <div class="nav-item" onclick="showTab('shorts', this)">News & Reels AI</div>
-        <div class="nav-item" onclick="showTab('instagram', this)">Instagram Hub</div>
-        <div class="nav-item" onclick="showTab('live', this)">Live Bot & Overlays</div>
-        <div class="nav-item" onclick="showTab('editors', this)">Find Editors</div>
-        <div class="nav-item" onclick="showTab('apps', this)">App Requests & APK</div>
-        <div class="nav-item" onclick="showTab('accounts', this)">Accounts & API Keys</div>
-      </nav>
-    </aside>
-
-    <main>
-      <!-- MULTI-PLATFORM CONNECT & LAUNCH CARD -->
-      <div class="card" id="platformConnectCard" style="text-align:center; padding:24px 18px;">
-        <h2 style="font-size:20px; margin-bottom:6px;">Connect & Launch</h2>
-        <p class="hint" style="margin-bottom:18px;">Zero storage needed. Connect your platform to start auto-uploads, AI tools & live overlays instantly.</p>
-        <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; max-width:520px; margin:0 auto;">
-          <button onclick="googleSignIn()" class="btn" style="background:#ff0033; color:#fff; padding:11px 22px; border-radius:99px; font-weight:700; min-width:130px;">▶ YouTube</button>
-          <button onclick="alert('Twitch launch coming soon!')" class="btn" style="background:#9146ff; color:#fff; padding:11px 22px; border-radius:99px; font-weight:700; min-width:130px;">Twitch</button>
-          <button onclick="alert('Kick launch coming soon!')" class="btn" style="background:#53fc18; color:#000; padding:11px 22px; border-radius:99px; font-weight:800; min-width:130px;">KICK</button>
-          <button onclick="alert('X (Twitter) launch coming soon!')" class="btn" style="background:#111; color:#fff; padding:11px 22px; border-radius:99px; font-weight:700; min-width:130px;">𝕏</button>
-        </div>
-      </div>
-
-      <!-- 1. DASHBOARD -->
-      <div id="dashboard" class="section active">
-        <div class="page-title">
-          <span>Dashboard Overview</span>
-          <button class="btn btn-primary" onclick="saveConfig()">Save Settings</button>
-        </div>
-
-        <div class="promo-banner">
-          <div>
-            <strong>Well ROXX Lightweight Stream Studio (Mobile & PC)</strong>
-            <p>Clean, lag-free gaming & streaming companion built for creators.</p>
-          </div>
-          <button class="btn btn-red" onclick="showTab('apps', document.querySelectorAll('.nav-item')[7])">View Apps</button>
-        </div>
-
-        <div class="grid">
-          <div class="card">
-            <h3>Auto-Clear Upload</h3>
-            <div class="stat-num">0 MB Stored</div>
-            <div class="stat-sub">Video clears from Chrome right after upload</div>
-          </div>
-          <div class="card">
-            <h3>Gemini AI Engine</h3>
-            <div class="stat-num" id="dashAiStatus">Ready</div>
-            <div class="stat-sub">Real SEO & Malayalam Reels</div>
-          </div>
-          <div class="card">
-            <h3>Live Overlays</h3>
-            <div class="stat-num">OBS Ready</div>
-            <div class="stat-sub">Alerts, Goal Bar & Ticker</div>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3>Quick Setup Checklist</h3>
-          <div class="toggle-row"><span>1. Google OAuth Client ID embedded</span><span class="badge">Configured</span></div>
-          <div class="toggle-row"><span>2. Add Gemini API Key (Accounts tab)</span><span class="badge gray" id="chkApi">Pending</span></div>
-          <div class="toggle-row"><span>3. Login with YouTube / Google</span><span class="badge gray" id="chkLogin">Pending</span></div>
-        </div>
-      </div>
-
-      <!-- 2. UPLOAD & AI SEO (WITH AUTO-CLEANUP) -->
-      <div id="uploader" class="section">
-        <div class="page-title">
-          <span>YouTube Auto-Uploader & AI SEO</span>
-          <button class="btn btn-red" onclick="generateRealSEO()">Generate Real AI SEO</button>
-        </div>
-
-        <div class="notice-box">
-          <strong>Auto-Clear Storage:</strong> Your video streams directly from your device to YouTube without saving a copy inside Chrome. Once upload reaches 100%, the file and form data are <strong>automatically cleared</strong> from this browser to save storage.
-        </div>
-
-        <div class="card">
-          <h3>1. Select Video & Topic</h3>
-          <label>Select Video File (.mp4, .mov)</label>
-          <input type="file" id="videoFile" accept="video/*" />
-          <label>Video Topic / Summary</label>
-          <textarea id="videoTopic" placeholder="e.g. Truckers of Europe 3 night highway drive with Well Roxx skin..."></textarea>
-          <label>Privacy / Schedule</label>
-          <select id="ytPrivacy">
-            <option value="public">Public</option>
-            <option value="unlisted" selected>Unlisted</option>
-            <option value="private">Private</option>
-          </select>
-          <label>Optional: Schedule Publish Time</label>
-          <input type="datetime-local" id="ytSchedule" />
-        </div>
-
-        <div class="card">
-          <h3>2. Metadata <span class="badge">Live</span></h3>
-          <label>Viral Title</label>
-          <input type="text" id="outTitle" placeholder="Click 'Generate Real AI SEO' or type title..." />
-          <label>Full SEO Description</label>
-          <textarea id="outDesc" rows="4" placeholder="AI-generated description..."></textarea>
-          <label>Tags</label>
-          <input type="text" id="outTags" placeholder="gaming, youtube, shorts" />
-          <label>Thumbnail Prompt</label>
-          <textarea id="outThumb" rows="2" placeholder="High-contrast thumbnail prompt..."></textarea>
-
-          <button class="btn btn-primary" onclick="uploadToYouTubeReal()">Upload Directly to YouTube</button>
-          <div class="progress-wrap" id="uploadProgWrap"><div class="progress-bar" id="uploadProgBar"></div></div>
-          <div class="hint" id="uploadStatusText" style="margin-top:8px;"></div>
-        </div>
-      </div>
-
-      <!-- 3. CHANNEL AUDIT -->
-      <div id="audit" class="section">
-        <div class="page-title">
-          <span>Channel Health & Revenue Audit</span>
-          <button class="btn btn-primary" onclick="fetchRealChannelAudit()">Fetch Live Channel Stats</button>
-        </div>
-        <div class="card">
-          <h3>Live YouTube Channel Stats</h3>
-          <div class="output-box" id="auditResult">Click <strong>Fetch Live Channel Stats</strong> after signing in with YouTube/Google.</div>
-        </div>
-      </div>
-
-      <!-- 4. NEWS & REELS AI -->
-      <div id="shorts" class="section">
-        <div class="page-title">
-          <span>News & Reels AI (The Hawk X Style)</span>
-          <button class="btn btn-red" onclick="generateRealReelPlan()">Generate Real AI Script</button>
-        </div>
-        <div class="card">
-          <h3>40–50s Clip Finder & Script</h3>
-          <label>Category</label>
-          <select id="reelNiche">
-            <option value="Auto & Sports Car News (The Hawk X Style)">Auto & Sports Car News (The Hawk X Style)</option>
-            <option value="German Sports Cars (Porsche, BMW M, AMG)">German Sports Cars (Porsche, BMW M, AMG)</option>
-            <option value="Indian Railways / Highway Real Facts">Indian Railways / Highway Real Facts</option>
-          </select>
-          <label>Language</label>
-          <select id="reelLang">
-            <option value="Malayalam">Malayalam (മലയാളം)</option>
-            <option value="English">English</option>
-            <option value="Hindi">Hindi</option>
-          </select>
-          <label>Topic / Incident</label>
-          <input type="text" id="reelTopic" placeholder="e.g. Volvo landslide survival" />
-          <div class="output-box" id="reelOutput">Enter your Gemini API Key in <em>Accounts & API Keys</em> and click <strong>Generate Real AI Script</strong>.</div>
-        </div>
-      </div>
-
-      <!-- 5. INSTAGRAM HUB -->
-      <div id="instagram" class="section">
-        <div class="page-title">
-          <span>Instagram Reels Hub</span>
-          <span class="badge ig">Coming Soon</span>
-        </div>
-        <div class="card">
-          <h3>Demo Preview & Meta API Guide</h3>
-          <div class="output-box">1. Convert Instagram to a Business or Creator Account.
-2. Link it to a Facebook Page.
-3. Create an App in Meta for Developers and enable Instagram Graph API.
-4. Connect an optional Oracle Cloud Always Free VPS for cloud video hosting during upload.</div>
-        </div>
-      </div>
-
-      <!-- 6. LIVE BOT, GOALS & OVERLAYS -->
-      <div id="live" class="section">
-        <div class="page-title">
-          <span>Live Alerts, Goal Bar & Gallery</span>
-          <button class="btn btn-red" onclick="triggerSubAlert()">+1 Sub Test</button>
-        </div>
-
-        <div class="card">
-          <h3>1. Subscriber Goal Bar & Live Display Overlay</h3>
-          <div class="grid" style="margin-bottom: 10px;">
-            <div><label>Goal Title</label><input type="text" id="goalTitle" value="10 Sub Goal" oninput="updateGoalUI()" /></div>
-            <div><label>Current Subs</label><input type="number" id="goalCurrent" value="5" min="0" oninput="updateGoalUI()" /></div>
-            <div><label>Target Subs</label><input type="number" id="goalTarget" value="10" min="1" oninput="updateGoalUI()" /></div>
-          </div>
-          <div style="background:#18181b; padding:16px; border-radius:8px; color:#fff;">
-            <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px; font-weight:700;">
-              <span id="dispGoalTitle">10 Sub Goal</span>
-              <span id="dispGoalCount">5 / 10 (50%)</span>
-            </div>
-            <div style="width:100%; background:#3f3f46; height:16px; border-radius:99px; overflow:hidden;">
-              <div id="dispGoalBar" style="height:100%; width:50%; background:linear-gradient(90deg,#cc0000,#facc15); transition:width 0.4s;"></div>
-            </div>
-            <div id="dispAlertBanner" style="margin-top:10px; font-size:13px; color:#facc15; text-align:center;">
-              🎯 Only 5 more subscribers to complete the goal!
-            </div>
-          </div>
-          <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
-            <button class="btn btn-primary" onclick="triggerSuperChat()">Test Super Chat Alert</button>
-            <button class="btn btn-google" onclick="pushGoalReminder()">Push Goal Reminder</button>
-            <button class="btn btn-red" onclick="copyOverlayUrl()">Copy OBS Overlay URL</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3>2. Themes | Alerts | Widgets Gallery (StreamElements Style)</h3>
-          <div style="display:flex; gap:16px; border-bottom:1px solid #e5e5e5; margin-bottom:14px;">
-            <button class="btn" style="background:none; color:#065fd4; border-bottom:3px solid #065fd4; border-radius:0;" onclick="switchGallery('themes')">Themes</button>
-            <button class="btn" style="background:none; color:#606060; border-radius:0;" onclick="switchGallery('alerts')">Alerts</button>
-            <button class="btn" style="background:none; color:#606060; border-radius:0;" onclick="switchGallery('widgets')">Widgets</button>
-          </div>
-          <div id="gal-themes" class="grid">
-            <div class="card" style="background:#0f172a; color:#fff; margin:0;">
-              <h3 style="color:#a855f7;">Force Field Theme</h3>
-              <button class="btn btn-primary" onclick="copyThemeUrl('forcefield')">Copy URL</button>
-            </div>
-            <div class="card" style="background:#18181b; color:#fff; margin:0;">
-              <h3 style="color:#facc15;">Starting Soon (10m)</h3>
-              <button class="btn btn-red" onclick="copyThemeUrl('intro')">Copy Intro URL</button>
-            </div>
-          </div>
-          <div id="gal-alerts" class="grid" style="display:none;">
-            <div class="card" style="margin:0;"><h3>Spitfire Animated</h3><button class="btn btn-primary" onclick="copyThemeUrl('spitfire')">Copy URL</button></div>
-            <div class="card" style="margin:0;"><h3>Operator Esports</h3><button class="btn btn-primary" onclick="copyThemeUrl('operator')">Copy URL</button></div>
-          </div>
-          <div id="gal-widgets" class="grid" style="display:none;">
-            <div class="card" style="margin:0;"><h3>Social Rotator</h3><button class="btn btn-primary" onclick="copyThemeUrl('socials')">Copy URL</button></div>
-            <div class="card" style="margin:0;"><h3>Goal & Ticker</h3><button class="btn btn-primary" onclick="copyOverlayUrl()">Copy URL</button></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3>3. AI Live Chat Bot</h3>
-          <div class="grid" style="margin-bottom:10px;">
-            <div><label>Viewer Name</label><input type="text" id="testViewer" value="Aneesh" /></div>
-            <div><label>Comment</label><input type="text" id="testComment" value="ഹായ് ബ്രോ, സുഖമാണോ?" /></div>
-          </div>
-          <button class="btn btn-primary" onclick="testLiveBotReal()">Test Real AI Reply + Goal Push</button>
-          <div class="chat-log" id="liveBotLog" style="height:170px;"></div>
-        </div>
-
-        <div class="card">
-          <h3>4. Running Super Chat Ticker Preview</h3>
-          <div class="ticker-wrap">
-            <div class="ticker-text" id="liveTickerText">
-              <span>★ Welcome to Well ROXX Gaming Live!</span>
-              <span>★ Subscribe to help hit our goal!</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 7. FIND EDITORS -->
-      <div id="editors" class="section">
-        <div class="page-title"><span>Find Personal Editors</span></div>
-        <div class="notice-box">
-          <strong>Safety:</strong> Never share passwords/OTPs. Always request a watermarked preview before final payment.
-        </div>
-        <div class="grid">
-          <div class="card">
-            <h3>Arjun Edits <span class="badge">Verified</span></h3>
-            <p class="hint">40s Car Reels & Hawk X Style</p>
-            <button class="btn btn-primary" onclick="openEditorChat('Arjun Edits')">Message</button>
-          </div>
-          <div class="card">
-            <h3>Kiran Cuts <span class="badge blue">Long Video</span></h3>
-            <p class="hint">Gaming Montages & Thumbnails</p>
-            <button class="btn btn-primary" onclick="openEditorChat('Kiran Cuts')">Message</button>
-          </div>
-        </div>
-        <div class="card">
-          <div class="chat-log" id="editorChatLog" style="height:120px;"></div>
-          <div style="display:flex; gap:8px; margin-top:10px;">
-            <input type="text" id="editorMsg" placeholder="Message..." style="margin-bottom:0;" />
-            <button class="btn btn-red" onclick="sendEditorMsg()">Send</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 8. APP REQUESTS & APK HUB -->
-      <div id="apps" class="section">
-        <div class="page-title"><span>App Requests & APK Hub</span></div>
-        <div class="notice-box info">
-          <strong>Zero Storage Policy:</strong> Do not upload heavy files directly here. Paste your own <strong>Google Drive / MediaFire / GitHub</strong> shareable link instead.
-        </div>
-        <div class="card">
-          <label>Your Name</label><input type="text" id="reqUser" placeholder="e.g. Arun" />
-          <label>Request</label><textarea id="reqText" rows="2" placeholder="Describe the tool..."></textarea>
-          <button class="btn btn-primary" onclick="submitRequest()">Post Request</button>
-        </div>
-        <div class="card"><div id="reqList" class="chat-log"></div></div>
-        <div class="card">
-          <h3>Admin Reply (APK Link)</h3>
-          <label>User</label><input type="text" id="admTarget" placeholder="e.g. Arun" />
-          <label>APK Link</label><input type="url" id="admApk" placeholder="https://..." />
-          <label>Guide</label><textarea id="admDesc" rows="2" placeholder="How to install..."></textarea>
-          <button class="btn btn-red" onclick="postAdminReply()">Post Reply</button>
-        </div>
-      </div>
-
-      <!-- 9. ACCOUNTS & API KEYS -->
-      <div id="accounts" class="section">
-        <div class="page-title">
-          <span>Accounts & API Keys</span>
-          <button class="btn btn-primary" onclick="saveConfig()">Save Keys</button>
-        </div>
-        <div class="card">
-          <h3>Google OAuth 2.0 <span class="badge">Client ID Set</span></h3>
-          <button class="btn btn-google" onclick="googleSignIn()">Continue with Google</button>
-        </div>
-        <div class="card">
-          <h3>Gemini API Key</h3>
-          <input type="password" id="geminiKey" placeholder="AIzaSy..." />
-        </div>
-      </div>
-    </main>
   </div>
 
-  <script>
-    const GOOGLE_CLIENT_ID = '690084984765-5kq4nia32juo398j04amkgic4gvc7hev.apps.googleusercontent.com';
+  <!-- TAB 1: BYOK Multi-AI + Video Upload AI Checklist -->
+  <div id="tab-ai" class="section active">
+    <div class="card">
+      <h2><span class="material-symbols-rounded" style="color:var(--blue);">key</span>Your Own API Keys (BYOK — Saved Only on Your Device)</h2>
+      <div class="grid-2">
+        <div>
+          <label>YouTube Data API v3 Key (Analytics & Upload)</label>
+          <input type="password" id="yt-key" placeholder="AIzaSy..." />
+        </div>
+        <div>
+          <label>YouTube Channel ID</label>
+          <input type="text" id="yt-ch" placeholder="UCxxxxxxxxxxxx" />
+        </div>
+        <div>
+          <label>AI Provider തിരഞ്ഞെടുക്കുക</label>
+          <select id="ai-provider" onchange="updateAiUi()">
+            <option value="gemini">Google Gemini (Recommended)</option>
+            <option value="openai">ChatGPT (OpenAI)</option>
+            <option value="claude">Claude (Anthropic)</option>
+          </select>
+        </div>
+        <div id="wrap-gemini">
+          <label>Gemini API Key</label>
+          <input type="password" id="gem-key" placeholder="AIzaSy..." />
+        </div>
+        <div id="wrap-openai" style="display:none;">
+          <label>OpenAI (ChatGPT) API Key</label>
+          <input type="password" id="openai-key" placeholder="sk-..." />
+        </div>
+        <div id="wrap-claude" style="display:none;">
+          <label>Anthropic (Claude) API Key</label>
+          <input type="password" id="claude-key" placeholder="sk-ant-..." />
+        </div>
+      </div>
+      <div id="ai-note" class="note">Gemini API ബ്രൗസറിൽ നിന്ന് നേരിട്ട് തടസ്സമില്ലാതെ വർക്ക് ചെയ്യും.</div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn primary" onclick="saveKeys()"><span class="material-symbols-rounded">save</span>Save Keys Locally</button>
+        <button class="btn" onclick="fetchStats()"><span class="material-symbols-rounded">analytics</span>Load Channel Analytics</button>
+      </div>
+      <div id="yt-stats-out" class="step-box" style="display:none;"></div>
+    </div>
 
-    function showTab(tabId, el) {
-      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-      document.getElementById(tabId).classList.add('active');
-      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-      if (el) el.classList.add('active');
+    <div class="card">
+      <h2><span class="material-symbols-rounded" style="color:var(--purple);">fact_check</span>Video Upload AI Analysis Checklist (Opt-in)</h2>
+      <p style="font-size:13px; color:var(--muted);">വീഡിയോയുടെ മുഴുവൻ വിവരങ്ങളും നൽകിയ ശേഷം നിങ്ങൾക്ക് വേണ്ട കാര്യങ്ങൾക്ക് മാത്രം ടിക്ക് മാർക്ക് ഇടുക. തിരഞ്ഞെടുത്ത AI മുഴുവൻ അനലൈസ് ചെയ്തിട്ടേ നിർദ്ദേശിക്കൂ.</p>
+      <div>
+        <label>Video Full Details / Script / Topic (അനലൈസ് ചെയ്യാനുള്ള വിവരങ്ങൾ)</label>
+        <textarea id="vid-input" rows="4" placeholder="വീഡിയോയിൽ എന്തൊക്കെയാണ് ഉള്ളത് എന്ന് ഇവിടെ എഴുതുക..."></textarea>
+      </div>
+      <div class="grid-2">
+        <label class="check-row"><input type="checkbox" id="opt-title" checked /> Title (SEO Optimized)</label>
+        <label class="check-row"><input type="checkbox" id="opt-desc" checked /> Description & Chapters</label>
+        <label class="check-row"><input type="checkbox" id="opt-tags" checked /> Hashtags & Tags</label>
+        <label class="check-row"><input type="checkbox" id="opt-thumb" /> Thumbnail Concept / Text</label>
+        <label class="check-row"><input type="checkbox" id="opt-mod" /> AI Chat Moderation Rules</label>
+      </div>
+      <button class="btn green" onclick="runSelectedAI()"><span class="material-symbols-rounded">auto_awesome</span>Analyze Video & Generate Selected</button>
+      <pre id="ai-out" class="output" style="display:none;"></pre>
+    </div>
+  </div>
+
+  <!-- TAB 2: 120+ Overlays Gallery -->
+  <div id="tab-overlays" class="section">
+    <div class="card">
+      <h2><span class="material-symbols-rounded" style="color:var(--accent);">layers</span>120+ Overlays & Widgets (Copy URL for OBS / Streamlabs)</h2>
+      <div class="grid-2">
+        <div>
+          <label>Filter Category</label>
+          <select id="ov-filter" onchange="renderOverlays()">
+            <option value="all">All Overlays (120 Designs)</option>
+            <option value="sub">Subscriber Bars (20)</option>
+            <option value="alert">Subscribe Alerts (20)</option>
+            <option value="goal">Goal Bars (20)</option>
+            <option value="chat">Live Chat Boxes (20)</option>
+            <option value="timer">Social Timers (20)</option>
+            <option value="status">24/7 Status Bars (20)</option>
+          </select>
+        </div>
+        <div>
+          <label>Sub Goal Target</label>
+          <input type="number" id="ov-goal" value="1000" onchange="renderOverlays()" />
+        </div>
+      </div>
+      <div id="ov-gallery" class="ov-grid"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: Chatbot & Live Alert Engine -->
+  <div id="tab-bot" class="section">
+    <div class="card">
+      <h2><span class="material-symbols-rounded" style="color:var(--green);">forum</span>Live Chat Bot Engine (No API Required!)</h2>
+      <p style="font-size:13px; color:var(--muted);">കമാൻഡുകൾക്കും ടൈമറുകൾക്കും AI API ആവശ്യമില്ല. സബ്സ്ക്രൈബ് ചെയ്യുമ്പോൾ ചാറ്റിലും ഓവർലേയിലും ഒരുമിച്ച് കാണിക്കാൻ പാകത്തിനാണ് ഇത് സെറ്റ് ചെയ്തിരിക്കുന്നത്.</p>
+      <div class="grid-2">
+        <div>
+          <label>Command Trigger</label>
+          <input type="text" id="cmd-trigger" placeholder="!hi" />
+        </div>
+        <div>
+          <label>Auto Reply Message</label>
+          <input type="text" id="cmd-reply" placeholder="ഹായ് ബ്രോ, വെൽക്കം ടു ദി സ്ട്രീം!" />
+        </div>
+      </div>
+      <button class="btn primary" onclick="addCommand()"><span class="material-symbols-rounded">add</span>Add Command</button>
+      <div id="cmd-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+    <div class="card">
+      <h2><span class="material-symbols-rounded" style="color:var(--accent);">shield</span>AI Chat Moderation (Requires Your AI API Key)</h2>
+      <label class="check-row"><input type="checkbox" id="bot-ai-mod" /> Enable AI Toxicity & Spam Check in Chat</label>
+      <button class="btn" onclick="copyBotUrl()"><span class="material-symbols-rounded">content_copy</span>Copy Chat Bot Overlay URL</button>
+    </div>
+  </div>
+
+  <!-- TAB 4: User Guide + Upcoming Instagram Update -->
+  <div id="tab-guide" class="section">
+    <div class="card">
+      <h2><span class="material-symbols-rounded" style="color:var(--blue);">menu_book</span>User Guide — API Key എങ്ങനെ എടുക്കാം?</h2>
+      <div class="step-box">
+        <strong>1. YouTube Data API v3 Key:</strong> Google Cloud Console → Project → APIs & Services → Library → <strong>YouTube Data API v3</strong> Enable ചെയ്യുക → Credentials → Create API Key.
+      </div>
+      <div class="step-box">
+        <strong>2. YouTube Channel ID:</strong> YouTube Settings → Advanced Settings-ൽ നിങ്ങളുടെ <strong>Channel ID</strong> (<code>UC...</code>) കാണാം.
+      </div>
+      <div class="step-box">
+        <strong>3. Gemini API Key:</strong> Google AI Studio തുറന്ന് <strong>Get API key</strong> ക്ലിക്ക് ചെയ്ത് കോപ്പി ചെയ്യുക.
+      </div>
+      <div class="step-box">
+        <strong>4. ChatGPT (OpenAI) / Claude (Anthropic) Keys:</strong><br/>
+        • <strong>OpenAI:</strong> <em>platform.openai.com</em> → API Keys → Create new secret key.<br/>
+        • <strong>Claude:</strong> <em>console.anthropic.com</em> → API Keys → Create Key.
+      </div>
+      <div class="step-box">
+        <strong>5. OBS Studio / Streamlabs:</strong> <strong>120+ Overlays</strong> ടാബിൽ നിന്ന് <strong>Copy URL</strong> ഞെക്കി OBS/Streamlabs-ൽ <strong>Browser Source</strong> ആയി പേസ്റ്റ് ചെയ്താൽ Chrome തുറന്നുവെക്കാതെ 24/7 വർക്ക് ചെയ്യും!
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="material-symbols-rounded" style="color:var(--purple);">upcoming</span>Upcoming Updates <span class="badge">Coming Soon</span></h2>
+      <div class="step-box" style="border-left-color:var(--purple);">
+        <strong>Instagram Live & Reels Integration:</strong> പുതിയ Instagram അപ്‌ഡേറ്റിന്റെ ഭാഗമായി ഇൻസ്റ്റാഗ്രാം ഫോളോവർ അലർട്ടുകൾ, റീൽസ് നോട്ടിഫിക്കേഷൻ ഓവർലേകൾ എന്നിവ അടുത്ത അപ്‌ഡേറ്റിൽ ചേർക്കുന്നതാണ്.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function openTab(name, el) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    el.classList.add('active');
+  }
+
+  function updateAiUi() {
+    const p = document.getElementById('ai-provider').value;
+    document.getElementById('wrap-gemini').style.display = p === 'gemini' ? 'block' : 'none';
+    document.getElementById('wrap-openai').style.display = p === 'openai' ? 'block' : 'none';
+    document.getElementById('wrap-claude').style.display = p === 'claude' ? 'block' : 'none';
+    const note = document.getElementById('ai-note');
+    if (p === 'gemini') note.textContent = 'Gemini API ബ്രൗസറിൽ നിന്ന് നേരിട്ട് തടസ്സമില്ലാതെ വർക്ക് ചെയ്യും (Recommended).';
+    if (p === 'openai') note.textContent = 'ശ്രദ്ധിക്കുക: ചില ബ്രൗസറുകളിൽ OpenAI API നേരിട്ട് വിളിക്കുമ്പോൾ CORS security error വരാൻ സാധ്യതയുണ്ട്.';
+    if (p === 'claude') note.textContent = 'Claude API ഡയറക്ട് ബ്രൗസർ ആക്സസ് ഹെഡർ ഉപയോഗിച്ച് വിളിക്കും.';
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('yt-key').value = localStorage.getItem('yt_api_key') || '';
+    document.getElementById('yt-ch').value = localStorage.getItem('yt_channel_id') || '';
+    document.getElementById('gem-key').value = localStorage.getItem('gemini_api_key') || '';
+    document.getElementById('openai-key').value = localStorage.getItem('openai_api_key') || '';
+    document.getElementById('claude-key').value = localStorage.getItem('claude_api_key') || '';
+    document.getElementById('ai-provider').value = localStorage.getItem('ai_provider') || 'gemini';
+    updateAiUi();
+    renderOverlays();
+    renderCommands();
+  });
+
+  function saveKeys() {
+    localStorage.setItem('yt_api_key', document.getElementById('yt-key').value.trim());
+    localStorage.setItem('yt_channel_id', document.getElementById('yt-ch').value.trim());
+    localStorage.setItem('gemini_api_key', document.getElementById('gem-key').value.trim());
+    localStorage.setItem('openai_api_key', document.getElementById('openai-key').value.trim());
+    localStorage.setItem('claude_api_key', document.getElementById('claude-key').value.trim());
+    localStorage.setItem('ai_provider', document.getElementById('ai-provider').value);
+    alert('API Keys നിങ്ങളുടെ ഫോണിൽ/ബ്രൗസറിൽ മാത്രം സുരക്ഷിതമായി സേവ് ചെയ്തു!');
+  }
+
+  async function fetchStats() {
+    const key = document.getElementById('yt-key').value.trim();
+    const chId = document.getElementById('yt-ch').value.trim();
+    const out = document.getElementById('yt-stats-out');
+    out.style.display = 'block';
+    if (!key || !chId) { out.textContent = 'ദയവായി YouTube API Key-യും Channel ID-യും നൽകുക.'; return; }
+    out.textContent = 'Loading channel analytics...';
+    try {
+      const r = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&id=${encodeURIComponent(chId)}&key=${encodeURIComponent(key)}`);
+      const d = await r.json();
+      if (!d.items || !d.items.length) throw new Error(d.error?.message || 'Channel not found');
+      const ch = d.items[0];
+      out.innerHTML = `<strong>${ch.snippet.title}</strong><br/>Subscribers: <strong>${Number(ch.statistics.subscriberCount).toLocaleString()}</strong> | Total Views: <strong>${Number(ch.statistics.viewCount).toLocaleString()}</strong> | Videos: <strong>${Number(ch.statistics.videoCount).toLocaleString()}</strong>`;
+    } catch (e) {
+      out.textContent = 'Error: ' + e.message;
     }
+  }
 
-    function saveConfig() {
-      localStorage.setItem('creator_home_hub_gemini', document.getElementById('geminiKey').value.trim());
-      updateChecklist();
-      alert('API Key saved in browser!');
-    }
+  async function runSelectedAI() {
+    const provider = document.getElementById('ai-provider').value;
+    const info = document.getElementById('vid-input').value.trim();
+    const out = document.getElementById('ai-out');
+    out.style.display = 'block';
 
-    function updateChecklist() {
-      const key = localStorage.getItem('creator_home_hub_gemini') || '';
-      document.getElementById('chkApi').textContent = key ? 'Added' : 'Pending';
-      document.getElementById('chkApi').className = key ? 'badge' : 'badge gray';
-      document.getElementById('dashAiStatus').textContent = key ? 'Connected' : 'Need Key';
-      if (localStorage.getItem('yt_access_token')) {
-        document.getElementById('chkLogin').textContent = 'Connected';
-        document.getElementById('chkLogin').className = 'badge';
-        document.getElementById('headerStatus').textContent = 'Google Connected';
-        const card = document.getElementById('platformConnectCard');
-        if (card) card.style.display = 'none';
-      }
-    }
+    if (!info) { out.textContent = 'ദയവായി വീഡിയോയുടെ മുഴുവൻ വിവരങ്ങളും നൽകുക.'; return; }
 
-    function googleSignIn() {
-      if (window.google && google.accounts && google.accounts.oauth2) {
-        const client = google.accounts.oauth2.initTokenClient({
-          client_id: GOOGLE_CLIENT_ID,
-          scope: 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.force-ssl',
-          callback: (res) => {
-            if (res && res.access_token) {
-              localStorage.setItem('yt_access_token', res.access_token);
-              updateChecklist();
-              fetchRealChannelAudit();
-              alert('Successfully connected with YouTube!');
-            }
-          }
+    const wants = [];
+    if (document.getElementById('opt-title').checked) wants.push('SEO Titles (3 options)');
+    if (document.getElementById('opt-desc').checked) wants.push('Detailed Description with timestamps');
+    if (document.getElementById('opt-tags').checked) wants.push('Hashtags and Tags');
+    if (document.getElementById('opt-thumb').checked) wants.push('Thumbnail concept & short text');
+    if (document.getElementById('opt-mod').checked) wants.push('Live chat moderation rules');
+    if (!wants.length) { out.textContent = 'കുറഞ്ഞത് ഒരു ടിക്ക് മാർക്ക് എങ്കിലും ഇടുക.'; return; }
+
+    const prompt = `Analyze this YouTube video carefully and generate ONLY the selected items: ${wants.join(', ')}.\n\nVideo details:\n${info}`;
+    out.textContent = `${provider.toUpperCase()} വീഡിയോ അനലൈസ് ചെയ്യുന്നു...`;
+
+    try {
+      if (provider === 'gemini') {
+        const key = document.getElementById('gem-key').value.trim();
+        if (!key) { out.textContent = 'നിങ്ങളുടെ Gemini API Key നൽകുക.'; return; }
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
         });
-        client.requestAccessToken();
-      } else {
-        alert('Google Login script loading. Try again in a moment.');
-      }
-    }
-
-    async function callGemini(promptText) {
-      const key = localStorage.getItem('creator_home_hub_gemini') || document.getElementById('geminiKey').value.trim();
-      if (!key) { alert('Add your Gemini API Key in Accounts & API Keys first.'); return null; }
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
-      });
-      if (!res.ok) throw new Error('Gemini API error: ' + res.status);
-      const data = await res.json();
-      return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-    }
-
-    async function generateRealSEO() {
-      const topic = document.getElementById('videoTopic').value.trim();
-      if (!topic) return alert('Enter a video topic first.');
-      document.getElementById('outDesc').value = 'Generating with Gemini AI...';
-      try {
-        const text = await callGemini(`Return strictly JSON with keys "title", "description", "tags", "thumbnail_prompt" for YouTube video topic: "${topic}".`);
-        if (!text) return;
-        const obj = JSON.parse(text.replace(/```json|```/g, '').trim());
-        document.getElementById('outTitle').value = obj.title || topic;
-        document.getElementById('outDesc').value = obj.description || text;
-        document.getElementById('outTags').value = obj.tags || '';
-        document.getElementById('outThumb').value = obj.thumbnail_prompt || '';
-      } catch (e) { document.getElementById('outDesc').value = 'Error: ' + e.message; }
-    }
-
-    function clearUploadMemory() {
-      // Automatically clears file reference & form metadata from Chrome memory after upload
-      document.getElementById('videoFile').value = '';
-      document.getElementById('videoTopic').value = '';
-      document.getElementById('outTitle').value = '';
-      document.getElementById('outDesc').value = '';
-      document.getElementById('outTags').value = '';
-      document.getElementById('outThumb').value = '';
-      document.getElementById('ytSchedule').value = '';
-    }
-
-    async function uploadToYouTubeReal() {
-      const token = localStorage.getItem('yt_access_token');
-      const fileInput = document.getElementById('videoFile');
-      const file = fileInput.files[0];
-      const title = document.getElementById('outTitle').value.trim();
-      const desc = document.getElementById('outDesc').value.trim();
-      const privacy = document.getElementById('ytPrivacy').value;
-      const schedule = document.getElementById('ytSchedule').value;
-      if (!token) return alert('Connect YouTube first.');
-      if (!file) return alert('Select a video file.');
-      if (!title) return alert('Enter a title.');
-
-      const status = { privacyStatus: schedule ? 'private' : privacy };
-      if (schedule) status.publishAt = new Date(schedule).toISOString();
-
-      const progWrap = document.getElementById('uploadProgWrap');
-      const progBar = document.getElementById('uploadProgBar');
-      const statusText = document.getElementById('uploadStatusText');
-      progWrap.style.display = 'block';
-      statusText.textContent = 'Starting upload session...';
-
-      try {
-        const initRes = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', {
+        const d = await r.json();
+        out.textContent = d.candidates?.[0]?.content?.parts?.[0]?.text || JSON.stringify(d, null, 2);
+      } else if (provider === 'openai') {
+        const key = document.getElementById('openai-key').value.trim();
+        if (!key) { out.textContent = 'നിങ്ങളുടെ OpenAI (ChatGPT) API Key നൽകുക.'; return; }
+        const r = await fetch('https://api.openai.com/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
+          body: JSON.stringify({ model: 'gpt-4o-mini', messages: [{ role: 'user', content: prompt }] })
+        });
+        const d = await r.json();
+        out.textContent = d.choices?.[0]?.message?.content || JSON.stringify(d, null, 2);
+      } else if (provider === 'claude') {
+        const key = document.getElementById('claude-key').value.trim();
+        if (!key) { out.textContent = 'നിങ്ങളുടെ Anthropic (Claude) API Key നൽകുക.'; return; }
+        const r = await fetch('https://api.anthropic.com/v1/messages', {
           method: 'POST',
           headers: {
-            'Authorization': 'Bearer ' + token,
-            'Content-Type': 'application/json; charset=UTF-8',
-            'X-Upload-Content-Length': file.size,
-            'X-Upload-Content-Type': file.type || 'video/mp4'
+            'Content-Type': 'application/json',
+            'x-api-key': key,
+            'anthropic-version': '2023-06-01',
+            'anthropic-dangerous-direct-browser-access': 'true'
           },
-          body: JSON.stringify({ snippet: { title, description: desc, categoryId: '20' }, status })
+          body: JSON.stringify({
+            model: 'claude-3-5-sonnet-20241022',
+            max_tokens: 1024,
+            messages: [{ role: 'user', content: prompt }]
+          })
         });
-        if (!initRes.ok) throw new Error('Init failed: ' + initRes.status);
-        const uploadUrl = initRes.headers.get('Location');
-
-        const xhr = new XMLHttpRequest();
-        xhr.open('PUT', uploadUrl, true);
-        xhr.setRequestHeader('Content-Type', file.type || 'video/mp4');
-        xhr.upload.onprogress = (e) => {
-          if (e.lengthComputable) {
-            const pct = Math.round((e.loaded / e.total) * 100);
-            progBar.style.width = pct + '%';
-            statusText.textContent = `Uploading: ${pct}% (Keep tab open)`;
-          }
-        };
-        xhr.onload = () => {
-          if (xhr.status === 200 || xhr.status === 201) {
-            statusText.textContent = 'Upload Complete! Video & history cleared from Chrome automatically.';
-            if ('Notification' in window && Notification.permission === 'granted') {
-              new Notification('Creator Home Hub', { body: `Uploaded & cleared: ${title}` });
-            }
-            clearUploadMemory();
-          } else { statusText.textContent = 'Upload failed: HTTP ' + xhr.status; }
-        };
-        xhr.onerror = () => statusText.textContent = 'Network error during upload.';
-        xhr.send(file);
-      } catch (e) { statusText.textContent = 'Error: ' + e.message; }
+        const d = await r.json();
+        out.textContent = d.content?.[0]?.text || JSON.stringify(d, null, 2);
+      }
+    } catch (e) {
+      out.textContent = `Error (${provider}): ${e.message}`;
     }
+  }
 
-    async function fetchRealChannelAudit() {
-      const token = localStorage.getItem('yt_access_token');
-      const box = document.getElementById('auditResult');
-      if (!token) return;
-      box.textContent = 'Fetching live stats...';
-      try {
-        const res = await fetch('https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&mine=true', {
-          headers: { 'Authorization': 'Bearer ' + token }
+  // Generate 120 Unique Overlays
+  const types = [
+    { id: 'sub', label: 'Sub Bar', icon: 'group' },
+    { id: 'alert', label: 'Sub Alert', icon: 'notifications_active' },
+    { id: 'goal', label: 'Sub Goal', icon: 'flag' },
+    { id: 'chat', label: 'Chat Box', icon: 'forum' },
+    { id: 'timer', label: 'Timer Card', icon: 'thumb_up' },
+    { id: 'status', label: '24/7 Status', icon: 'podcasts' }
+  ];
+  const styles = ['neon', 'minimal', 'pill', 'gaming', 'classic'];
+  const colors = ['#ff0000', '#2563eb', '#00a854', '#7c3aed'];
+
+  function renderOverlays() {
+    const filter = document.getElementById('ov-filter').value;
+    const goal = document.getElementById('ov-goal').value || '1000';
+    const gallery = document.getElementById('ov-gallery');
+    const ytKey = localStorage.getItem('yt_api_key') || '';
+    const ytCh = localStorage.getItem('yt_channel_id') || '';
+    const base = window.location.href.split('?')[0].replace(/index\.html$/, '') + 'overlay.html';
+
+    let html = '';
+    let count = 1;
+    types.forEach(t => {
+      if (filter !== 'all' && filter !== t.id) return;
+      styles.forEach(s => {
+        colors.forEach(c => {
+          const url = `${base}?type=${t.id}&style=${s}&color=${encodeURIComponent(c)}&goal=${goal}${ytKey ? '&key=' + encodeURIComponent(ytKey) : ''}${ytCh ? '&channel=' + encodeURIComponent(ytCh) : ''}`;
+          html += `
+            <div class="ov-card">
+              <div class="ov-preview" style="background: linear-gradient(135deg, ${c}, #18181b);">
+                <span class="material-symbols-rounded">${t.icon}</span>
+                <span>${t.label} #${count}</span>
+              </div>
+              <div class="ov-meta">Style: <strong>${s}</strong></div>
+              <button class="btn primary" onclick="copyText('${url.replace(/'/g, "\\'")}')">
+                <span class="material-symbols-rounded">content_copy</span>Copy URL
+              </button>
+            </div>`;
+          count++;
         });
-        const data = await res.json();
-        const ch = data.items?.[0];
-        if (!ch) return (box.textContent = 'No YouTube channel found.');
-        const s = ch.statistics;
-        box.textContent = `Channel: ${ch.snippet.title}\nSubscribers: ${Number(s.subscriberCount).toLocaleString()}\nTotal Views: ${Number(s.viewCount).toLocaleString()}\nVideos: ${s.videoCount}`;
-      } catch (e) { box.textContent = 'Error: ' + e.message; }
-    }
+      });
+    });
+    gallery.innerHTML = html;
+  }
 
-    async function generateRealReelPlan() {
-      const niche = document.getElementById('reelNiche').value;
-      const lang = document.getElementById('reelLang').value;
-      const topic = document.getElementById('reelTopic').value.trim() || niche;
-      const out = document.getElementById('reelOutput');
-      out.textContent = 'Generating script...';
-      try {
-        const text = await callGemini(`Write a 40-50s YouTube Short/Reel script in ${lang} (The Hawk X style) for "${topic}". Include Title, 3-clip timestamps, script, and BGM mood.`);
-        if (text) out.textContent = text;
-      } catch (e) { out.textContent = 'Error: ' + e.message; }
-    }
+  function copyText(txt) {
+    navigator.clipboard.writeText(txt).then(() => alert('OBS / Streamlabs URL Copied!'));
+  }
 
-    function switchGallery(tab) {
-      ['themes', 'alerts', 'widgets'].forEach(t => document.getElementById('gal-' + t).style.display = (t === tab) ? 'grid' : 'none');
-    }
-    function copyThemeUrl(styleName) {
-      const base = window.location.href.replace(/index\.html.*$/i, '').replace(/\/$/, '');
-      const url = `${base}/overlay.html?theme=${styleName}&mins=10`;
-      navigator.clipboard?.writeText(url);
-      alert('Copied Overlay URL:\n' + url);
-    }
-    function copyOverlayUrl() {
-      const title = encodeURIComponent(document.getElementById('goalTitle').value || 'SUBSCRIBER GOAL');
-      const cur = document.getElementById('goalCurrent').value || 5;
-      const tgt = document.getElementById('goalTarget').value || 10;
-      const base = window.location.href.replace(/index\.html.*$/i, '').replace(/\/$/, '');
-      const url = `${base}/overlay.html?title=${title}&cur=${cur}&tgt=${tgt}`;
-      navigator.clipboard?.writeText(url);
-      alert('OBS Overlay URL Copied:\n' + url);
-    }
-    function sendToOverlay(payload) {
-      localStorage.setItem('chh_overlay_event', JSON.stringify({ ...payload, ts: Date.now() }));
-    }
-    function updateGoalUI() {
-      const title = document.getElementById('goalTitle').value || 'Sub Goal';
-      const cur = Math.max(0, Number(document.getElementById('goalCurrent').value) || 0);
-      const tgt = Math.max(1, Number(document.getElementById('goalTarget').value) || 1);
-      const pct = Math.min(100, Math.round((cur / tgt) * 100));
-      const left = Math.max(0, tgt - cur);
-      document.getElementById('dispGoalTitle').textContent = title;
-      document.getElementById('dispGoalCount').textContent = `${cur} / ${tgt} (${pct}%)`;
-      document.getElementById('dispGoalBar').style.width = pct + '%';
-      document.getElementById('dispAlertBanner').textContent = left === 0
-        ? `🎉 GOAL COMPLETED! Thank you everyone for hitting ${tgt}!`
-        : `🎯 Only ${left} more subscribers to complete "${title}"!`;
-    }
-    function triggerSubAlert() {
-      const name = document.getElementById('testViewer').value.trim() || 'Bro';
-      const curInput = document.getElementById('goalCurrent');
-      curInput.value = Number(curInput.value) + 1;
-      updateGoalUI();
-      const cur = Number(curInput.value);
-      const tgt = Number(document.getElementById('goalTarget').value);
-      const left = Math.max(0, tgt - cur);
-      sendToOverlay({ type: 'sub', name, cur, tgt, msg: left > 0 ? `Thanks for subscribing! ${left} more to go!` : 'GOAL COMPLETED!' });
-      document.getElementById('liveTickerText').innerHTML += `<span>★ New Sub: ${name} (${cur}/${tgt})</span>`;
-    }
-    function triggerSuperChat() {
-      const name = document.getElementById('testViewer').value.trim() || 'Aneesh';
-      sendToOverlay({ type: 'superchat', name, amount: '₹100', msg: 'Keep going bro!' });
-      document.getElementById('liveTickerText').innerHTML += `<span>★ Super Chat: ${name} — ₹100</span>`;
-    }
-    function pushGoalReminder() {
-      const cur = Number(document.getElementById('goalCurrent').value) || 0;
-      const tgt = Number(document.getElementById('goalTarget').value) || 1;
-      const left = Math.max(0, tgt - cur);
-      const msg = left > 0 ? `ഇനി ${left} സബ്സ്ക്രൈബേഴ്സ് കൂടി! Subscribe ചെയ്യൂ!` : `ഗോൾ കംപ്ലീറ്റ് ആയി! നന്ദി!`;
-      sendToOverlay({ type: 'goal', cur, tgt, msg });
-      document.getElementById('dispAlertBanner').textContent = msg;
-    }
-    async function testLiveBotReal() {
-      const viewer = document.getElementById('testViewer').value.trim() || 'Bro';
-      const comment = document.getElementById('testComment').value.trim() || 'Hi!';
-      const log = document.getElementById('liveBotLog');
-      log.innerHTML += `<div class="chat-entry"><span class="chat-user">${viewer}:</span> ${comment}</div>`;
-      pushGoalReminder();
-      try {
-        const reply = await callGemini(`Reply warmly in 1 short sentence calling "${viewer}" by name to their comment: "${comment}".`);
-        if (reply) log.innerHTML += `<div class="chat-entry"><span class="chat-ai">AI Host: ${reply}</span></div>`;
-      } catch (e) { log.innerHTML += `<div class="chat-entry">Error: ${e.message}</div>`; }
-      log.scrollTop = log.scrollHeight;
-    }
+  function copyBotUrl() {
+    const base = window.location.href.split('?')[0].replace(/index\.html$/, '') + 'overlay.html';
+    copyText(`${base}?type=chat&style=neon&color=%2300a854`);
+  }
 
-    let currentEditor = 'Editor';
-    function openEditorChat(name) {
-      currentEditor = name;
-      document.getElementById('editorChatLog').innerHTML += `<div class="chat-entry"><span class="chat-user">System:</span> Connected with <strong>${name}</strong>.</div>`;
-    }
-    function sendEditorMsg() {
-      const inp = document.getElementById('editorMsg');
-      if (!inp.value.trim()) return;
-      document.getElementById('editorChatLog').innerHTML += `<div class="chat-entry"><span class="chat-user">You → ${currentEditor}:</span> ${inp.value}</div>`;
-      inp.value = '';
-    }
-    function submitRequest() {
-      const u = document.getElementById('reqUser').value.trim() || 'Guest';
-      const t = document.getElementById('reqText').value.trim();
-      if (!t) return;
-      const div = document.createElement('div');
-      div.className = 'req-entry';
-      div.innerHTML = `<span class="chat-user">${u}:</span> ${t}`;
-      document.getElementById('reqList').prepend(div);
-      document.getElementById('reqText').value = '';
-    }
-    function postAdminReply() {
-      const target = document.getElementById('admTarget').value.trim() || 'User';
-      const apk = document.getElementById('admApk').value.trim() || '#';
-      const desc = document.getElementById('admDesc').value.trim() || '';
-      const div = document.createElement('div');
-      div.className = 'req-entry';
-      div.innerHTML = `<div class="req-reply"><strong>Admin → ${target}:</strong> <a href="${apk}" target="_blank">${apk}</a><br/>${desc}</div>`;
-      document.getElementById('reqList').prepend(div);
-    }
-
-    window.onload = () => {
-      document.getElementById('geminiKey').value = localStorage.getItem('creator_home_hub_gemini') || '';
-      updateChecklist();
-      updateGoalUI();
-    };
-  </script>
+  let cmds = JSON.parse(localStorage.getItem('wr_cmds') || '[{"t":"!hi","r":"ഹായ് ബ്രോ, വെൽക്കം ടു ദി സ്ട്രീം!"},{"t":"!sub","r":"താങ്ക്സ് ഫോർ സബ്സ്ക്രൈബിങ് ബ്രോ!"}]');
+  function renderCommands() {
+    document.getElementById('cmd-list').innerHTML = cmds.map((c, i) => `
+      <div class="check-row" style="justify-content:space-between;">
+        <span><strong>${c.t}</strong> → ${c.r}</span>
+        <button class="btn" style="padding:4px 8px;" onclick="delCmd(${i})">Delete</button>
+      </div>`).join('');
+  }
+  function addCommand() {
+    const t = document.getElementById('cmd-trigger').value.trim();
+    const r = document.getElementById('cmd-reply').value.trim();
+    if (!t || !r) return;
+    cmds.push({ t, r });
+    localStorage.setItem('wr_cmds', JSON.stringify(cmds));
+    document.getElementById('cmd-trigger').value = '';
+    document.getElementById('cmd-reply').value = '';
+    renderCommands();
+  }
+  function delCmd(i) {
+    cmds.splice(i, 1);
+    localStorage.setItem('wr_cmds', JSON.stringify(cmds));
+    renderCommands();
+  }
+</script>
 </body>
 </html>
