@@ -1,0 +1,21 @@
+{
+  "version": "1.0.0",
+  "modules": [
+    {
+      "id": "sub-alert",
+      "name": "Subscriber Alert",
+      "icon": "🔔",
+      "entry": "modules/sub-alert.js",
+      "visibility": "public",
+      "description": "Custom subscriber alert overlay."
+    },
+    {
+      "id": "repo-admin",
+      "name": "Platform Controls",
+      "icon": "🛡️",
+      "entry": "modules/owner-controls.js",
+      "visibility": "owner",
+      "description": "Owner-only flags and module controls."
+    }
+  ]
+}
