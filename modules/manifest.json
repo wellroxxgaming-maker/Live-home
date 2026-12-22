@@ -1,18 +1,29 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "modules": [
     {
-      "id": "sub-alert",
-      "name": "Subscriber Alert",
-      "icon": "🔔",
-      "entry": "modules/sub-alert.js",
+      "id": "overlay-presets",
+      "name": "Starting & Ending Presets (150)",
+      "icon": "🎞️",
+      "slot": "overlay-stack",
+      "entry": "modules/overlay-presets.js",
       "visibility": "public",
-      "description": "Custom subscriber alert overlay."
+      "description": "Browse 150 Starting/Ending screen templates and copy Browser Source URLs."
+    },
+    {
+      "id": "social-alerts",
+      "name": "Social Bounce & Sub Alerts",
+      "icon": "📲",
+      "slot": "overlay-stack",
+      "entry": "modules/social-alerts.js",
+      "visibility": "public",
+      "description": "Pop/bounce animations for Follow on Instagram and Subscriber alerts."
     },
     {
       "id": "repo-admin",
       "name": "Platform Controls",
       "icon": "🛡️",
+      "slot": "owner",
       "entry": "modules/owner-controls.js",
       "visibility": "owner",
       "description": "Owner-only flags and module controls."
