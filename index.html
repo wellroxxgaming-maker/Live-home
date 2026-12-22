@@ -434,13 +434,33 @@
           const btn = document.createElement('button');
           btn.className = 'nav-item';
           btn.textContent = `${mod.icon || '🧩'} ${mod.name}`;
-          btn.addEventListener('click', () => {
-            document.getElementById('dynamicModuleContent').innerHTML = `
-              <h2>${mod.icon || '🧩'} ${mod.name}</h2>
-              <p>${mod.description || 'Hot-loaded module.'}</p>
-              <div class="output-box">Entry: ${mod.entry || 'N/A'}\nVersion: ${mod.version || '1.0'}</div>
-            `;
+          btn.addEventListener('click', async () => {
+            const container = document.getElementById('dynamicModuleContent');
             showSection('sec-module-view');
+
+            if (mod.entry && mod.entry.endsWith('.js')) {
+              container.innerHTML = `<p class="muted">Loading ${mod.name}...</p>`;
+              try {
+                const modPath = mod.entry.startsWith('./') || mod.entry.startsWith('/') ? mod.entry : `./${mod.entry}`;
+                const loaded = await import(modPath);
+                if (typeof loaded.mount === 'function') {
+                  await loaded.mount(container, {
+                    notify: (msg) => alert(msg),
+                    showSection
+                  });
+                } else {
+                  container.innerHTML = `<h2>${mod.icon || '🧩'} ${mod.name}</h2><p class="muted">Loaded ${mod.entry}, but no <code>mount()</code> export found.</p>`;
+                }
+              } catch (err) {
+                container.innerHTML = `<h2>${mod.icon || '🧩'} ${mod.name}</h2><p class="muted">Failed to load <code>${mod.entry}</code></p><div class="output-box">${err.message}</div>`;
+              }
+            } else {
+              container.innerHTML = `
+                <h2>${mod.icon || '🧩'} ${mod.name}</h2>
+                <p>${mod.description || 'Hot-loaded module.'}</p>
+                <div class="output-box">Entry: ${mod.entry || 'N/A'}\nVersion: ${mod.version || '1.0'}</div>
+              `;
+            }
           });
           nav.appendChild(btn);
         });
