@@ -6,104 +6,156 @@
   <title>Stream Studio Hub</title>
   <style>
     :root {
-      --bg: #0b0d12;
-      --panel: #141821;
-      --panel-2: #1c2230;
-      --text: #eef1f7;
-      --muted: #98a2b3;
-      --accent: #f5b301; /* Yellow-Black theme */
-      --accent-2: #ff5722;
-      --border: #262d3d;
-      --ok: #22c55e;
-      --danger: #ef4444;
+      --bg: #f6f8fc;
+      --panel: #ffffff;
+      --panel-2: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-2: #ec4899;
+      --accent-3: #7c3aed;
+      --accent-4: #f59e0b;
+      --accent-5: #0d9488;
+      --border: #e2e8f0;
+      --ok: #16a34a;
+      --danger: #dc2626;
+      --grad-primary: linear-gradient(135deg, #2563eb 0%, #7c3aed 55%, #ec4899 100%);
+      --grad-warm: linear-gradient(135deg, #f59e0b 0%, #ec4899 100%);
+      --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 28px rgba(37, 99, 235, 0.12);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+    body {
+      background:
+        radial-gradient(circle at 10% 0%, rgba(37, 99, 235, 0.08), transparent 40%),
+        radial-gradient(circle at 90% 10%, rgba(236, 72, 153, 0.08), transparent 40%),
+        radial-gradient(circle at 50% 100%, rgba(13, 148, 136, 0.07), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
 
     /* Top Bar */
     .topbar {
       position: sticky; top: 0; z-index: 50;
       display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 16px; background: rgba(11,13,18,0.92);
-      border-bottom: 1px solid var(--border); backdrop-filter: blur(8px);
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.9);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow-sm);
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 0.3px; }
-    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 0.2px; }
+    .brand-dot {
+      width: 12px; height: 12px; border-radius: 50%;
+      background: var(--grad-warm);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+    }
     .icon-btn {
       background: var(--panel); color: var(--text); border: 1px solid var(--border);
       width: 38px; height: 38px; border-radius: 10px; font-size: 20px; cursor: pointer;
-      display: grid; place-items: center;
+      display: grid; place-items: center; transition: transform 0.15s ease, border-color 0.15s ease;
     }
+    .icon-btn:hover { border-color: var(--accent-3); color: var(--accent-3); }
     .icon-btn:active { transform: scale(0.96); }
 
     /* Layout */
     .container { max-width: 960px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
     .card {
       background: var(--panel); border: 1px solid var(--border);
-      border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+      border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
     }
-    .card h2 { font-size: 1.05rem; color: var(--accent); }
-    .card p, .muted { font-size: 0.88rem; color: var(--muted); line-height: 1.45; }
+    .card::before {
+      content: "";
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: var(--grad-primary);
+      opacity: 0.85;
+    }
+    .card h2 {
+      font-size: 1.08rem;
+      background: var(--grad-primary);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-weight: 800;
+    }
+    .card p, .muted { font-size: 0.88rem; color: var(--muted); line-height: 1.5; }
 
     /* Controls */
     .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .btn {
-      background: var(--accent); color: #111; border: none; border-radius: 10px;
-      padding: 10px 14px; font-weight: 700; font-size: 0.88rem; cursor: pointer;
+      background: var(--grad-primary); color: #ffffff; border: none; border-radius: 10px;
+      padding: 10px 15px; font-weight: 700; font-size: 0.88rem; cursor: pointer;
+      box-shadow: var(--shadow-md); transition: transform 0.15s ease, filter 0.15s ease;
     }
+    .btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
     .btn-secondary {
       background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px 14px; font-weight: 600; font-size: 0.88rem; cursor: pointer;
+      border-radius: 10px; padding: 10px 15px; font-weight: 600; font-size: 0.88rem; cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
+    .btn-secondary:hover { border-color: var(--accent); background: #eef2ff; }
     .btn-danger { background: var(--danger); color: #fff; border: none; border-radius: 10px; padding: 8px 12px; font-weight: 600; cursor: pointer; }
     input, select, textarea {
-      width: 100%; background: var(--bg); color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 0.9rem;
+      width: 100%; background: #ffffff; color: var(--text);
+      border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; font-size: 0.9rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--accent-3);
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14);
     }
     textarea { min-height: 84px; resize: vertical; }
-    label { font-size: 0.8rem; color: var(--muted); display: block; margin-bottom: 4px; }
+    label { font-size: 0.8rem; color: var(--muted); font-weight: 600; display: block; margin-bottom: 4px; }
     .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
     @media (min-width: 720px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
 
     /* Status Pill */
     .pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 4px 10px; border-radius: 999px; font-size: 0.78rem;
-      background: var(--panel-2); border: 1px solid var(--border);
+      display: inline-flex; align-items: center; gap: 6px; width: fit-content;
+      padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+      background: #eff6ff; color: var(--accent); border: 1px solid #bfdbfe;
     }
-    .pill.ok { border-color: rgba(34,197,94,0.4); color: var(--ok); }
+    .pill.ok { background: #f0fdf4; border-color: #86efac; color: var(--ok); }
 
     /* 3-Dot Side Drawer */
     .drawer-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 90;
-      opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.35); z-index: 90;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease; backdrop-filter: blur(2px);
     }
     .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
     .drawer {
       position: fixed; top: 0; right: -320px; width: min(300px, 86vw); height: 100vh;
       background: var(--panel); border-left: 1px solid var(--border); z-index: 100;
       padding: 16px; display: flex; flex-direction: column; gap: 12px;
-      transition: right 0.24s ease; overflow-y: auto;
+      transition: right 0.24s ease; overflow-y: auto; box-shadow: -12px 0 32px rgba(15, 23, 42, 0.12);
     }
     .drawer.open { right: 0; }
-    .drawer-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .drawer-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
     .nav-item {
       width: 100%; text-align: left; background: var(--panel-2); color: var(--text);
       border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px;
-      font-size: 0.9rem; cursor: pointer; display: flex; align-items: center; gap: 10px;
+      font-size: 0.9rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 10px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
     }
-    .nav-item:hover { border-color: var(--accent); }
+    .nav-item:hover { border-color: var(--accent-2); background: #fdf2f8; transform: translateX(-2px); }
     .section { display: none; }
     .section.active { display: flex; flex-direction: column; gap: 16px; }
     .music-item {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
+      border-left: 4px solid var(--accent-5);
     }
     .output-box {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px; font-size: 0.86rem; white-space: pre-wrap; color: #dbeafe;
+      background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid var(--accent-3);
+      border-radius: 12px; padding: 12px; font-size: 0.86rem; white-space: pre-wrap; color: #1e293b;
     }
+    code { background: #eef2ff; color: #4338ca; padding: 2px 6px; border-radius: 6px; font-size: 0.85em; }
   </style>
 </head>
 <body>
@@ -149,12 +201,12 @@
         <h2>Core Auth (Google & Kick)</h2>
         <p>Connect Google (YouTube) and Kick to launch multi-platform streams simultaneously.</p>
         <div class="grid-2">
-          <div class="card" style="background:var(--bg);">
+          <div class="card" style="background:#f8fafc;">
             <strong>Google / YouTube</strong>
             <span class="pill" id="googleStatus">Not Connected</span>
             <button class="btn" id="connectGoogleBtn">Connect Google</button>
           </div>
-          <div class="card" style="background:var(--bg);">
+          <div class="card" style="background:#f8fafc;">
             <strong>Kick Live</strong>
             <span class="pill" id="kickStatus">Not Connected</span>
             <label for="kickStreamKey">Kick Stream Key</label>
