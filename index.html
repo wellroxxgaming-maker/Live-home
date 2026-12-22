@@ -2,1058 +2,1553 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Well Roxx Hub — Real YouTube, Kick & AI Studio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Creator Home Hub — Real YouTube, Kick & AI Studio</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,1,0" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
-      --bg: #eef2f6;
-      --surface: #ffffff;
-      --surface-2: #f4f6fa;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --green: #16a34a;
-      --purple: #7c3aed;
-      --yt: #e11d48;
-      --kick: #53fc18;
-      --sb-bg: #1e293b;
-      --sb-hover: #2d3b52;
-      --sb-text: #cbd5e1;
-      --sb-w: 250px;
+      --bg: #eef2f6; --surface: #ffffff; --surface-2: #f4f6fa; --text: #0f172a;
+      --muted: #64748b; --border: #e2e8f0; --primary: #2563eb; --green: #16a34a;
+      --purple: #7c3aed; --yt: #e11d48; --kick: #53fc18; --sb-bg: #1e293b;
+      --sb-hover: #2d3b52; --sb-text: #cbd5e1; --sb-w: 256px;
       --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; }
-
-    /* ===== SMOOTH ANIMATIONS ===== */
-    @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes livePulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(1.25); }
-    }
-    .view.active { display: flex; animation: fadeSlideUp 0.28s ease; }
-    .card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
-    .card:hover { box-shadow: 0 8px 24px rgba(15, 23, 42, 0.09); }
-    .live-badge {
-      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px;
-      background: #fee2e2; color: #dc2626; font-size: 11px; font-weight: 800; letter-spacing: 0.4px;
-    }
-    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #dc2626; animation: livePulse 1.4s infinite; }
-
-    /* Sidebar */
-    .sidebar {
-      width: var(--sb-w); background: var(--sb-bg); color: var(--sb-text);
-      display: flex; flex-direction: column; position: fixed; inset: 0 auto 0 0; z-index: 100;
-      transition: transform 0.25s ease; overflow-y: auto;
-    }
-    .sb-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 18px 14px; border-bottom: 1px solid rgba(255,255,255,0.08); }
-    .sb-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; color: #fff; }
-    .sb-logo { width: 32px; height: 32px; border-radius: 9px; background: linear-gradient(135deg, #3b82f6, #ef4444); display: flex; align-items: center; justify-content: center; color: #fff; }
+    html, body { width: 100%; overflow-x: hidden; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; }
+    .view.active { display: flex; }
+    .sidebar { width: var(--sb-w); background: var(--sb-bg); color: var(--sb-text); display: flex; flex-direction: column; position: fixed; inset: 0 auto 0 0; z-index: 100; transition: transform 0.25s ease; overflow-y: auto; }
+    .sb-head { display: flex; align-items: center; justify-content: space-between; padding: 18px; border-bottom: 1px solid rgba(255,255,255,0.08); color: #fff; font-weight: 800; }
     .sb-nav { padding: 10px; flex: 1; display: flex; flex-direction: column; gap: 2px; }
-    .nav-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; color: #64748b; padding: 12px 12px 4px; }
-    .nav-item {
-      display: flex; align-items: center; gap: 10px; text-align: left; padding: 9px 12px; border: none;
-      background: transparent; color: var(--sb-text); font-size: 13.5px; font-weight: 500; border-radius: 8px; cursor: pointer; width: 100%;
-      transition: background 0.18s ease, color 0.18s ease;
-    }
-    .nav-item:hover { background: var(--sb-hover); color: #fff; }
-    .nav-item.active { background: #334155; color: #fff; font-weight: 700; }
-    .nav-item .material-symbols-rounded { font-size: 18px; }
-    .nav-item.blurred { opacity: 0.45; cursor: not-allowed; filter: blur(0.4px); }
+    .nav-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: #64748b; padding: 12px 12px 4px; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: none; min-height: 42px; background: transparent; color: var(--sb-text); font-size: 13.5px; border-radius: 8px; cursor: pointer; width: 100%; text-align: left; }
+    .nav-item:hover, .nav-item.active { background: var(--sb-hover); color: #fff; font-weight: 700; }
+    .nav-item.blurred { opacity: 0.45; cursor: not-allowed; }
     .sb-footer { padding: 14px; border-top: 1px solid rgba(255,255,255,0.08); }
-    .logout-btn {
-      width: 100%; padding: 10px 14px; border-radius: 8px; border: none;
-      background: #dc2626; color: #fff; font-size: 13.5px; font-weight: 700;
-      display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
-    }
-
-    /* Main */
-    .main { margin-left: var(--sb-w); flex: 1; display: flex; flex-direction: column; min-width: 0; }
-    .topbar {
-      height: 58px; background: var(--surface); border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; padding: 0 20px; position: sticky; top: 0; z-index: 50;
-    }
-    .tb-left { display: flex; align-items: center; gap: 10px; }
-    .menu-toggle { display: none; border: none; background: transparent; color: var(--text); cursor: pointer; }
-    .mobile-brand { display: none; align-items: center; gap: 6px; font-weight: 800; font-size: 15px; }
-    .tb-right { display: flex; align-items: center; gap: 10px; }
-    .lang-select { width: auto; padding: 6px 10px; font-size: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-weight: 600; }
-
-    .content { padding: 18px; max-width: 1180px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-    .view { display: none; flex-direction: column; gap: 16px; }
-
-    /* Home Grid */
-    .home-grid { display: grid; grid-template-columns: 310px 1fr; gap: 16px; align-items: start; }
-    .home-right { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-    .connect-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
-      padding: 22px 18px; text-align: center; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px;
-    }
-    .conn-btns { display: flex; flex-direction: column; gap: 10px; }
-    .conn-btn {
-      width: 100%; padding: 12px; border-radius: 99px; border: none; font-size: 13.5px; font-weight: 800;
-      display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; color: #fff;
-      transition: transform 0.15s ease;
-    }
-    .conn-btn:active { transform: scale(0.97); }
-    .conn-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .conn-twitch { background: #9146ff; }
-    .conn-yt { background: #e11d48; }
-    .conn-x { background: #fff; border: 1.5px solid #cbd5e1; color: #0f172a; }
-    .conn-kick { background: #53fc18; color: #052e16; }
-
+    .logout-btn { width: 100%; min-height: 44px; border-radius: 8px; border: none; background: #dc2626; color: #fff; font-weight: 700; cursor: pointer; }
+    .main { margin-left: var(--sb-w); flex: 1; display: flex; flex-direction: column; min-width: 0; width: 100%; }
+    .topbar { min-height: 58px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 8px 16px; position: sticky; top: 0; z-index: 50; gap: 8px; }
+    .tb-left, .tb-right { display: flex; align-items: center; gap: 8px; }
+    .menu-toggle { display: none; border: none; background: transparent; cursor: pointer; min-width: 40px; min-height: 40px; align-items: center; justify-content: center; }
+    .content { padding: 18px; max-width: 1200px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .view { display: none; flex-direction: column; gap: 14px; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; }
     .card-title { font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .card-sub { font-size: 12px; color: var(--muted); }
-    .ad-pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
-    .ad-pill { flex-shrink: 0; padding: 9px 14px; border-radius: 8px; color: #fff; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; border: none; cursor: pointer; }
-    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
-    .stats-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .mini-stat { display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    .stats-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .mini-stat { padding: 10px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); }
     .mini-val { font-size: 16px; font-weight: 800; }
     .mini-lbl { font-size: 11px; color: var(--muted); }
-
-    /* ===== LIVE OVERLAY PREVIEW STAGE ===== */
-    .preview-shell {
-      background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%);
-      border-radius: 14px;
-      border: 1px solid #334155;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-    .preview-topbar {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 14px; background: rgba(15, 23, 42, 0.85); border-bottom: 1px solid rgba(255,255,255,0.1);
-      color: #cbd5e1; font-size: 12px; font-weight: 700; flex-wrap: wrap; gap: 8px;
-    }
-    .preview-frame-wrap {
-      width: 100%; height: 260px; position: relative;
-      background-image: linear-gradient(45deg, rgba(255,255,255,0.03) 25%, transparent 25%),
-                        linear-gradient(-45deg, rgba(255,255,255,0.03) 25%, transparent 25%),
-                        linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.03) 75%),
-                        linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.03) 75%);
-      background-size: 20px 20px;
-      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
-    }
-    .preview-iframe {
-      width: 100%; height: 100%; border: none; background: transparent;
-    }
-    .preview-url-bar {
-      display: flex; gap: 8px; align-items: center; padding: 10px 14px;
-      background: var(--surface-2); border-top: 1px solid var(--border); flex-wrap: wrap;
-    }
-    .preview-url-bar input {
-      flex: 1; min-width: 200px; font-family: monospace; font-size: 12px; background: #fff;
-    }
-
-    /* ===== YOUTUBE STUDIO STYLE ANALYTICS ===== */
-    .yt-tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--border); padding-bottom: 0; overflow-x: auto; }
-    .yt-tab {
-      background: transparent; border: none; padding: 10px 4px; font-size: 14px; font-weight: 600;
-      color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap;
-    }
-    .yt-tab.active { color: var(--text); border-bottom-color: var(--text); font-weight: 800; }
-    .range-pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .range-pill {
-      padding: 6px 14px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface);
-      color: var(--text); font-size: 12.5px; font-weight: 700; cursor: pointer;
-    }
-    .range-pill.active { background: #0f172a; color: #fff; border-color: #0f172a; }
-    .big-num { font-size: 28px; font-weight: 900; line-height: 1.1; }
-    .delta-pos { color: var(--green); font-size: 13px; font-weight: 800; display: inline-flex; align-items: center; gap: 2px; }
-    .vid-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
-    .vid-row:last-child { border-bottom: none; }
-    .prog-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; font-size: 12.5px; }
-    .prog-track { height: 7px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
-    .prog-fill { height: 100%; background: var(--primary); border-radius: 99px; transition: width 0.5s ease; }
-
-    /* Toggle Switch */
-    .switch-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; }
-    .switch { position: relative; width: 44px; height: 24px; display: inline-block; flex-shrink: 0; }
-    .switch input { opacity: 0; width: 0; height: 0; }
-    .slider { position: absolute; inset: 0; background: #94a3b8; border-radius: 99px; cursor: pointer; transition: 0.2s; }
-    .slider:before { content: ""; position: absolute; width: 18px; height: 18px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.2s; }
-    .switch input:checked + .slider { background: var(--green); }
-    .switch input:checked + .slider:before { transform: translateX(20px); }
-
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .home-grid { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 16px; align-items: start; }
+    .connect-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px; text-align: center; display: flex; flex-direction: column; gap: 10px; }
+    .conn-btn { width: 100%; min-height: 44px; border-radius: 99px; border: none; font-weight: 800; cursor: pointer; color: #fff; }
+    .conn-yt { background: #e11d48; }
+    .conn-kick { background: #53fc18; color: #052e16; }
+    .conn-twitch { background: #9146ff; opacity: 0.5; }
+    .conn-x { background: #fff; color: #0f172a; border: 1px solid var(--border); opacity: 0.5; }
+    .link-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 10px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); }
+    .link-row > strong { min-width: 155px; font-size: 12.5px; }
+    .link-row > input { flex: 1; min-width: 180px; font-family: monospace; font-size: 12px; background: var(--surface); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 14px; min-height: 40px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; }
     .btn.primary { background: var(--primary); color: #fff; border: none; }
     .btn.green { background: var(--green); color: #fff; border: none; }
+    .btn.purple { background: var(--purple); color: #fff; border: none; }
     .btn.danger { background: #dc2626; color: #fff; border: none; }
-    .btn.sm { padding: 6px 10px; font-size: 12px; }
-    input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 13px; }
+    .btn.sm { padding: 6px 10px; font-size: 12px; min-height: 34px; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 13.5px; min-height: 42px; }
     label { font-size: 12px; font-weight: 700; color: var(--muted); display: block; margin-bottom: 4px; }
-    .check-row { display: flex; align-items: center; gap: 8px; padding: 9px 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .check-row input { width: auto; accent-color: var(--primary); }
     .status-box { padding: 10px 12px; border-radius: 8px; font-size: 12.5px; background: var(--surface-2); border: 1px solid var(--border); }
     .status-box.ok { border-color: #86efac; background: #f0fdf4; color: #166534; }
-    .status-box.err { border-color: #fca5a5; background: #fef2f2; color: #991b1b; }
-
-    .chat-log { max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; }
+    .chat-log { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 10px; background: var(--surface-2); border-radius: 10px; }
     .chat-msg { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; background: var(--surface); border-radius: 8px; border: 1px solid var(--border); font-size: 12.5px; }
-
-    /* Overlays Grid */
-    .ov-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
-    .ov-card { background: var(--surface); border: 2px solid var(--border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow); cursor: pointer; }
-    .ov-card.selected { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16); }
-    .ov-stage { height: 92px; border-radius: 8px; background: radial-gradient(circle at top, #1e293b, #090d16); display: flex; align-items: center; justify-content: center; padding: 8px; }
-    .ov-mock { display: flex; align-items: center; gap: 8px; padding: 8px 12px; color: #fff; background: rgba(15,23,42,0.92); border: 2px solid var(--c, #2563eb); border-radius: 10px; width: 100%; }
-    .ov-mock.neon { box-shadow: 0 0 12px var(--c, #2563eb); }
-    .ov-mock.pill { border-radius: 99px; }
-    .ov-mock.minimal { border: 1px solid rgba(255,255,255,0.2); border-left: 4px solid var(--c, #2563eb); border-radius: 6px; }
-    .ov-mock.gaming { clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
-    .ov-ic { width: 28px; height: 28px; border-radius: 7px; background: var(--c, #2563eb); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .ov-bar { height: 5px; background: rgba(255,255,255,0.2); border-radius: 99px; margin-top: 4px; overflow: hidden; }
-    .ov-bar i { display: block; height: 100%; width: 70%; background: var(--c, #2563eb); }
-
-    .step-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--border); font-size: 12px; font-weight: 700; }
-    .step-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    pre.output { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 12px; white-space: pre-wrap; max-height: 280px; overflow: auto; }
-    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 13px; font-weight: 600; display: none; z-index: 999; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
-    .guide-step { background: var(--surface-2); border-left: 4px solid var(--primary); border-radius: 8px; padding: 12px 14px; font-size: 13px; line-height: 1.6; }
+    pre.output { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 12.5px; white-space: pre-wrap; max-height: 260px; overflow: auto; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+    .kpi-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .kpi-box .k-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+    .kpi-box .k-val { font-size: 20px; font-weight: 900; }
+    .preview-frame-wrap { width: 100%; height: 240px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: #090d16; }
+    .preview-iframe { width: 100%; height: 100%; border: none; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 13px; display: none; z-index: 999; }
     code { background: #e2e8f0; padding: 2px 5px; border-radius: 4px; font-size: 12px; }
-
-    @media (max-width: 900px) {
-      .sidebar { transform: translateX(-100%); }
-      .sidebar.open { transform: translateX(0); box-shadow: 10px 0 30px rgba(0,0,0,0.3); }
-      .main { margin-left: 0; }
-      .menu-toggle { display: inline-flex; }
-      .mobile-brand { display: flex; }
-      #page-title { display: none; }
-      .home-grid { grid-template-columns: 1fr; }
-      .conn-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-      .two-col { grid-template-columns: 1fr; }
-      .content { padding: 12px; }
-      .preview-frame-wrap { height: 220px; }
-    }
     .sb-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 90; }
     .sb-backdrop.open { display: block; }
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; }
+      .menu-toggle { display: inline-flex; }
+      .home-grid, .stats-3 { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
+  <div class="sb-backdrop" id="sb-backdrop" onclick="toggleSidebar(false)"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-head"><span>Creator Home Hub</span><button class="menu-toggle" style="color:#fff;" onclick="toggleSidebar(false)"><span class="material-symbols-rounded">close</span></button></div>
+    <nav class="sb-nav">
+      <div class="nav-label">Core</div>
+      <button class="nav-item active" onclick="showView('home', this)"><span class="material-symbols-rounded">home</span>Home</button>
+      <button class="nav-item" onclick="showView('links', this)"><span class="material-symbols-rounded">link</span>OAuth &amp; API Links</button>
+      <button class="nav-item" onclick="showView('apis', this)"><span class="material-symbols-rounded">key</span>API &amp; AI Setup</button>
+      <div class="nav-label">Growth &amp; Live</div>
+      <button class="nav-item" onclick="showView('revive', this)"><span class="material-symbols-rounded">trending_up</span>Auto-Revive (1/Day)</button>
+      <button class="nav-item" onclick="showView('overlays', this)"><span class="material-symbols-rounded">tune</span>Overlays</button>
+      <button class="nav-item" onclick="showView('chatbot', this)"><span class="material-symbols-rounded">sensors</span>24/7 Chat &amp; Mod</button>
+      <button class="nav-item" onclick="showView('monetization', this)"><span class="material-symbols-rounded">payments</span>RPM Calculator</button>
+      <button class="nav-item blurred" disabled><span class="material-symbols-rounded">photo_camera</span>Instagram (Soon)</button>
+    </nav>
+    <div class="sb-footer"><button class="logout-btn" onclick="logoutAccount()">Logout Account</button></div>
+  </aside>
 
-<div class="sb-backdrop" id="sb-backdrop" onclick="toggleSidebar(false)"></div>
+  <div class="main">
+    <header class="topbar">
+      <div class="tb-left"><button class="menu-toggle" onclick="toggleSidebar(true)"><span class="material-symbols-rounded">menu</span></button><strong id="page-title">Home</strong></div>
+      <div class="tb-right"><span id="live-clock" style="font-size:12px; color:var(--muted);">--:--</span></div>
+    </header>
 
-<!-- SIDEBAR -->
-<aside class="sidebar" id="sidebar">
-  <div class="sb-head">
-    <div class="sb-brand">
-      <div class="sb-logo"><span class="material-symbols-rounded" style="font-size:18px;">rocket_launch</span></div>
-      <span>Well Roxx Hub</span>
-    </div>
-    <button class="menu-toggle" style="color:#fff;" onclick="toggleSidebar(false)"><span class="material-symbols-rounded">close</span></button>
-  </div>
-
-  <nav class="sb-nav">
-    <div class="nav-label">Core</div>
-    <button class="nav-item active" onclick="showView('home', this)"><span class="material-symbols-rounded">home</span>Home</button>
-    <button class="nav-item" onclick="showView('dashboard', this)"><span class="material-symbols-rounded">analytics</span>Channel Insights</button>
-    <button class="nav-item" onclick="showView('apis', this)"><span class="material-symbols-rounded">key</span>API &amp; OAuth Setup</button>
-
-    <div class="nav-label">Upload Tools</div>
-    <button class="nav-item" onclick="showView('upload', this)"><span class="material-symbols-rounded">cloud_upload</span>3-Step Upload Studio</button>
-
-    <div class="nav-label">Streaming Tools (Live Preview)</div>
-    <button class="nav-item" onclick="openOvCat('sub', this)"><span class="material-symbols-rounded">tune</span>Sub Bars</button>
-    <button class="nav-item" onclick="openOvCat('alert', this)"><span class="material-symbols-rounded">notifications_active</span>Sub Alerts</button>
-    <button class="nav-item" onclick="openOvCat('goal', this)"><span class="material-symbols-rounded">track_changes</span>Goal Bars</button>
-    <button class="nav-item" onclick="openOvCat('chat', this)"><span class="material-symbols-rounded">forum</span>Chat Widgets</button>
-    <button class="nav-item" onclick="openOvCat('timer', this)"><span class="material-symbols-rounded">schedule</span>Timers</button>
-    <button class="nav-item" onclick="openOvCat('status', this)"><span class="material-symbols-rounded">podcasts</span>24/7 Status</button>
-
-    <div class="nav-label">Live &amp; Network</div>
-    <button class="nav-item" onclick="showView('chatbot', this)"><span class="material-symbols-rounded">sensors</span>Live Chat &amp; Moderation</button>
-    <button class="nav-item" onclick="showView('editors', this)"><span class="material-symbols-rounded">person_search</span>Find Editors</button>
-    <button class="nav-item blurred" title="Coming Soon"><span class="material-symbols-rounded">photo_camera</span>Instagram (Soon)</button>
-    <button class="nav-item" onclick="showView('guide', this)"><span class="material-symbols-rounded">menu_book</span>User Guide</button>
-  </nav>
-
-  <div class="sb-footer">
-    <button class="logout-btn" onclick="logoutAccount()"><span class="material-symbols-rounded" style="font-size:18px;">logout</span>Logout Account</button>
-  </div>
-</aside>
-
-<!-- MAIN -->
-<div class="main">
-  <header class="topbar">
-    <div class="tb-left">
-      <button class="menu-toggle" onclick="toggleSidebar(true)"><span class="material-symbols-rounded">menu</span></button>
-      <div class="mobile-brand"><span>🚀</span>Well Roxx Hub</div>
-      <span style="font-weight:800; font-size:16px;" id="page-title">Home</span>
-    </div>
-    <div class="tb-right">
-      <span class="live-badge" id="top-live-badge"><span class="live-dot"></span>LIVE</span>
-      <select class="lang-select" id="global-lang" onchange="localStorage.setItem('ai_lang', this.value); toast('AI Language updated');">
-        <option value="Malayalam">AI: Malayalam</option>
-        <option value="English">AI: English</option>
-        <option value="Hindi">AI: Hindi</option>
-        <option value="Tamil">AI: Tamil</option>
-        <option value="Spanish">AI: Spanish</option>
-      </select>
-      <span id="live-clock" style="font-size:12px; font-weight:700; color:var(--muted);">--:--</span>
-    </div>
-  </header>
-
-  <div class="content">
-
-    <!-- 1. HOME -->
-    <div id="view-home" class="view active">
-      <div class="home-grid">
-        <div class="connect-card">
-          <h2>Connect with</h2>
-          <p class="card-sub" id="login-status-text">Google OAuth 2.0 &amp; Kick OAuth Ready.</p>
-          <div class="conn-btns">
-            <button class="conn-btn conn-yt" id="btn-yt-oauth" onclick="startRealGoogleLogin()">
-              <span class="material-symbols-rounded" style="font-size:18px;">play_arrow</span>Continue with Google
-            </button>
-            <button class="conn-btn conn-kick" id="btn-kick-oauth" onclick="startKickLogin()">
-              <span class="material-symbols-rounded" style="font-size:18px;">bolt</span>Continue with Kick
-            </button>
+    <div class="content">
+      <div id="view-home" class="view active">
+        <div class="home-grid">
+          <div class="connect-card">
+            <h3>Connect with</h3>
+            <p class="card-sub" id="login-status-text">Google OAuth 2.0 &amp; Kick Ready.</p>
+            <button class="conn-btn conn-yt" onclick="startRealGoogleLogin()">YouTube</button>
+            <button class="conn-btn conn-kick" onclick="startKickLogin()">Kick</button>
             <button class="conn-btn conn-twitch" disabled>TWITCH (Soon)</button>
-            <button class="conn-btn conn-x" disabled>𝕏 (Soon)</button>
+            <button class="conn-btn conn-x" disabled>X (Soon)</button>
+            <div class="status-box ok" style="text-align:left;">Worker: <code>https://creatorhomehub.roxxgaming56.workers.dev</code></div>
           </div>
-          <div id="oauth-hint" class="status-box ok" style="text-align:left;">
-            <strong>✅ Credentials Loaded!</strong><br/>
-            Google OAuth ID &amp; Kick Client ID pre-configured. Add <em>YouTube API v3 Key</em> in <a href="#" onclick="showView('apis', null); return false;">API &amp; OAuth Setup</a> for live stats.
-          </div>
-        </div>
-
-        <div class="home-right">
-          <div class="card">
-            <div class="card-title"><span>Quick Launch Studio</span><span class="card-sub">One-tap shortcuts</span></div>
-            <div class="ad-pills">
-              <button class="ad-pill" style="background:#e11d48;" onclick="showView('upload', null)"><span class="material-symbols-rounded" style="font-size:16px;">cloud_upload</span>Upload Video</button>
-              <button class="ad-pill" style="background:#2563eb;" onclick="openOvCat('sub', null)"><span class="material-symbols-rounded" style="font-size:16px;">tune</span>Sub Bars</button>
-              <button class="ad-pill" style="background:#16a34a;" onclick="openOvCat('goal', null)"><span class="material-symbols-rounded" style="font-size:16px;">track_changes</span>Goal Bars</button>
-              <button class="ad-pill" style="background:#7c3aed;" onclick="showView('chatbot', null)"><span class="material-symbols-rounded" style="font-size:16px;">sensors</span>Live Chat</button>
-              <button class="ad-pill" style="background:#0f172a;" onclick="showView('dashboard', null)"><span class="material-symbols-rounded" style="font-size:16px;">analytics</span>Insights</button>
-            </div>
-          </div>
-
           <div class="card">
             <div class="card-title"><span>Channel Snapshot</span><button class="btn sm primary" onclick="syncYouTubeData()">Sync Live</button></div>
             <div class="stats-3">
-              <div class="mini-stat">
-                <span class="material-symbols-rounded" style="color:var(--yt);">group</span>
-                <div><div class="mini-val" id="home-subs">--</div><div class="mini-lbl">Subscribers</div></div>
-              </div>
-              <div class="mini-stat">
-                <span class="material-symbols-rounded" style="color:var(--primary);">visibility</span>
-                <div><div class="mini-val" id="home-views">--</div><div class="mini-lbl">Total Views</div></div>
-              </div>
-              <div class="mini-stat">
-                <span class="material-symbols-rounded" style="color:var(--green);">smart_display</span>
-                <div><div class="mini-val" id="home-vids">--</div><div class="mini-lbl">Videos</div></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-title"><span>Active Connections</span></div>
-            <div class="two-col">
-              <div class="status-box ok" id="status-yt"><strong>YouTube OAuth:</strong> Configured (Ready)</div>
-              <div class="status-box ok" id="status-kick"><strong>Kick OAuth:</strong> Configured (Ready)</div>
+              <div class="mini-stat"><div class="mini-val" id="home-subs">--</div><div class="mini-lbl">Subscribers</div></div>
+              <div class="mini-stat"><div class="mini-val" id="home-views">--</div><div class="mini-lbl">Views</div></div>
+              <div class="mini-stat"><div class="mini-val" id="home-vids">--</div><div class="mini-lbl">Videos</div></div>
             </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- 2. CHANNEL INSIGHTS -->
-    <div id="view-dashboard" class="view">
-      <div class="card">
-        <div class="card-title">
-          <span>Channel Analytics</span>
-          <div class="range-pills">
-            <button class="range-pill" onclick="setRange(7, this)">7D</button>
-            <button class="range-pill active" onclick="setRange(28, this)">28D</button>
-            <button class="range-pill" onclick="setRange(90, this)">90D</button>
-            <button class="btn sm primary" onclick="syncYouTubeData()">Refresh Live Data</button>
-          </div>
-        </div>
-        <div class="yt-tabs">
-          <button class="yt-tab active" onclick="switchTab(this)">Overview</button>
-          <button class="yt-tab" onclick="switchTab(this)">Content</button>
-          <button class="yt-tab" onclick="switchTab(this)">Audience</button>
-        </div>
-        <div class="stats-3" style="margin-top:8px;">
-          <div class="card" style="box-shadow:none; background:var(--surface-2);">
-            <div class="mini-lbl">Views</div>
-            <div class="big-num" id="dash-views">12.4K</div>
-            <div class="delta-pos"><span class="material-symbols-rounded" style="font-size:16px;">arrow_upward</span>14% vs last period</div>
-          </div>
-          <div class="card" style="box-shadow:none; background:var(--surface-2);">
-            <div class="mini-lbl">Watch Time (hrs)</div>
-            <div class="big-num" id="dash-watch">412.8</div>
-            <div class="delta-pos"><span class="material-symbols-rounded" style="font-size:16px;">arrow_upward</span>9% vs last period</div>
-          </div>
-          <div class="card" style="box-shadow:none; background:var(--surface-2);">
-            <div class="mini-lbl">Subscribers</div>
-            <div class="big-num" id="dash-subs">680</div>
-            <div class="delta-pos"><span class="material-symbols-rounded" style="font-size:16px;">arrow_upward</span>+48 new</div>
-          </div>
-        </div>
-        <div style="height:260px; margin-top:12px;">
-          <canvas id="analyticsChart"></canvas>
-        </div>
-      </div>
-
-      <div class="two-col">
+      <div id="view-links" class="view">
         <div class="card">
-          <div class="card-title">Top Content</div>
-          <div class="vid-row"><span>Truckers of Europe 3 — Epic Haul</span><strong>4.2K views</strong></div>
-          <div class="vid-row"><span>BGMI No-Gyro Clutch Moments</span><strong>3.1K views</strong></div>
-          <div class="vid-row"><span>Well Roxx Custom Overlay Setup</span><strong>2.8K views</strong></div>
+          <div class="card-title"><span>Ready Links</span><button class="btn sm primary" onclick="rebuildLinks()">Rebuild</button></div>
+          <div class="link-row"><strong>Google OAuth ID</strong><input id="link-google-id" readonly /><button class="btn primary" onclick="copyField('link-google-id')">Copy</button></div>
+          <div class="link-row"><strong>Kick OAuth URL</strong><input id="link-kick-auth" readonly /><button class="btn green" onclick="copyField('link-kick-auth')">Copy</button></div>
+          <div class="link-row"><strong>Worker AI URL</strong><input id="link-worker-ai" readonly /><button class="btn primary" onclick="copyField('link-worker-ai')">Copy</button></div>
+          <div class="link-row"><strong>YouTube v3 Channels</strong><input id="link-yt-channels" readonly /><button class="btn green" onclick="copyField('link-yt-channels')">Copy</button></div>
+          <div class="link-row"><strong>Overlay URL</strong><input id="link-overlay-url" readonly /><button class="btn primary" onclick="copyField('link-overlay-url')">Copy</button></div>
         </div>
+      </div>
+
+      <div id="view-apis" class="view">
         <div class="card">
-          <div class="card-title">Traffic Sources</div>
-          <div class="prog-row"><span>YouTube Search (46%)</span><div class="prog-track"><div class="prog-fill" style="width:46%;"></div></div></div>
-          <div class="prog-row"><span>Shorts Feed (31%)</span><div class="prog-track"><div class="prog-fill" style="width:31%; background:var(--green);"></div></div></div>
-          <div class="prog-row"><span>Browse Features (23%)</span><div class="prog-track"><div class="prog-fill" style="width:23%; background:var(--purple);"></div></div></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 3. API & OAUTH SETUP -->
-    <div id="view-apis" class="view">
-      <div class="card">
-        <div class="card-title"><span>API &amp; OAuth 2.0 Configuration</span><span class="live-badge" style="background:#dcfce7; color:#166534;">Auto-Saved</span></div>
-        <p class="card-sub">നിങ്ങളുടെ Google OAuth ID-യും Kick Client ID-യും ഇവിടെ നേരത്തെ തന്നെ സെറ്റ് ചെയ്തിട്ടുണ്ട്. YouTube Data API v3 Key കൂടി ചേർത്താൽ ലൈവ് കൗണ്ടുകൾ ഡാഷ്ബോർഡിലും <code>overlay.html</code>-ലും ഒരുമിച്ച് വർക്ക് ചെയ്യും.</p>
-
-        <div class="grid-2">
-          <div>
-            <label>Google OAuth 2.0 Client ID (YouTube)</label>
-            <input type="text" id="cfg-google-id" value="690084984765-5kq4nia32juo398j04amkgic4gvc7hev.apps.googleusercontent.com" />
-          </div>
-          <div>
-            <label>Kick Client ID</label>
-            <input type="text" id="cfg-kick-id" value="01MAEN97MJ2YYY12T5WSA9TXSP" />
-          </div>
-          <div>
-            <label>YouTube Data API v3 Key</label>
-            <input type="password" id="cfg-yt-key" placeholder="AIzaSy..." />
-          </div>
-          <div>
-            <label>YouTube Channel ID</label>
-            <input type="text" id="cfg-yt-channel" placeholder="UCxxxxxxxxxxxxxxxx" />
-          </div>
-          <div>
-            <label>Kick Redirect URL</label>
-            <input type="text" id="cfg-kick-redirect" placeholder="https://example.com" />
-          </div>
-        </div>
-
-        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;">
-          <button class="btn primary" onclick="saveApiConfig()"><span class="material-symbols-rounded" style="font-size:18px;">save</span>Save All Credentials</button>
-          <button class="btn green" onclick="syncYouTubeData()"><span class="material-symbols-rounded" style="font-size:18px;">sync</span>Test YouTube API</button>
-        </div>
-        <div id="api-save-status" class="status-box" style="display:none;"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">Security Note for Kick Client Secret</div>
-        <p class="card-sub">സുരക്ഷയ്ക്കായി <strong>Client Secret</strong> ഒരിക്കലും HTML/JavaScript ഫയലിൽ നേരിട്ട് എഴുതി വെക്കരുത്. Token Exchange ചെയ്യാൻ ഒരു ചെറിയ ബാക്കെൻഡ് (Node.js / Cloudflare Workers) ഉപയോഗിക്കുക.</p>
-      </div>
-    </div>
-
-    <!-- 4. 3-STEP UPLOAD STUDIO -->
-    <div id="view-upload" class="view">
-      <div class="card">
-        <div class="card-title">
-          <span>3-Step Upload Studio</span>
-          <div style="display:flex; gap:6px;">
-            <span class="step-pill active" id="st-1">1. Video</span>
-            <span class="step-pill" id="st-2">2. Metadata</span>
-            <span class="step-pill" id="st-3">3. Publish</span>
-          </div>
-        </div>
-
-        <div id="upload-step-1">
-          <label>Select Video Title / Draft</label>
-          <input type="text" id="up-title" placeholder="e.g., Truckers of Europe 3 - Mega Delivery!" />
-          <label style="margin-top:8px;">Description &amp; Tags</label>
-          <textarea id="up-desc" rows="4" placeholder="Write your video description or generate with AI..."></textarea>
-          <div style="display:flex; gap:8px; margin-top:10px;">
-            <button class="btn primary" onclick="goUploadStep(2)">Next Step →</button>
-            <button class="btn" onclick="generateAiMeta()">✨ Generate AI SEO</button>
-          </div>
-        </div>
-
-        <div id="upload-step-2" style="display:none;">
+          <div class="card-title"><span>API &amp; AI Setup</span></div>
           <div class="grid-2">
-            <div><label>Visibility</label><select id="up-vis"><option>Public</option><option>Unlisted</option><option>Private</option></select></div>
-            <div><label>Category</label><select id="up-cat"><option>Gaming</option><option>Entertainment</option><option>Education</option></select></div>
+            <div><label>Worker URL</label><input id="cfg-worker-url" /></div>
+            <div><label>Kick Redirect URI</label><input id="cfg-kick-redirect" /></div>
+            <div><label>YouTube API v3 Key</label><input type="password" id="cfg-yt-key" /></div>
+            <div><label>YouTube Channel ID</label><input id="cfg-yt-channel" /></div>
+            <div><label>AI Key</label><input type="password" id="cfg-ai-key" /></div>
+            <div><label>AI Model</label><input id="cfg-ai-model" value="gemini-2.0-flash" /></div>
           </div>
-          <label class="check-row" style="margin-top:10px;"><input type="checkbox" checked /> Made for general audience (Not made for kids)</label>
-          <div style="display:flex; gap:8px; margin-top:10px;">
-            <button class="btn" onclick="goUploadStep(1)">← Back</button>
-            <button class="btn primary" onclick="goUploadStep(3)">Review →</button>
-          </div>
-        </div>
-
-        <div id="upload-step-3" style="display:none;">
-          <pre class="output" id="up-summary"></pre>
-          <div style="display:flex; gap:8px; margin-top:10px;">
-            <button class="btn" onclick="goUploadStep(2)">← Back</button>
-            <button class="btn green" onclick="toast('Draft saved! Connect YouTube API upload backend to push live.')">Save Draft</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 5. OVERLAYS WITH WIDE LIVE PREVIEW, COPY URL & DOWNLOAD -->
-    <div id="view-overlays" class="view">
-      <div class="card">
-        <div class="card-title">
-          <span id="ov-page-title">Sub Bars — Live Preview Studio</span>
-          <span class="live-badge" style="background:#dbeafe; color:#1e40af;">overlay.html Connected</span>
-        </div>
-
-        <!-- Controls -->
-        <div class="grid-3">
-          <div>
-            <label>Platform</label>
-            <select id="ov-platform" onchange="onOverlayControlChange()">
-              <option value="yt">YouTube (YT)</option>
-              <option value="kick">Kick (KICK)</option>
-            </select>
-          </div>
-          <div>
-            <label>Widget Style</label>
-            <select id="ov-style" onchange="onOverlayControlChange()">
-              <option value="neon">Neon Glow</option>
-              <option value="minimal">Minimal Bar</option>
-              <option value="pill">Pill Badge</option>
-              <option value="gaming">Gaming Slant</option>
-              <option value="classic">Classic Card</option>
-            </select>
-          </div>
-          <div>
-            <label>Channel Title</label>
-            <input type="text" id="ov-title-input" value="Well Roxx Gaming" placeholder="Channel Title" oninput="onOverlayControlChange()" />
-          </div>
-          <div>
-            <label>Accent Color</label>
-            <div style="display:flex; gap:8px; align-items:center;">
-              <input type="color" id="ov-color-input" value="#2563eb" style="width:52px; padding:2px; height:40px;" oninput="onOverlayControlChange()" />
-              <input type="text" id="ov-color-hex" value="#2563eb" oninput="syncHexToColor(this.value)" />
-            </div>
-          </div>
-          <div>
-            <label>Sub / Follower Goal (for Goal Bar)</label>
-            <input type="number" id="ov-goal-input" value="1000" min="1" oninput="onOverlayControlChange()" />
-          </div>
-        </div>
-
-        <!-- WIDE LIVE PREVIEW STAGE -->
-        <div class="preview-shell">
-          <div class="preview-topbar">
-            <span><span class="live-dot" style="background:#22c55e; margin-right:6px;"></span>LIVE PREVIEW (overlay.html)</span>
-            <span id="preview-meta-label">yt • neon • #2563eb</span>
-          </div>
-          <div class="preview-frame-wrap">
-            <iframe id="ov-preview-iframe" class="preview-iframe" title="Live Overlay Preview"></iframe>
-          </div>
-          <div class="preview-url-bar">
-            <input type="text" id="ov-url-output" readonly />
-            <button class="btn primary" onclick="copyCurrentOverlayUrl()">
-              <span class="material-symbols-rounded" style="font-size:18px;">content_copy</span>Copy URL
-            </button>
-            <button class="btn green" onclick="downloadCurrentOverlay()">
-              <span class="material-symbols-rounded" style="font-size:18px;">download</span>Download HTML
-            </button>
-            <a class="btn" id="ov-open-link" target="_blank" rel="noopener">
-              <span class="material-symbols-rounded" style="font-size:18px;">open_in_new</span>Open
-            </a>
-          </div>
+          <button class="btn primary" onclick="saveApiConfig()">Save &amp; Rebuild Links</button>
+          <div id="api-save-status" class="status-box ok" style="display:none;"></div>
         </div>
       </div>
 
-      <!-- PRESET GALLERY -->
-      <div class="card">
-        <div class="card-title">
-          <span>Quick Presets (Click any card to preview above)</span>
-        </div>
-        <div class="ov-grid" id="ov-grid"></div>
-      </div>
-    </div>
-
-    <!-- 6. LIVE CHAT & MODERATION -->
-    <div id="view-chatbot" class="view">
-      <div class="two-col">
+      <div id="view-revive" class="view">
         <div class="card">
-          <div class="card-title">Live Chat Feed <span class="live-badge"><span class="live-dot"></span>CONNECTED</span></div>
-          <div class="chat-log" id="chat-log">
-            <div class="chat-msg"><span><strong>Arjun:</strong> Bro nice overlay!</span><button class="btn sm danger" onclick="this.parentElement.remove()">Del</button></div>
-            <div class="chat-msg"><span><strong>WellRoxxBot:</strong> !sub -> Subscribe to Well Roxx Gaming!</span><button class="btn sm danger" onclick="this.parentElement.remove()">Del</button></div>
-          </div>
-          <div style="display:flex; gap:8px; margin-top:8px;">
-            <input type="text" id="chat-input" placeholder="Send message or command (!hi, !sub, !rules)..." />
-            <button class="btn primary" onclick="sendChatMsg()">Send</button>
-          </div>
+          <div class="card-title"><span>Auto-Revive (Old Low-View, 1/Day)</span><button class="btn sm primary" onclick="queueSampleOldVideos()">Queue 1/Day</button></div>
+          <pre class="output" id="revive-output">Click "Queue 1/Day" to test old low-view videos (before today 00:00).</pre>
         </div>
+      </div>
+
+      <div id="view-overlays" class="view">
         <div class="card">
-          <div class="card-title">Auto-Moderation</div>
-          <div class="switch-row"><span>Block Links</span><label class="switch"><input type="checkbox" checked /><span class="slider"></span></label></div>
-          <div class="switch-row"><span>Spam Filter</span><label class="switch"><input type="checkbox" checked /><span class="slider"></span></label></div>
-          <div class="switch-row"><span>Auto-Reply Bot (!commands)</span><label class="switch"><input type="checkbox" checked /><span class="slider"></span></label></div>
+          <div class="card-title"><span>Overlay Receiver Preview</span><button class="btn sm green" onclick="sendBroadcastAlert()">Send Sub Alert</button></div>
+          <div class="preview-frame-wrap"><iframe id="ov-preview-iframe" class="preview-iframe" src="overlay.html?theme=neon&hud=0"></iframe></div>
+        </div>
+      </div>
+
+      <div id="view-chatbot" class="view">
+        <div class="card">
+          <div class="card-title"><span>24/7 Chat &amp; 2-Strike Mod</span></div>
+          <div class="chat-log" id="chat-log"></div>
+          <div style="display:flex; gap:8px;"><input id="chat-input" placeholder="Test !sub or repeat spam..." /><button class="btn primary" onclick="sendChatMsg()">Send</button></div>
+        </div>
+      </div>
+
+      <div id="view-monetization" class="view">
+        <div class="card">
+          <div class="card-title"><span>RPM Calculator</span></div>
+          <div class="grid-3">
+            <div><label>Long Views</label><input type="number" id="rev-long-views" value="50000" oninput="calcRevenue()" /></div>
+            <div><label>Long RPM (₹)</label><input type="number" id="rev-long-rpm" value="45" oninput="calcRevenue()" /></div>
+            <div><label>Shorts Views</label><input type="number" id="rev-short-views" value="200000" oninput="calcRevenue()" /></div>
+            <div><label>Shorts RPM (₹)</label><input type="number" id="rev-short-rpm" value="3.5" step="0.5" oninput="calcRevenue()" /></div>
+            <div><label>Members (₹)</label><input type="number" id="rev-members" value="1500" oninput="calcRevenue()" /></div>
+            <div><label>Sponsors (₹)</label><input type="number" id="rev-sponsor" value="0" oninput="calcRevenue()" /></div>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-box"><span class="k-lbl">Long</span><span class="k-val" id="rev-out-long">₹2,250</span></div>
+            <div class="kpi-box"><span class="k-lbl">Shorts</span><span class="k-val" id="rev-out-short">₹700</span></div>
+            <div class="kpi-box"><span class="k-lbl">Monthly</span><span class="k-val" id="rev-out-total">₹4,450</span></div>
+            <div class="kpi-box"><span class="k-lbl">Yearly</span><span class="k-val" id="rev-out-year">₹53,400</span></div>
+          </div>
         </div>
       </div>
     </div>
-
-    <!-- 7. FIND EDITORS -->
-    <div id="view-editors" class="view">
-      <div class="card">
-        <div class="card-title">Find Video Editors &amp; Designers</div>
-        <div class="grid-3">
-          <div class="card" style="box-shadow:none; background:var(--surface-2);">
-            <strong>Shorts &amp; Reels Editor</strong>
-            <span class="card-sub">Gaming cuts, subtitles, SFX</span>
-            <button class="btn sm primary" onclick="toast('Request sent to Shorts Editor')">Contact</button>
-          </div>
-          <div class="card" style="box-shadow:none; background:var(--surface-2);">
-            <strong>Thumbnail Designer</strong>
-            <span class="card-sub">High-CTR YouTube Gaming Art</span>
-            <button class="btn sm primary" onclick="toast('Request sent to Designer')">Contact</button>
-          </div>
-          <div class="card" style="box-shadow:none; background:var(--surface-2);">
-            <strong>Overlay / OBS Setup</strong>
-            <span class="card-sub">Custom alerts &amp; animated frames</span>
-            <button class="btn sm primary" onclick="toast('Request sent to Specialist')">Contact</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 8. USER GUIDE -->
-    <div id="view-guide" class="view">
-      <div class="card">
-        <div class="card-title">User Guide — Setup &amp; Overlays</div>
-        <div class="guide-step"><strong>1. API Setup:</strong> നിങ്ങളുടെ Google OAuth Client ID-യും Kick Client ID-യും <code>API &amp; OAuth Setup</code> പേജിൽ നേരത്തെ തന്നെ സേവ് ചെയ്തിട്ടുണ്ട്.</div>
-        <div class="guide-step"><strong>2. Live Preview:</strong> <code>index.html</code>-ഉം <code>overlay.html</code>-ഉം ഒരേ ഫോൾഡറിൽ ഇടുക. അപ്പോൾ Streaming Tools തുറക്കുമ്പോൾ തന്നെ വലിയ പ്രിവ്യൂ സ്ക്രീനിൽ ലൈവ് ഓവർലേ കാണാം.</div>
-        <div class="guide-step"><strong>3. Download &amp; OBS:</strong> പ്രിവ്യൂവിന് താഴെയുള്ള <strong>Copy URL</strong> അമർത്തി OBS Browser Source-ൽ ഇടുക, അല്ലെങ്കിൽ <strong>Download HTML</strong> അമർത്തി സ്വന്തമായി ഫയൽ ഡൗൺലോഡ് ചെയ്യുക.</div>
-      </div>
-    </div>
-
   </div>
-</div>
 
-<div class="toast" id="toast"></div>
+  <div class="toast" id="toast"></div>
 
-<script>
-  // === PRE-CONFIGURED CREDENTIALS ===
-  const APP_CONFIG = {
-    GOOGLE_CLIENT_ID: localStorage.getItem('google_client_id') || '690084984765-5kq4nia32juo398j04amkgic4gvc7hev.apps.googleusercontent.com',
-    KICK_CLIENT_ID: localStorage.getItem('kick_client_id') || '01MAEN97MJ2YYY12T5WSA9TXSP',
-    KICK_REDIRECT_URI: localStorage.getItem('kick_redirect_uri') || window.location.origin + window.location.pathname,
-    YT_API_KEY: localStorage.getItem('yt_api_key') || '',
-    YT_CHANNEL_ID: localStorage.getItem('yt_channel_id') || ''
+  <script>
+    const LOCKED = Object.freeze({
+      GOOGLE_CLIENT_ID: "690084984765-5kq4nia32juo398j04amkgic4gvc7hev.apps.googleusercontent.com",
+      KICK_CLIENT_ID: "01MAEN97MJ2YYY12T5WSA9TXSP",
+      DEFAULT_WORKER: "https://creatorhomehub.roxxgaming56.workers.dev"
+    });
+    const alertBus = (typeof BroadcastChannel !== "undefined") ? new BroadcastChannel("creatorhomehub_alerts") : null;
+    const spamTracker = {};
+
+    window.CHH_BASE_READY = true;
+
+    function toast(m) {
+      const t = document.getElementById("toast");
+      t.textContent = m; t.style.display = "block";
+      clearTimeout(window._tt); window._tt = setTimeout(() => t.style.display = "none", 2600);
+    }
+    function toggleSidebar(o) {
+      document.getElementById("sidebar").classList.toggle("open", o);
+      document.getElementById("sb-backdrop").classList.toggle("open", o);
+    }
+    function showView(id, btn) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-" + id)?.classList.add("active");
+      if (btn) {
+        document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("page-title").textContent = btn.textContent.trim();
+      }
+      toggleSidebar(false);
+    }
+    function copyField(id) {
+      const el = document.getElementById(id);
+      if (el) navigator.clipboard?.writeText(el.value).then(() => toast("Copied!"));
+    }
+    function rebuildLinks() {
+      const worker = (localStorage.getItem("worker_url") || LOCKED.DEFAULT_WORKER).replace(/\/+$/, "");
+      const redirect = localStorage.getItem("kick_redirect_uri") || (window.location.origin !== "null" ? window.location.origin + window.location.pathname : "https://example.com");
+      const ytKey = encodeURIComponent(localStorage.getItem("yt_api_key") || "YOUR_YT_API_KEY");
+      const ytCh = encodeURIComponent(localStorage.getItem("yt_channel_id") || "YOUR_CHANNEL_ID");
+      const kickAuth = `https://id.kick.com/oauth/authorize?response_type=code&client_id=${encodeURIComponent(LOCKED.KICK_CLIENT_ID)}&redirect_uri=${encodeURIComponent(redirect)}&scope=${encodeURIComponent("user:read channel:read chat:write")}`;
+      document.getElementById("link-google-id").value = LOCKED.GOOGLE_CLIENT_ID;
+      document.getElementById("link-kick-auth").value = kickAuth;
+      document.getElementById("link-worker-ai").value = `${worker}/ai`;
+      document.getElementById("link-yt-channels").value = `https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&id=${ytCh}&key=${ytKey}`;
+      document.getElementById("link-overlay-url").value = "overlay.html?theme=neon&hud=0";
+      window.CHH_LINK_REGISTRY = { googleClientId: LOCKED.GOOGLE_CLIENT_ID, kickClientId: LOCKED.KICK_CLIENT_ID, kickAuthUrl: kickAuth, workerAiUrl: `${worker}/ai` };
+    }
+    function saveApiConfig() {
+      localStorage.setItem("worker_url", document.getElementById("cfg-worker-url").value.trim() || LOCKED.DEFAULT_WORKER);
+      localStorage.setItem("kick_redirect_uri", document.getElementById("cfg-kick-redirect").value.trim());
+      localStorage.setItem("yt_api_key", document.getElementById("cfg-yt-key").value.trim());
+      localStorage.setItem("yt_channel_id", document.getElementById("cfg-yt-channel").value.trim());
+      localStorage.setItem("ai_key", document.getElementById("cfg-ai-key").value.trim());
+      localStorage.setItem("ai_model", document.getElementById("cfg-ai-model").value.trim() || "gemini-2.0-flash");
+      rebuildLinks();
+      const box = document.getElementById("api-save-status");
+      box.style.display = "block"; box.textContent = "Saved & links rebuilt!";
+      toast("Saved!");
+    }
+    function startRealGoogleLogin() {
+      if (!window.google?.accounts) return toast("Google SDK loading...");
+      google.accounts.oauth2.initTokenClient({
+        client_id: LOCKED.GOOGLE_CLIENT_ID,
+        scope: "https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.force-ssl profile email",
+        callback: (r) => { if (r.access_token) { localStorage.setItem("yt_access_token", r.access_token); document.getElementById("login-status-text").textContent = "YouTube Connected!"; } }
+      }).requestAccessToken();
+    }
+    function startKickLogin() {
+      rebuildLinks();
+      if (window.CHH_LINK_REGISTRY?.kickAuthUrl) window.open(window.CHH_LINK_REGISTRY.kickAuthUrl, "_blank");
+    }
+    function logoutAccount() { localStorage.removeItem("yt_access_token"); toast("Logged out"); }
+    async function syncYouTubeData() {
+      const k = localStorage.getItem("yt_api_key") || "";
+      const c = localStorage.getItem("yt_channel_id") || "";
+      if (!k || !c) return toast("Set YT API Key & Channel ID.");
+      const r = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&id=${encodeURIComponent(c)}&key=${encodeURIComponent(k)}`);
+      const d = await r.json();
+      const ch = d.items?.[0];
+      if (ch) {
+        document.getElementById("home-subs").textContent = ch.statistics.subscriberCount;
+        document.getElementById("home-views").textContent = ch.statistics.viewCount;
+        document.getElementById("home-vids").textContent = ch.statistics.videoCount;
+        toast("Synced!");
+      }
+    }
+    function sendBroadcastAlert() {
+      alertBus?.postMessage({ type: "sub", name: "CreatorFan", text: "Thanks for subscribing, @CreatorFan!", ts: Date.now() });
+      toast("Alert sent to overlay.html");
+    }
+    function appendChatRow(s, t) {
+      const l = document.getElementById("chat-log");
+      const d = document.createElement("div");
+      d.className = "chat-msg";
+      d.innerHTML = `<span><strong>${s}:</strong> ${t}</span><button class="btn sm danger" onclick="this.parentElement.remove()">Del</button>`;
+      l.appendChild(d); l.scrollTop = l.scrollHeight;
+    }
+    function sendChatMsg() {
+      const inp = document.getElementById("chat-input");
+      const t = inp.value.trim(); if (!t) return; inp.value = "";
+      const k = t.toLowerCase();
+      if (/(https?:\/\/|www\.)/i.test(t)) return appendChatRow("AI Mod", "Blocked link");
+      spamTracker[k] = (spamTracker[k] || 0) + 1;
+      if (spamTracker[k] === 2) { appendChatRow("You", t); return appendChatRow("AI Mod", "WARNING: Repeat once more = Auto-Block"); }
+      if (spamTracker[k] >= 3) return appendChatRow("AI Mod", "User BLOCKED");
+      appendChatRow("You", t);
+      if (k === "!sub") appendChatRow("CreatorBot", "Subscribe to Creator Home Hub!");
+    }
+    function queueSampleOldVideos() {
+      const now = new Date();
+      const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const list = [
+        { id: "v1", title: "Old Video 1", views: 40, publishedAt: new Date(cutoff - 86400000 * 4).toISOString() },
+        { id: "v2", title: "Old Video 2", views: 95, publishedAt: new Date(cutoff - 86400000 * 2).toISOString() },
+        { id: "v3", title: "Today Video", views: 5, publishedAt: new Date().toISOString() }
+      ].filter(v => Date.parse(v.publishedAt) < cutoff).sort((a, b) => a.views - b.views);
+      localStorage.setItem("chh_reviver_queue_v1", JSON.stringify(list));
+      document.getElementById("revive-output").textContent = list.map((v, i) => `Day ${i + 1}: ${v.title} (${v.views} views)`).join("\n");
+    }
+    function calcRevenue() {
+      const lv = +document.getElementById("rev-long-views").value || 0;
+      const lr = +document.getElementById("rev-long-rpm").value || 0;
+      const sv = +document.getElementById("rev-short-views").value || 0;
+      const sr = +document.getElementById("rev-short-rpm").value || 0;
+      const mem = +document.getElementById("rev-members").value || 0;
+      const spn = +document.getElementById("rev-sponsor").value || 0;
+      const total = (lv / 1000) * lr + (sv / 1000) * sr + mem + spn;
+      document.getElementById("rev-out-long").textContent = "₹" + Math.round((lv / 1000) * lr).toLocaleString("en-IN");
+      document.getElementById("rev-out-short").textContent = "₹" + Math.round((sv / 1000) * sr).toLocaleString("en-IN");
+      document.getElementById("rev-out-total").textContent = "₹" + Math.round(total).toLocaleString("en-IN");
+      document.getElementById("rev-out-year").textContent = "₹" + Math.round(total * 12).toLocaleString("en-IN");
+    }
+
+    document.getElementById("cfg-worker-url").value = localStorage.getItem("worker_url") || LOCKED.DEFAULT_WORKER;
+    document.getElementById("cfg-kick-redirect").value = localStorage.getItem("kick_redirect_uri") || (window.location.origin !== "null" ? window.location.origin + window.location.pathname : "https://example.com");
+    document.getElementById("cfg-yt-key").value = localStorage.getItem("yt_api_key") || "";
+    document.getElementById("cfg-yt-channel").value = localStorage.getItem("yt_channel_id") || "";
+    document.getElementById("cfg-ai-key").value = localStorage.getItem("ai_key") || "";
+    document.getElementById("cfg-ai-model").value = localStorage.getItem("ai_model") || "gemini-2.0-flash";
+    rebuildLinks();
+    calcRevenue();
+    setInterval(() => { const el = document.getElementById("live-clock"); if (el) el.textContent = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true }); }, 1000);
+  </script>
+</body>
+</html>
+<!-- ==================== CHH PART 2: CHAT ENGINE & 2-STRIKE MOD ==================== -->
+<script id="chh-part-2-chat-engine">
+(() => {
+  const CHH_CHAT_STORAGE = {
+    CMDS: "chh_custom_cmds_v2",
+    BLOCKED: "chh_blocked_users_v2",
+    STRIKES: "chh_spam_strikes_v2",
+    TIMERS: "chh_chat_timers_v2"
   };
 
-  let currentOvCat = 'sub';
-  let selectedPresetIdx = 0;
-  let chartInstance = null;
-
-  // Clock
-  function updateClock() {
-    document.getElementById('live-clock').textContent = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+  function loadJson(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
+    catch { return fallback; }
   }
-  setInterval(updateClock, 1000);
-  updateClock();
-
-  // Toast
-  function toast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg;
-    t.style.display = 'block';
-    clearTimeout(window._tt);
-    window._tt = setTimeout(() => t.style.display = 'none', 3200);
+  function saveJson(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
   }
 
-  // Sidebar & Navigation
-  function toggleSidebar(open) {
-    document.getElementById('sidebar').classList.toggle('open', open);
-    document.getElementById('sb-backdrop').classList.toggle('open', open);
-  }
+  const bus = typeof BroadcastChannel !== "undefined"
+    ? new BroadcastChannel("creatorhomehub_alerts")
+    : null;
 
-  function showView(id, btn) {
-    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-    document.getElementById('view-' + id).classList.add('active');
-    if (btn) {
-      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById('page-title').textContent = btn.textContent.trim();
+  class ZeroQuotaChatEngine {
+    constructor() {
+      this.commands = Object.assign({
+        "!sub": "Subscribe to the channel for daily gaming & tech streams!",
+        "!hi": "Hey! Welcome to the live stream!",
+        "!rules": "Be respectful, no spam, and no unauthorized links.",
+        "!kick": "Follow us on Kick as well!"
+      }, loadJson(CHH_CHAT_STORAGE.CMDS, {}));
+
+      this.blockedUsers = new Set(loadJson(CHH_CHAT_STORAGE.BLOCKED, []));
+      this.strikes = loadJson(CHH_CHAT_STORAGE.STRIKES, {});
+      this.timerMessages = loadJson(CHH_CHAT_STORAGE.TIMERS, [
+        "Thanks for watching! Don't forget to Like & Subscribe!",
+        "Type !rules or !sub in chat anytime."
+      ]);
+      this.timerIndex = 0;
+      this.timerHandle = null;
+      this.bannedWords = ["scam", "free nitro", "sub4sub", "hack link"];
     }
-    if (window.innerWidth <= 900) toggleSidebar(false);
-    if (id === 'dashboard' && !chartInstance) initChart();
-  }
 
-  // Load saved config into inputs
-  function loadConfigUI() {
-    document.getElementById('cfg-google-id').value = APP_CONFIG.GOOGLE_CLIENT_ID;
-    document.getElementById('cfg-kick-id').value = APP_CONFIG.KICK_CLIENT_ID;
-    document.getElementById('cfg-yt-key').value = APP_CONFIG.YT_API_KEY;
-    document.getElementById('cfg-yt-channel').value = APP_CONFIG.YT_CHANNEL_ID;
-    document.getElementById('cfg-kick-redirect').value = APP_CONFIG.KICK_REDIRECT_URI;
-    const savedLang = localStorage.getItem('ai_lang');
-    if (savedLang) document.getElementById('global-lang').value = savedLang;
-  }
-
-  function saveApiConfig() {
-    APP_CONFIG.GOOGLE_CLIENT_ID = document.getElementById('cfg-google-id').value.trim();
-    APP_CONFIG.KICK_CLIENT_ID = document.getElementById('cfg-kick-id').value.trim();
-    APP_CONFIG.YT_API_KEY = document.getElementById('cfg-yt-key').value.trim();
-    APP_CONFIG.YT_CHANNEL_ID = document.getElementById('cfg-yt-channel').value.trim();
-    APP_CONFIG.KICK_REDIRECT_URI = document.getElementById('cfg-kick-redirect').value.trim();
-
-    localStorage.setItem('google_client_id', APP_CONFIG.GOOGLE_CLIENT_ID);
-    localStorage.setItem('kick_client_id', APP_CONFIG.KICK_CLIENT_ID);
-    localStorage.setItem('yt_api_key', APP_CONFIG.YT_API_KEY);
-    localStorage.setItem('yt_channel_id', APP_CONFIG.YT_CHANNEL_ID);
-    localStorage.setItem('kick_redirect_uri', APP_CONFIG.KICK_REDIRECT_URI);
-
-    const box = document.getElementById('api-save-status');
-    box.className = 'status-box ok';
-    box.style.display = 'block';
-    box.textContent = '✅ All API & OAuth credentials saved locally! Overlay preview will use these settings.';
-    toast('Credentials saved!');
-    updateLivePreview();
-  }
-
-  // Real Google OAuth 2.0 Login
-  function startRealGoogleLogin() {
-    if (!APP_CONFIG.GOOGLE_CLIENT_ID) {
-      toast('Please set Google OAuth Client ID first.');
-      showView('apis', null);
-      return;
+    persist() {
+      saveJson(CHH_CHAT_STORAGE.CMDS, this.commands);
+      saveJson(CHH_CHAT_STORAGE.BLOCKED, Array.from(this.blockedUsers));
+      saveJson(CHH_CHAT_STORAGE.STRIKES, this.strikes);
+      saveJson(CHH_CHAT_STORAGE.TIMERS, this.timerMessages);
     }
-    if (typeof google === 'undefined' || !google.accounts) {
-      toast('Google Identity script loading... try again in a second.');
-      return;
+
+    setCommand(cmd, reply) {
+      const k = String(cmd || "").trim().toLowerCase();
+      if (!k || !reply) return false;
+      this.commands[k.startsWith("!") ? k : "!" + k] = String(reply).trim();
+      this.persist();
+      return true;
     }
-    const client = google.accounts.oauth2.initTokenClient({
-      client_id: APP_CONFIG.GOOGLE_CLIENT_ID,
-      scope: 'https://www.googleapis.com/auth/youtube.readonly profile email',
-      callback: (resp) => {
-        if (resp.access_token) {
-          localStorage.setItem('yt_access_token', resp.access_token);
-          document.getElementById('login-status-text').textContent = '✅ Connected to Google / YouTube!';
-          document.getElementById('status-yt').innerHTML = '<strong>YouTube OAuth:</strong> Connected Live';
-          toast('Google OAuth Login Successful!');
-          fetchMyYouTubeChannel(resp.access_token);
-        }
+
+    unblockUser(user) {
+      const uKey = String(user || "").trim().toLowerCase();
+      this.blockedUsers.delete(uKey);
+      delete this.strikes[uKey];
+      this.persist();
+    }
+
+    handleMessage(user, text) {
+      const u = String(user || "Viewer").trim();
+      const uKey = u.toLowerCase();
+      const msg = String(text || "").trim();
+      if (!msg) return { action: "ignore" };
+
+      if (this.blockedUsers.has(uKey)) {
+        return { action: "blocked", reply: null };
       }
-    });
-    client.requestAccessToken();
+
+      // Immediate link & banned word guard
+      const hasLink = /(https?:\/\/|www\.|t\.me\/|discord\.gg\/)/i.test(msg);
+      const hasBad = this.bannedWords.some(w => msg.toLowerCase().includes(w));
+      if (hasLink || hasBad) {
+        this.blockedUsers.add(uKey);
+        this.persist();
+        const notice = `@${u} blocked for posting unauthorized links/spam.`;
+        bus?.postMessage({ type: "chat", name: "AI Mod", text: notice, ts: Date.now() });
+        return { action: "block_instant", reply: notice };
+      }
+
+      // 2-Strike Exact Repeat Rule (1st=OK, 2nd=Warning, 3rd=Auto-Block)
+      const rec = this.strikes[uKey] || { lastMsg: "", count: 0 };
+      const norm = msg.toLowerCase().replace(/\s+/g, " ");
+      if (norm === rec.lastMsg) {
+        rec.count += 1;
+      } else {
+        rec.lastMsg = norm;
+        rec.count = 1;
+      }
+      this.strikes[uKey] = rec;
+
+      if (rec.count === 2) {
+        this.persist();
+        const warn = `WARNING @${u}: Do not repeat the same message. Next time = Auto-Block.`;
+        bus?.postMessage({ type: "chat", name: "AI Mod", text: warn, ts: Date.now() });
+        return { action: "warn", reply: warn };
+      }
+      if (rec.count >= 3) {
+        this.blockedUsers.add(uKey);
+        this.persist();
+        const blk = `@${u} has been BLOCKED for repeated spam.`;
+        bus?.postMessage({ type: "chat", name: "AI Mod", text: blk, ts: Date.now() });
+        return { action: "auto_block", reply: blk };
+      }
+
+      this.persist();
+      const cmd = norm.split(" ")[0];
+      if (this.commands[cmd]) {
+        return { action: "reply", reply: this.commands[cmd] };
+      }
+      return { action: "allow", reply: null };
+    }
+
+    onNewSubscriber(subscriberName) {
+      const name = String(subscriberName || "Friend").trim();
+      const text = `Thanks for subscribing, @${name}! Welcome to the squad!`;
+      bus?.postMessage({ type: "sub", name, text, ts: Date.now() });
+      return text;
+    }
+
+    startTimers(minutes = 10, onTick) {
+      this.stopTimers();
+      const ms = Math.max(1, Number(minutes)) * 60 * 1000;
+      this.timerHandle = setInterval(() => {
+        if (!this.timerMessages.length) return;
+        const msg = this.timerMessages[this.timerIndex % this.timerMessages.length];
+        this.timerIndex++;
+        if (typeof onTick === "function") onTick(msg);
+        bus?.postMessage({ type: "chat", name: "CreatorBot", text: msg, ts: Date.now() });
+      }, ms);
+    }
+
+    stopTimers() {
+      if (this.timerHandle) {
+        clearInterval(this.timerHandle);
+        this.timerHandle = null;
+      }
+    }
   }
 
-  async function fetchMyYouTubeChannel(token) {
-    try {
-      const r = await fetch('https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&mine=true', {
-        headers: { Authorization: `Bearer ${token}` }
+  window.CHH_PART2_CHAT = new ZeroQuotaChatEngine();
+  console.log("[CHH] Part 2 loaded: Zero-Quota Chat Engine & 2-Strike Mod ready.");
+})();
+</script>
+<!-- ==================== END CHH PART 2 ==================== -->
+
+<!-- ==================== CHH PART 3: 100+ OVERLAYS & SFX ==================== -->
+<script id="chh-part-3-overlays-sfx">
+(() => {
+  const bus = typeof BroadcastChannel !== "undefined"
+    ? new BroadcastChannel("creatorhomehub_alerts")
+    : null;
+
+  const THEMES = ["neon", "glass", "cyber", "gaming"];
+  const KINDS = [
+    "sub_alert", "superchat", "member", "like_pop", "comment_pop", "chat_ticker",
+    "sub_goal", "like_goal", "starting_soon", "stream_ending", "brb_screen", "l_frame",
+    "side_banner", "top_bar", "bottom_ticker", "cam_border", "recent_sub", "top_donor",
+    "live_badge", "timer_widget", "poll_bar", "giveaway_box", "socials_card", "discord_card",
+    "kick_card", "yt_card", "sfx_pulse", "event_list"
+  ];
+
+  const catalog = [];
+  THEMES.forEach((theme) => {
+    KINDS.forEach((kind, i) => {
+      catalog.push({
+        id: `${theme}_${kind}_${i + 1}`,
+        theme,
+        kind,
+        label: `${theme.toUpperCase()} — ${kind.replace(/_/g, " ").toUpperCase()}`
       });
-      const d = await r.json();
-      const ch = d.items && d.items[0];
-      if (ch) {
-        document.getElementById('home-subs').textContent = Number(ch.statistics.subscriberCount || 0).toLocaleString();
-        document.getElementById('home-views').textContent = Number(ch.statistics.viewCount || 0).toLocaleString();
-        document.getElementById('home-vids').textContent = Number(ch.statistics.videoCount || 0).toLocaleString();
-        document.getElementById('dash-subs').textContent = Number(ch.statistics.subscriberCount || 0).toLocaleString();
-        document.getElementById('dash-views').textContent = Number(ch.statistics.viewCount || 0).toLocaleString();
-        localStorage.setItem('yt_channel_id', ch.id);
-        APP_CONFIG.YT_CHANNEL_ID = ch.id;
-      }
-    } catch (e) {
-      toast('Failed to fetch YouTube channel stats.');
-    }
-  }
+    });
+  });
 
-  // Kick OAuth 2.0 Login
-  function startKickLogin() {
-    if (!APP_CONFIG.KICK_CLIENT_ID) {
-      toast('Kick Client ID missing.');
-      return;
-    }
-    const redirect = encodeURIComponent(APP_CONFIG.KICK_REDIRECT_URI || 'https://example.com');
-    const state = Math.random().toString(36).substring(2);
-    const scope = encodeURIComponent('user:read channel:read chat:write');
-    const kickUrl = `https://id.kick.com/oauth/authorize?response_type=code&client_id=${encodeURIComponent(APP_CONFIG.KICK_CLIENT_ID)}&redirect_uri=${redirect}&scope=${scope}&state=${state}`;
-    toast('Opening Kick OAuth Login...');
-    window.open(kickUrl, '_blank');
-  }
-
-  // Sync YouTube via Data API v3 Key
-  async function syncYouTubeData() {
-    const key = APP_CONFIG.YT_API_KEY;
-    const chId = APP_CONFIG.YT_CHANNEL_ID;
-    if (!key || !chId) {
-      toast('Add YouTube API Key & Channel ID in API Setup.');
-      return;
-    }
+  let audioCtx = null;
+  function playBuiltInSfx(kind = "sub") {
     try {
-      const r = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&id=${encodeURIComponent(chId)}&key=${encodeURIComponent(key)}`);
-      const d = await r.json();
-      const ch = d.items && d.items[0];
-      if (!ch) { toast('Channel not found. Check Channel ID.'); return; }
-      document.getElementById('home-subs').textContent = Number(ch.statistics.subscriberCount || 0).toLocaleString();
-      document.getElementById('home-views').textContent = Number(ch.statistics.viewCount || 0).toLocaleString();
-      document.getElementById('home-vids').textContent = Number(ch.statistics.videoCount || 0).toLocaleString();
-      toast('YouTube Live Stats Synced!');
-    } catch (e) {
-      toast('API Sync Error.');
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      const t = audioCtx.currentTime;
+      const notes = kind === "superchat" ? [659, 880, 1046] : kind === "like" ? [440, 587] : [523, 659, 784];
+      notes.forEach((f, idx) => osc.frequency.setValueAtTime(f, t + idx * 0.1));
+      gain.gain.setValueAtTime(0.16, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+      osc.start(t);
+      osc.stop(t + 0.46);
+    } catch {}
+  }
+
+  window.CHH_PART3_OVERLAYS = {
+    catalog,
+    triggerScene(sceneTitle = "STARTING SOON", channelName = "WELL ROXX GAMING") {
+      const payload = { type: "scene", title: sceneTitle, name: channelName, ts: Date.now() };
+      bus?.postMessage(payload);
+      return payload;
+    },
+    triggerAlert(type, name = "Viewer", extra = {}) {
+      playBuiltInSfx(type);
+      const payload = Object.assign({ type, name, ts: Date.now() }, extra);
+      bus?.postMessage(payload);
+      return payload;
+    }
+  };
+  console.log(`[CHH] Part 3 loaded: ${catalog.length} built-in overlays & Web Audio SFX ready.`);
+})();
+</script>
+<!-- ==================== END CHH PART 3 ==================== -->
+
+<!-- ==================== CHH PART 4: UPLOAD QUEUE & SCHEDULER ==================== -->
+<script id="chh-part-4-upload-scheduler">
+(() => {
+  const KEYS = {
+    QUEUE: "chh_local_upload_queue_v2",
+    SCHED: "chh_scheduled_uploads_v2"
+  };
+
+  function readList(key) {
+    try { return JSON.parse(localStorage.getItem(key) || "[]"); }
+    catch { return []; }
+  }
+  function writeList(key, list) {
+    try { localStorage.setItem(key, JSON.stringify(list.slice(0, 150))); } catch {}
+  }
+
+  class DeviceOnUploadScheduler {
+    constructor() {
+      this.watcher = null;
+    }
+
+    stageLocalVideo({ fileName, sizeBytes = 0, platform = "youtube", privacy = "unlisted", publishAfterHours = 0, seo = {} }) {
+      const list = readList(KEYS.QUEUE);
+      const publishAtMs = Date.now() + Math.max(0, Number(publishAfterHours || 0)) * 3600 * 1000;
+      const item = {
+        id: `up_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        fileName: fileName || "clip.mp4",
+        sizeBytes,
+        platform,
+        privacy,
+        publishAtMs,
+        status: publishAfterHours > 0 ? "WAITING_TIMER" : "READY_LOCAL",
+        seo: Object.assign({ title: "", description: "", hashtags: [], thumbnailText: "" }, seo)
+      };
+      list.unshift(item);
+      writeList(KEYS.QUEUE, list);
+      return item;
+    }
+
+    updateSeo(id, patch) {
+      const list = readList(KEYS.QUEUE);
+      const item = list.find((x) => x.id === id);
+      if (!item) return null;
+      item.seo = Object.assign({}, item.seo, patch);
+      writeList(KEYS.QUEUE, list);
+      return item;
+    }
+
+    startWatcher(onDue) {
+      if (this.watcher) clearInterval(this.watcher);
+      this.watcher = setInterval(() => {
+        const now = Date.now();
+        const list = readList(KEYS.QUEUE);
+        let dirty = false;
+        for (const item of list) {
+          if (item.status === "WAITING_TIMER" && now >= item.publishAtMs) {
+            item.status = "DUE_FOR_PUBLISH";
+            dirty = true;
+            if (typeof onDue === "function") onDue(item);
+          }
+        }
+        if (dirty) writeList(KEYS.QUEUE, list);
+      }, 30000);
+    }
+
+    deviceOffCapability() {
+      return {
+        supported: false,
+        requires: "DEVICE_ON_AND_NETWORK_ACTIVE_FOR_LOCAL_FILES"
+      };
     }
   }
 
-  function logoutAccount() {
-    localStorage.removeItem('yt_access_token');
-    document.getElementById('login-status-text').textContent = 'Logged out. Ready to reconnect.';
-    toast('Account Logged Out');
+  window.CHH_PART4_SCHEDULER = new DeviceOnUploadScheduler();
+  console.log("[CHH] Part 4 loaded: Local video queue & device-on scheduler ready.");
+})();
+</script>
+<!-- ==================== END CHH PART 4 ==================== -->
+
+<!-- ==================== CHH PART 5: OLD LOW-VIEW REVIVER & COMMENTS ==================== -->
+<script id="chh-part-5-reviver-comments">
+(() => {
+  const KEYS = {
+    QUEUE: "chh_reviver_queue_v2",
+    LOG: "chh_reviver_log_v2",
+    SEEN_COMMENTS: "chh_seen_comments_v2"
+  };
+
+  function loadJson(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
+    catch { return fallback; }
+  }
+  function saveJson(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
   }
 
-  // Chart.js Analytics
-  function initChart() {
-    const ctx = document.getElementById('analyticsChart').getContext('2d');
-    chartInstance = new Chart(ctx, {
-      type: 'line',
-      data: {
-        labels: ['W1', 'W2', 'W3', 'W4'],
-        datasets: [{
-          label: 'Views',
-          data: [2100, 3400, 2900, 4000],
-          borderColor: '#2563eb',
-          backgroundColor: 'rgba(37, 99, 235, 0.12)',
-          fill: true,
-          tension: 0.35
-        }]
-      },
-      options: { responsive: true, maintainAspectRatio: false }
+  function startOfTodayMs() {
+    const d = new Date();
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  }
+
+  function median(arr) {
+    if (!arr.length) return 0;
+    const s = [...arr].sort((a, b) => a - b);
+    const m = Math.floor(s.length / 2);
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  }
+
+  class OldVideoReviverAndComments {
+    constructor() {
+      this.dailyCap = 1;
+      this.queue = loadJson(KEYS.QUEUE, []);
+      this.log = loadJson(KEYS.LOG, []);
+      this.seenComments = new Set(loadJson(KEYS.SEEN_COMMENTS, []));
+    }
+
+    buildQueue(videos = []) {
+      const cutoff = startOfTodayMs();
+      const eligible = videos.filter((v) => Date.parse(v.publishedAt || 0) < cutoff);
+      const base = median(eligible.map((v) => Number(v.views || 0)));
+      const done = new Set(this.log.map((x) => x.videoId));
+
+      this.queue = eligible
+        .filter((v) => Number(v.views || 0) < base && !done.has(v.id))
+        .sort((a, b) => Number(a.views || 0) - Number(b.views || 0))
+        .map((v, idx) => ({
+          videoId: v.id,
+          oldTitle: v.title,
+          views: Number(v.views || 0),
+          median: base,
+          daySlot: idx + 1,
+          draft: {
+            shortTitle: `${v.title} — Quick Cut`.slice(0, 60),
+            thumbnailText: "WATCH THIS",
+            tags: ["shorts", "revive", "gaming"]
+          }
+        }));
+
+      saveJson(KEYS.QUEUE, this.queue);
+      return { cutoff: new Date(cutoff).toISOString(), median: base, queued: this.queue.length };
+    }
+
+    canUpdateToday() {
+      const today = new Date().toISOString().slice(0, 10);
+      return !this.log.some((x) => x.day === today);
+    }
+
+    markNextUpdated() {
+      if (!this.canUpdateToday()) return { ok: false, reason: "DAILY_CAP_1_PER_DAY" };
+      const next = this.queue.shift();
+      if (!next) return { ok: false, reason: "QUEUE_EMPTY" };
+      this.log.push({ videoId: next.videoId, day: new Date().toISOString().slice(0, 10), at: Date.now() });
+      saveJson(KEYS.QUEUE, this.queue);
+      saveJson(KEYS.LOG, this.log);
+      return { ok: true, updated: next };
+    }
+
+    buildCommentAutoReply(author, text, lang = "Malayalam") {
+      const clean = String(text || "").toLowerCase();
+      if (/sub|subscribe/.test(clean)) {
+        return lang === "Malayalam" ? `നന്ദി @${author}! സബ്സ്ക്രൈബ് ചെയ്തതിന്.` : `Thanks for subscribing, @${author}!`;
+      }
+      return lang === "Malayalam" ? `കമന്റിന് നന്ദി @${author}!` : `Thanks for commenting, @${author}!`;
+    }
+
+    queueCommentLikeAndReply(commentId, author, text, lang) {
+      if (!commentId || this.seenComments.has(commentId)) return { skipped: true };
+      this.seenComments.add(commentId);
+      saveJson(KEYS.SEEN_COMMENTS, Array.from(this.seenComments).slice(-500));
+      return {
+        skipped: false,
+        likeQueued: true,
+        replyText: this.buildCommentAutoReply(author, text, lang)
+      };
+    }
+  }
+
+  window.CHH_PART5_REVIVER = new OldVideoReviverAndComments();
+  console.log("[CHH] Part 5 loaded: 1/day old-video reviver & comment bot ready.");
+})();
+</script>
+<!-- ==================== END CHH PART 5 ==================== -->
+
+<!-- ==================== CHH PART 6 (FINAL_PART): AUTO-WIRE & STATUS ==================== -->
+<script id="chh-part-6-final-wire">
+(() => {
+  const registry = {
+    part2Chat: Boolean(window.CHH_PART2_CHAT),
+    part3Overlays: Boolean(window.CHH_PART3_OVERLAYS),
+    part4Scheduler: Boolean(window.CHH_PART4_SCHEDULER),
+    part5Reviver: Boolean(window.CHH_PART5_REVIVER),
+    finalPart: "FINAL_PART",
+    wiredAt: Date.now()
+  };
+
+  window.CHH_FINAL_BUILD = registry;
+  if (window.CHH_PART4_SCHEDULER && typeof window.CHH_PART4_SCHEDULER.startWatcher === "function") {
+    window.CHH_PART4_SCHEDULER.startWatcher((item) => {
+      if (typeof window.toast === "function") {
+        window.toast(`Scheduled video due: ${item.seo?.title || item.fileName}`);
+      }
     });
   }
+  console.log("[CHH] FINAL_PART wired:", registry);
+})();
+</script>
+<!-- ==================== END CHH PART 6 (FINAL_PART) ==================== -->
 
-  function setRange(days, btn) {
-    document.querySelectorAll('.range-pill').forEach(p => p.classList.remove('active'));
-    btn.classList.add('active');
-    if (chartInstance) {
-      chartInstance.data.datasets[0].data = days === 7 ? [400, 620, 580, 910] : days === 90 ? [8200, 11400, 14900, 18200] : [2100, 3400, 2900, 4000];
-      chartInstance.update();
-    }
-  }
 
-  function switchTab(btn) {
-    document.querySelectorAll('.yt-tab').forEach(t => t.classList.remove('active'));
-    btn.classList.add('active');
-  }
-
-  // Upload Studio
-  function goUploadStep(step) {
-    [1, 2, 3].forEach(n => {
-      document.getElementById('upload-step-' + n).style.display = (n === step) ? 'block' : 'none';
-      document.getElementById('st-' + n).classList.toggle('active', n === step);
-    });
-    if (step === 3) {
-      document.getElementById('up-summary').textContent =
-        `Title: ${document.getElementById('up-title').value || 'Untitled'}\n` +
-        `Visibility: ${document.getElementById('up-vis').value}\n` +
-        `Category: ${document.getElementById('up-cat').value}\n` +
-        `Description: ${document.getElementById('up-desc').value || '-'}`;
-    }
-  }
-
-  function generateAiMeta() {
-    const lang = document.getElementById('global-lang').value;
-    document.getElementById('up-title').value = 'Epic Gaming Live — Well Roxx Gaming';
-    document.getElementById('up-desc').value = `Auto-generated SEO description (${lang}). Like, Share & Subscribe! #WellRoxx #Gaming`;
-    toast('AI Metadata generated!');
-  }
-
-  // ===== OVERLAYS LIVE PREVIEW, COPY URL & DOWNLOAD =====
-  const ovStyles = ['neon', 'minimal', 'pill', 'gaming', 'classic'];
-  const ovColors = ['#2563eb', '#e11d48', '#16a34a', '#7c3aed', '#f59e0b', '#06b6d4', '#ec4899', '#53fc18'];
-
-  function openOvCat(cat, btn) {
-    currentOvCat = cat;
-    const titles = { sub: 'Sub Bars', alert: 'Sub Alerts', goal: 'Goal Bars', chat: 'Chat Widgets', timer: 'Timers', status: '24/7 Status' };
-    document.getElementById('ov-page-title').textContent = `${titles[cat] || 'Overlays'} — Live Preview Studio`;
-    showView('overlays', btn);
-    renderOverlays();
-    updateLivePreview();
-  }
-
-  function syncHexToColor(hex) {
-    if (/^#[0-9A-Fa-f]{6}$/.test(hex)) {
-      document.getElementById('ov-color-input').value = hex;
-      onOverlayControlChange();
-    }
-  }
-
-  function onOverlayControlChange() {
-    const c = document.getElementById('ov-color-input').value;
-    document.getElementById('ov-color-hex').value = c;
-    updateLivePreview();
-    renderOverlays();
-  }
-
-  function buildOverlayUrl() {
-    const platform = document.getElementById('ov-platform').value;
-    const style = document.getElementById('ov-style').value;
-    const color = document.getElementById('ov-color-input').value;
-    const title = document.getElementById('ov-title-input').value || 'Well Roxx Gaming';
-    const goal = document.getElementById('ov-goal-input').value || '1000';
-    return `overlay.html?type=${encodeURIComponent(currentOvCat)}&platform=${encodeURIComponent(platform)}&style=${encodeURIComponent(style)}&color=${encodeURIComponent(color)}&title=${encodeURIComponent(title)}&goal=${encodeURIComponent(goal)}`;
-  }
-
-  function updateLivePreview() {
-    const url = buildOverlayUrl();
-    const platform = document.getElementById('ov-platform').value;
-    const style = document.getElementById('ov-style').value;
-    const color = document.getElementById('ov-color-input').value;
-
-    const iframe = document.getElementById('ov-preview-iframe');
-    iframe.src = url;
-
-    const fullUrl = (window.location.origin && window.location.origin !== 'null')
-      ? new URL(url, window.location.href).href
-      : url;
-
-    document.getElementById('ov-url-output').value = fullUrl;
-    document.getElementById('ov-open-link').href = url;
-    document.getElementById('preview-meta-label').textContent = `${platform.toUpperCase()} • ${style} • ${color}`;
-  }
-
-  function copyCurrentOverlayUrl() {
-    const url = document.getElementById('ov-url-output').value;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(() => toast('Overlay URL copied! Paste in OBS Browser Source.'));
-    } else {
-      const inp = document.getElementById('ov-url-output');
-      inp.select();
-      document.execCommand('copy');
-      toast('Overlay URL copied!');
-    }
-  }
-
-  function downloadCurrentOverlay() {
-    const platform = document.getElementById('ov-platform').value;
-    const style = document.getElementById('ov-style').value;
-    const color = document.getElementById('ov-color-input').value;
-    const title = document.getElementById('ov-title-input').value || 'Well Roxx Gaming';
-    const goal = document.getElementById('ov-goal-input').value || '1000';
-    const type = currentOvCat;
-
-    const standaloneHtml = `<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${title} — ${type.toUpperCase()} Overlay</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Creator Home Hub — Real YouTube, Kick & AI Studio</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,1,0" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
+    :root {
+      --bg: #eef2f6; --surface: #ffffff; --surface-2: #f4f6fa; --text: #0f172a;
+      --muted: #64748b; --border: #e2e8f0; --primary: #2563eb; --green: #16a34a;
+      --purple: #7c3aed; --yt: #e11d48; --kick: #53fc18; --sb-bg: #1e293b;
+      --sb-hover: #2d3b52; --sb-text: #cbd5e1; --sb-w: 256px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: transparent; color: #fff; min-height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 16px; }
-    :root { --accent: ${color}; --bg: rgba(15, 23, 42, 0.92); --border: rgba(255, 255, 255, 0.18); }
-    .widget { display: flex; align-items: center; gap: 14px; padding: 14px 20px; background: var(--bg); border: 2px solid var(--accent); border-radius: 14px; color: #fff; box-shadow: 0 10px 30px rgba(0,0,0,0.45); backdrop-filter: blur(8px); }
-    .widget.neon { box-shadow: 0 0 20px var(--accent), inset 0 0 10px rgba(255,255,255,0.08); }
-    .widget.minimal { background: rgba(15,23,42,0.72); border: 1px solid var(--border); border-left: 5px solid var(--accent); border-radius: 8px; }
-    .widget.pill { border-radius: 999px; padding: 11px 24px; }
-    .widget.gaming { clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%); padding: 14px 30px; }
-    .icon-box { width: 44px; height: 44px; border-radius: 11px; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; opacity: 0.85; display: flex; align-items: center; gap: 6px; }
-    .value { font-size: 22px; font-weight: 900; line-height: 1.1; white-space: nowrap; }
-    .sub { font-size: 12px; opacity: 0.85; }
-    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: ${platform === 'kick' ? '#53fc18' : '#22c55e'}; display: inline-block; }
-    .bar-bg { width: 220px; height: 9px; background: rgba(255,255,255,0.2); border-radius: 99px; overflow: hidden; margin-top: 6px; }
-    .bar-fill { height: 100%; background: var(--accent); border-radius: 99px; width: 68%; }
+    html, body { width: 100%; overflow-x: hidden; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; }
+    .view.active { display: flex; }
+    .sidebar { width: var(--sb-w); background: var(--sb-bg); color: var(--sb-text); display: flex; flex-direction: column; position: fixed; inset: 0 auto 0 0; z-index: 100; transition: transform 0.25s ease; overflow-y: auto; }
+    .sb-head { display: flex; align-items: center; justify-content: space-between; padding: 18px; border-bottom: 1px solid rgba(255,255,255,0.08); color: #fff; font-weight: 800; }
+    .sb-nav { padding: 10px; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+    .nav-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: #64748b; padding: 12px 12px 4px; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: none; min-height: 42px; background: transparent; color: var(--sb-text); font-size: 13.5px; border-radius: 8px; cursor: pointer; width: 100%; text-align: left; }
+    .nav-item:hover, .nav-item.active { background: var(--sb-hover); color: #fff; font-weight: 700; }
+    .nav-item.blurred { opacity: 0.45; cursor: not-allowed; }
+    .sb-footer { padding: 14px; border-top: 1px solid rgba(255,255,255,0.08); }
+    .logout-btn { width: 100%; min-height: 44px; border-radius: 8px; border: none; background: #dc2626; color: #fff; font-weight: 700; cursor: pointer; }
+    .main { margin-left: var(--sb-w); flex: 1; display: flex; flex-direction: column; min-width: 0; width: 100%; }
+    .topbar { min-height: 58px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 8px 16px; position: sticky; top: 0; z-index: 50; gap: 8px; }
+    .tb-left, .tb-right { display: flex; align-items: center; gap: 8px; }
+    .menu-toggle { display: none; border: none; background: transparent; cursor: pointer; min-width: 40px; min-height: 40px; align-items: center; justify-content: center; }
+    .content { padding: 18px; max-width: 1200px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .view { display: none; flex-direction: column; gap: 14px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; }
+    .card-title { font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .card-sub { font-size: 12px; color: var(--muted); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    .stats-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .mini-stat { padding: 10px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); }
+    .mini-val { font-size: 16px; font-weight: 800; }
+    .mini-lbl { font-size: 11px; color: var(--muted); }
+    .home-grid { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 16px; align-items: start; }
+    .connect-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px; text-align: center; display: flex; flex-direction: column; gap: 10px; }
+    .conn-btn { width: 100%; min-height: 44px; border-radius: 99px; border: none; font-weight: 800; cursor: pointer; color: #fff; }
+    .conn-yt { background: #e11d48; }
+    .conn-kick { background: #53fc18; color: #052e16; }
+    .conn-twitch { background: #9146ff; opacity: 0.5; }
+    .conn-x { background: #fff; color: #0f172a; border: 1px solid var(--border); opacity: 0.5; }
+    .link-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 10px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); }
+    .link-row > strong { min-width: 155px; font-size: 12.5px; }
+    .link-row > input { flex: 1; min-width: 180px; font-family: monospace; font-size: 12px; background: var(--surface); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 14px; min-height: 40px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .btn.primary { background: var(--primary); color: #fff; border: none; }
+    .btn.green { background: var(--green); color: #fff; border: none; }
+    .btn.purple { background: var(--purple); color: #fff; border: none; }
+    .btn.danger { background: #dc2626; color: #fff; border: none; }
+    .btn.sm { padding: 6px 10px; font-size: 12px; min-height: 34px; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 13.5px; min-height: 42px; }
+    label { font-size: 12px; font-weight: 700; color: var(--muted); display: block; margin-bottom: 4px; }
+    .status-box { padding: 10px 12px; border-radius: 8px; font-size: 12.5px; background: var(--surface-2); border: 1px solid var(--border); }
+    .status-box.ok { border-color: #86efac; background: #f0fdf4; color: #166534; }
+    .chat-log { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 10px; background: var(--surface-2); border-radius: 10px; }
+    .chat-msg { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; background: var(--surface); border-radius: 8px; border: 1px solid var(--border); font-size: 12.5px; }
+    pre.output { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 12.5px; white-space: pre-wrap; max-height: 260px; overflow: auto; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+    .kpi-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .kpi-box .k-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+    .kpi-box .k-val { font-size: 20px; font-weight: 900; }
+    .preview-frame-wrap { width: 100%; height: 240px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: #090d16; }
+    .preview-iframe { width: 100%; height: 100%; border: none; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 13px; display: none; z-index: 999; }
+    code { background: #e2e8f0; padding: 2px 5px; border-radius: 4px; font-size: 12px; }
+    .sb-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 90; }
+    .sb-backdrop.open { display: block; }
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; }
+      .menu-toggle { display: inline-flex; }
+      .home-grid, .stats-3 { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
-  <div class="widget ${style}">
-    <div class="icon-box"><span class="material-symbols-rounded">${type === 'goal' ? 'flag' : type === 'alert' ? 'notifications_active' : platform === 'kick' ? 'bolt' : 'group'}</span></div>
-    <div>
-      <div class="label"><span class="live-dot"></span>${title} • ${platform.toUpperCase()}</div>
-      <div class="value">${type === 'goal' ? '680 / ' + goal : type === 'alert' ? (platform === 'kick' ? 'Thanks for Following!' : 'Thanks for Subscribing!') : type === 'chat' ? '!hi • !sub • !rules' : type === 'timer' ? 'Like • Share • Follow' : 'Live Ready'}</div>
-      ${type === 'goal' ? '<div class="bar-bg"><div class="bar-fill"></div></div>' : `<div class="sub">${platform === 'kick' ? 'Kick Stream Overlay' : 'YouTube Stream Overlay'}</div>`}
-    </div>
-  </div>
-</body>
-</html>`;
+  <div class="sb-backdrop" id="sb-backdrop" onclick="toggleSidebar(false)"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-head"><span>Creator Home Hub</span><button class="menu-toggle" style="color:#fff;" onclick="toggleSidebar(false)"><span class="material-symbols-rounded">close</span></button></div>
+    <nav class="sb-nav">
+      <div class="nav-label">Core</div>
+      <button class="nav-item active" onclick="showView('home', this)"><span class="material-symbols-rounded">home</span>Home</button>
+      <button class="nav-item" onclick="showView('links', this)"><span class="material-symbols-rounded">link</span>OAuth &amp; API Links</button>
+      <button class="nav-item" onclick="showView('apis', this)"><span class="material-symbols-rounded">key</span>API &amp; AI Setup</button>
+      <div class="nav-label">Growth &amp; Live</div>
+      <button class="nav-item" onclick="showView('revive', this)"><span class="material-symbols-rounded">trending_up</span>Auto-Revive (1/Day)</button>
+      <button class="nav-item" onclick="showView('overlays', this)"><span class="material-symbols-rounded">tune</span>Overlays</button>
+      <button class="nav-item" onclick="showView('chatbot', this)"><span class="material-symbols-rounded">sensors</span>24/7 Chat &amp; Mod</button>
+      <button class="nav-item" onclick="showView('monetization', this)"><span class="material-symbols-rounded">payments</span>RPM Calculator</button>
+      <button class="nav-item blurred" disabled><span class="material-symbols-rounded">photo_camera</span>Instagram (Soon)</button>
+    </nav>
+    <div class="sb-footer"><button class="logout-btn" onclick="logoutAccount()">Logout Account</button></div>
+  </aside>
 
-    const blob = new Blob([standaloneHtml], { type: 'text/html' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `wellroxx-${platform}-${type}-${style}.html`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(a.href);
-    toast(`Downloaded: wellroxx-${platform}-${type}-${style}.html`);
-  }
+  <div class="main">
+    <header class="topbar">
+      <div class="tb-left"><button class="menu-toggle" onclick="toggleSidebar(true)"><span class="material-symbols-rounded">menu</span></button><strong id="page-title">Home</strong></div>
+      <div class="tb-right"><span id="live-clock" style="font-size:12px; color:var(--muted);">--:--</span></div>
+    </header>
 
-  function applyPreset(idx, st, clr) {
-    selectedPresetIdx = idx;
-    document.getElementById('ov-style').value = st;
-    document.getElementById('ov-color-input').value = clr;
-    document.getElementById('ov-color-hex').value = clr;
-    updateLivePreview();
-    renderOverlays();
-    toast(`Previewing #${idx + 1} (${st.toUpperCase()})`);
-  }
-
-  function renderOverlays() {
-    const grid = document.getElementById('ov-grid');
-    const title = document.getElementById('ov-title-input').value || 'Well Roxx Gaming';
-    const customColor = document.getElementById('ov-color-input').value;
-    let html = '';
-    for (let i = 0; i < 20; i++) {
-      const st = ovStyles[i % ovStyles.length];
-      const clr = i === 0 ? customColor : ovColors[i % ovColors.length];
-      const isSel = i === selectedPresetIdx ? 'selected' : '';
-      html += `
-        <div class="ov-card ${isSel}" onclick="applyPreset(${i}, '${st}', '${clr}')">
-          <div class="ov-stage">
-            <div class="ov-mock ${st}" style="--c:${clr};">
-              <div class="ov-ic"><span class="material-symbols-rounded" style="font-size:16px;">bolt</span></div>
-              <div style="flex:1; min-width:0;">
-                <div style="font-size:10px; opacity:.8; text-transform:uppercase;">${currentOvCat} • ${st}</div>
-                <div style="font-size:13px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${title}</div>
-                ${currentOvCat === 'goal' ? '<div class="ov-bar"><i></i></div>' : ''}
-              </div>
+    <div class="content">
+      <div id="view-home" class="view active">
+        <div class="home-grid">
+          <div class="connect-card">
+            <h3>Connect with</h3>
+            <p class="card-sub" id="login-status-text">Google OAuth 2.0 &amp; Kick Ready.</p>
+            <button class="conn-btn conn-yt" onclick="startRealGoogleLogin()">YouTube</button>
+            <button class="conn-btn conn-kick" onclick="startKickLogin()">Kick</button>
+            <button class="conn-btn conn-twitch" disabled>TWITCH (Soon)</button>
+            <button class="conn-btn conn-x" disabled>X (Soon)</button>
+            <div class="status-box ok" style="text-align:left;">Worker: <code>https://creatorhomehub.roxxgaming56.workers.dev</code></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>Channel Snapshot</span><button class="btn sm primary" onclick="syncYouTubeData()">Sync Live</button></div>
+            <div class="stats-3">
+              <div class="mini-stat"><div class="mini-val" id="home-subs">--</div><div class="mini-lbl">Subscribers</div></div>
+              <div class="mini-stat"><div class="mini-val" id="home-views">--</div><div class="mini-lbl">Views</div></div>
+              <div class="mini-stat"><div class="mini-val" id="home-vids">--</div><div class="mini-lbl">Videos</div></div>
             </div>
           </div>
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-size:11px; color:var(--muted); font-weight:700;">#${i + 1} ${st.toUpperCase()}</span>
-            <span style="font-size:11px; color:var(--primary); font-weight:700;">Preview ↑</span>
+        </div>
+      </div>
+
+      <div id="view-links" class="view">
+        <div class="card">
+          <div class="card-title"><span>Ready Links</span><button class="btn sm primary" onclick="rebuildLinks()">Rebuild</button></div>
+          <div class="link-row"><strong>Google OAuth ID</strong><input id="link-google-id" readonly /><button class="btn primary" onclick="copyField('link-google-id')">Copy</button></div>
+          <div class="link-row"><strong>Kick OAuth URL</strong><input id="link-kick-auth" readonly /><button class="btn green" onclick="copyField('link-kick-auth')">Copy</button></div>
+          <div class="link-row"><strong>Worker AI URL</strong><input id="link-worker-ai" readonly /><button class="btn primary" onclick="copyField('link-worker-ai')">Copy</button></div>
+          <div class="link-row"><strong>YouTube v3 Channels</strong><input id="link-yt-channels" readonly /><button class="btn green" onclick="copyField('link-yt-channels')">Copy</button></div>
+          <div class="link-row"><strong>Overlay URL</strong><input id="link-overlay-url" readonly /><button class="btn primary" onclick="copyField('link-overlay-url')">Copy</button></div>
+        </div>
+      </div>
+
+      <div id="view-apis" class="view">
+        <div class="card">
+          <div class="card-title"><span>API &amp; AI Setup</span></div>
+          <div class="grid-2">
+            <div><label>Worker URL</label><input id="cfg-worker-url" /></div>
+            <div><label>Kick Redirect URI</label><input id="cfg-kick-redirect" /></div>
+            <div><label>YouTube API v3 Key</label><input type="password" id="cfg-yt-key" /></div>
+            <div><label>YouTube Channel ID</label><input id="cfg-yt-channel" /></div>
+            <div><label>AI Key</label><input type="password" id="cfg-ai-key" /></div>
+            <div><label>AI Model</label><input id="cfg-ai-model" value="gemini-2.0-flash" /></div>
           </div>
-        </div>`;
+          <button class="btn primary" onclick="saveApiConfig()">Save &amp; Rebuild Links</button>
+          <div id="api-save-status" class="status-box ok" style="display:none;"></div>
+        </div>
+      </div>
+
+      <div id="view-revive" class="view">
+        <div class="card">
+          <div class="card-title"><span>Auto-Revive (Old Low-View, 1/Day)</span><button class="btn sm primary" onclick="queueSampleOldVideos()">Queue 1/Day</button></div>
+          <pre class="output" id="revive-output">Click "Queue 1/Day" to test old low-view videos (before today 00:00).</pre>
+        </div>
+      </div>
+
+      <div id="view-overlays" class="view">
+        <div class="card">
+          <div class="card-title"><span>Overlay Receiver Preview</span><button class="btn sm green" onclick="sendBroadcastAlert()">Send Sub Alert</button></div>
+          <div class="preview-frame-wrap"><iframe id="ov-preview-iframe" class="preview-iframe" src="overlay.html?theme=neon&hud=0"></iframe></div>
+        </div>
+      </div>
+
+      <div id="view-chatbot" class="view">
+        <div class="card">
+          <div class="card-title"><span>24/7 Chat &amp; 2-Strike Mod</span></div>
+          <div class="chat-log" id="chat-log"></div>
+          <div style="display:flex; gap:8px;"><input id="chat-input" placeholder="Test !sub or repeat spam..." /><button class="btn primary" onclick="sendChatMsg()">Send</button></div>
+        </div>
+      </div>
+
+      <div id="view-monetization" class="view">
+        <div class="card">
+          <div class="card-title"><span>RPM Calculator</span></div>
+          <div class="grid-3">
+            <div><label>Long Views</label><input type="number" id="rev-long-views" value="50000" oninput="calcRevenue()" /></div>
+            <div><label>Long RPM (₹)</label><input type="number" id="rev-long-rpm" value="45" oninput="calcRevenue()" /></div>
+            <div><label>Shorts Views</label><input type="number" id="rev-short-views" value="200000" oninput="calcRevenue()" /></div>
+            <div><label>Shorts RPM (₹)</label><input type="number" id="rev-short-rpm" value="3.5" step="0.5" oninput="calcRevenue()" /></div>
+            <div><label>Members (₹)</label><input type="number" id="rev-members" value="1500" oninput="calcRevenue()" /></div>
+            <div><label>Sponsors (₹)</label><input type="number" id="rev-sponsor" value="0" oninput="calcRevenue()" /></div>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-box"><span class="k-lbl">Long</span><span class="k-val" id="rev-out-long">₹2,250</span></div>
+            <div class="kpi-box"><span class="k-lbl">Shorts</span><span class="k-val" id="rev-out-short">₹700</span></div>
+            <div class="kpi-box"><span class="k-lbl">Monthly</span><span class="k-val" id="rev-out-total">₹4,450</span></div>
+            <div class="kpi-box"><span class="k-lbl">Yearly</span><span class="k-val" id="rev-out-year">₹53,400</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const LOCKED = Object.freeze({
+      GOOGLE_CLIENT_ID: "690084984765-5kq4nia32juo398j04amkgic4gvc7hev.apps.googleusercontent.com",
+      KICK_CLIENT_ID: "01MAEN97MJ2YYY12T5WSA9TXSP",
+      DEFAULT_WORKER: "https://creatorhomehub.roxxgaming56.workers.dev"
+    });
+    const alertBus = (typeof BroadcastChannel !== "undefined") ? new BroadcastChannel("creatorhomehub_alerts") : null;
+    const spamTracker = {};
+
+    window.CHH_BASE_READY = true;
+
+    function toast(m) {
+      const t = document.getElementById("toast");
+      t.textContent = m; t.style.display = "block";
+      clearTimeout(window._tt); window._tt = setTimeout(() => t.style.display = "none", 2600);
     }
-    grid.innerHTML = html;
-  }
+    function toggleSidebar(o) {
+      document.getElementById("sidebar").classList.toggle("open", o);
+      document.getElementById("sb-backdrop").classList.toggle("open", o);
+    }
+    function showView(id, btn) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-" + id)?.classList.add("active");
+      if (btn) {
+        document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("page-title").textContent = btn.textContent.trim();
+      }
+      toggleSidebar(false);
+    }
+    function copyField(id) {
+      const el = document.getElementById(id);
+      if (el) navigator.clipboard?.writeText(el.value).then(() => toast("Copied!"));
+    }
+    function rebuildLinks() {
+      const worker = (localStorage.getItem("worker_url") || LOCKED.DEFAULT_WORKER).replace(/\/+$/, "");
+      const redirect = localStorage.getItem("kick_redirect_uri") || (window.location.origin !== "null" ? window.location.origin + window.location.pathname : "https://example.com");
+      const ytKey = encodeURIComponent(localStorage.getItem("yt_api_key") || "YOUR_YT_API_KEY");
+      const ytCh = encodeURIComponent(localStorage.getItem("yt_channel_id") || "YOUR_CHANNEL_ID");
+      const kickAuth = `https://id.kick.com/oauth/authorize?response_type=code&client_id=${encodeURIComponent(LOCKED.KICK_CLIENT_ID)}&redirect_uri=${encodeURIComponent(redirect)}&scope=${encodeURIComponent("user:read channel:read chat:write")}`;
+      document.getElementById("link-google-id").value = LOCKED.GOOGLE_CLIENT_ID;
+      document.getElementById("link-kick-auth").value = kickAuth;
+      document.getElementById("link-worker-ai").value = `${worker}/ai`;
+      document.getElementById("link-yt-channels").value = `https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&id=${ytCh}&key=${ytKey}`;
+      document.getElementById("link-overlay-url").value = "overlay.html?theme=neon&hud=0";
+      window.CHH_LINK_REGISTRY = { googleClientId: LOCKED.GOOGLE_CLIENT_ID, kickClientId: LOCKED.KICK_CLIENT_ID, kickAuthUrl: kickAuth, workerAiUrl: `${worker}/ai` };
+    }
+    function saveApiConfig() {
+      localStorage.setItem("worker_url", document.getElementById("cfg-worker-url").value.trim() || LOCKED.DEFAULT_WORKER);
+      localStorage.setItem("kick_redirect_uri", document.getElementById("cfg-kick-redirect").value.trim());
+      localStorage.setItem("yt_api_key", document.getElementById("cfg-yt-key").value.trim());
+      localStorage.setItem("yt_channel_id", document.getElementById("cfg-yt-channel").value.trim());
+      localStorage.setItem("ai_key", document.getElementById("cfg-ai-key").value.trim());
+      localStorage.setItem("ai_model", document.getElementById("cfg-ai-model").value.trim() || "gemini-2.0-flash");
+      rebuildLinks();
+      const box = document.getElementById("api-save-status");
+      box.style.display = "block"; box.textContent = "Saved & links rebuilt!";
+      toast("Saved!");
+    }
+    function startRealGoogleLogin() {
+      if (!window.google?.accounts) return toast("Google SDK loading...");
+      google.accounts.oauth2.initTokenClient({
+        client_id: LOCKED.GOOGLE_CLIENT_ID,
+        scope: "https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.force-ssl profile email",
+        callback: (r) => { if (r.access_token) { localStorage.setItem("yt_access_token", r.access_token); document.getElementById("login-status-text").textContent = "YouTube Connected!"; } }
+      }).requestAccessToken();
+    }
+    function startKickLogin() {
+      rebuildLinks();
+      if (window.CHH_LINK_REGISTRY?.kickAuthUrl) window.open(window.CHH_LINK_REGISTRY.kickAuthUrl, "_blank");
+    }
+    function logoutAccount() { localStorage.removeItem("yt_access_token"); toast("Logged out"); }
+    async function syncYouTubeData() {
+      const k = localStorage.getItem("yt_api_key") || "";
+      const c = localStorage.getItem("yt_channel_id") || "";
+      if (!k || !c) return toast("Set YT API Key & Channel ID.");
+      const r = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&id=${encodeURIComponent(c)}&key=${encodeURIComponent(k)}`);
+      const d = await r.json();
+      const ch = d.items?.[0];
+      if (ch) {
+        document.getElementById("home-subs").textContent = ch.statistics.subscriberCount;
+        document.getElementById("home-views").textContent = ch.statistics.viewCount;
+        document.getElementById("home-vids").textContent = ch.statistics.videoCount;
+        toast("Synced!");
+      }
+    }
+    function sendBroadcastAlert() {
+      alertBus?.postMessage({ type: "sub", name: "CreatorFan", text: "Thanks for subscribing, @CreatorFan!", ts: Date.now() });
+      toast("Alert sent to overlay.html");
+    }
+    function appendChatRow(s, t) {
+      const l = document.getElementById("chat-log");
+      const d = document.createElement("div");
+      d.className = "chat-msg";
+      d.innerHTML = `<span><strong>${s}:</strong> ${t}</span><button class="btn sm danger" onclick="this.parentElement.remove()">Del</button>`;
+      l.appendChild(d); l.scrollTop = l.scrollHeight;
+    }
+    function sendChatMsg() {
+      const inp = document.getElementById("chat-input");
+      const t = inp.value.trim(); if (!t) return; inp.value = "";
+      const k = t.toLowerCase();
+      if (/(https?:\/\/|www\.)/i.test(t)) return appendChatRow("AI Mod", "Blocked link");
+      spamTracker[k] = (spamTracker[k] || 0) + 1;
+      if (spamTracker[k] === 2) { appendChatRow("You", t); return appendChatRow("AI Mod", "WARNING: Repeat once more = Auto-Block"); }
+      if (spamTracker[k] >= 3) return appendChatRow("AI Mod", "User BLOCKED");
+      appendChatRow("You", t);
+      if (k === "!sub") appendChatRow("CreatorBot", "Subscribe to Creator Home Hub!");
+    }
+    function queueSampleOldVideos() {
+      const now = new Date();
+      const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const list = [
+        { id: "v1", title: "Old Video 1", views: 40, publishedAt: new Date(cutoff - 86400000 * 4).toISOString() },
+        { id: "v2", title: "Old Video 2", views: 95, publishedAt: new Date(cutoff - 86400000 * 2).toISOString() },
+        { id: "v3", title: "Today Video", views: 5, publishedAt: new Date().toISOString() }
+      ].filter(v => Date.parse(v.publishedAt) < cutoff).sort((a, b) => a.views - b.views);
+      localStorage.setItem("chh_reviver_queue_v1", JSON.stringify(list));
+      document.getElementById("revive-output").textContent = list.map((v, i) => `Day ${i + 1}: ${v.title} (${v.views} views)`).join("\n");
+    }
+    function calcRevenue() {
+      const lv = +document.getElementById("rev-long-views").value || 0;
+      const lr = +document.getElementById("rev-long-rpm").value || 0;
+      const sv = +document.getElementById("rev-short-views").value || 0;
+      const sr = +document.getElementById("rev-short-rpm").value || 0;
+      const mem = +document.getElementById("rev-members").value || 0;
+      const spn = +document.getElementById("rev-sponsor").value || 0;
+      const total = (lv / 1000) * lr + (sv / 1000) * sr + mem + spn;
+      document.getElementById("rev-out-long").textContent = "₹" + Math.round((lv / 1000) * lr).toLocaleString("en-IN");
+      document.getElementById("rev-out-short").textContent = "₹" + Math.round((sv / 1000) * sr).toLocaleString("en-IN");
+      document.getElementById("rev-out-total").textContent = "₹" + Math.round(total).toLocaleString("en-IN");
+      document.getElementById("rev-out-year").textContent = "₹" + Math.round(total * 12).toLocaleString("en-IN");
+    }
 
-  // Live Chat
-  function sendChatMsg() {
-    const inp = document.getElementById('chat-input');
-    const txt = inp.value.trim();
-    if (!txt) return;
-    const log = document.getElementById('chat-log');
-    const div = document.createElement('div');
-    div.className = 'chat-msg';
-    div.innerHTML = `<span><strong>You:</strong> ${txt}</span><button class="btn sm danger" onclick="this.parentElement.remove()">Del</button>`;
-    log.appendChild(div);
-    inp.value = '';
-    log.scrollTop = log.scrollHeight;
-  }
-
-  loadConfigUI();
-</script>
+    document.getElementById("cfg-worker-url").value = localStorage.getItem("worker_url") || LOCKED.DEFAULT_WORKER;
+    document.getElementById("cfg-kick-redirect").value = localStorage.getItem("kick_redirect_uri") || (window.location.origin !== "null" ? window.location.origin + window.location.pathname : "https://example.com");
+    document.getElementById("cfg-yt-key").value = localStorage.getItem("yt_api_key") || "";
+    document.getElementById("cfg-yt-channel").value = localStorage.getItem("yt_channel_id") || "";
+    document.getElementById("cfg-ai-key").value = localStorage.getItem("ai_key") || "";
+    document.getElementById("cfg-ai-model").value = localStorage.getItem("ai_model") || "gemini-2.0-flash";
+    rebuildLinks();
+    calcRevenue();
+    setInterval(() => { const el = document.getElementById("live-clock"); if (el) el.textContent = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true }); }, 1000);
+  </script>
 </body>
 </html>
+<!-- ==================== CHH PART 2: CHAT ENGINE & 2-STRIKE MOD ==================== -->
+<script id="chh-part-2-chat-engine">
+(() => {
+  const CHH_CHAT_STORAGE = {
+    CMDS: "chh_custom_cmds_v2",
+    BLOCKED: "chh_blocked_users_v2",
+    STRIKES: "chh_spam_strikes_v2",
+    TIMERS: "chh_chat_timers_v2"
+  };
+
+  function loadJson(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
+    catch { return fallback; }
+  }
+  function saveJson(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+  }
+
+  const bus = typeof BroadcastChannel !== "undefined"
+    ? new BroadcastChannel("creatorhomehub_alerts")
+    : null;
+
+  class ZeroQuotaChatEngine {
+    constructor() {
+      this.commands = Object.assign({
+        "!sub": "Subscribe to the channel for daily gaming & tech streams!",
+        "!hi": "Hey! Welcome to the live stream!",
+        "!rules": "Be respectful, no spam, and no unauthorized links.",
+        "!kick": "Follow us on Kick as well!"
+      }, loadJson(CHH_CHAT_STORAGE.CMDS, {}));
+
+      this.blockedUsers = new Set(loadJson(CHH_CHAT_STORAGE.BLOCKED, []));
+      this.strikes = loadJson(CHH_CHAT_STORAGE.STRIKES, {});
+      this.timerMessages = loadJson(CHH_CHAT_STORAGE.TIMERS, [
+        "Thanks for watching! Don't forget to Like & Subscribe!",
+        "Type !rules or !sub in chat anytime."
+      ]);
+      this.timerIndex = 0;
+      this.timerHandle = null;
+      this.bannedWords = ["scam", "free nitro", "sub4sub", "hack link"];
+    }
+
+    persist() {
+      saveJson(CHH_CHAT_STORAGE.CMDS, this.commands);
+      saveJson(CHH_CHAT_STORAGE.BLOCKED, Array.from(this.blockedUsers));
+      saveJson(CHH_CHAT_STORAGE.STRIKES, this.strikes);
+      saveJson(CHH_CHAT_STORAGE.TIMERS, this.timerMessages);
+    }
+
+    setCommand(cmd, reply) {
+      const k = String(cmd || "").trim().toLowerCase();
+      if (!k || !reply) return false;
+      this.commands[k.startsWith("!") ? k : "!" + k] = String(reply).trim();
+      this.persist();
+      return true;
+    }
+
+    unblockUser(user) {
+      const uKey = String(user || "").trim().toLowerCase();
+      this.blockedUsers.delete(uKey);
+      delete this.strikes[uKey];
+      this.persist();
+    }
+
+    handleMessage(user, text) {
+      const u = String(user || "Viewer").trim();
+      const uKey = u.toLowerCase();
+      const msg = String(text || "").trim();
+      if (!msg) return { action: "ignore" };
+
+      if (this.blockedUsers.has(uKey)) {
+        return { action: "blocked", reply: null };
+      }
+
+      // Immediate link & banned word guard
+      const hasLink = /(https?:\/\/|www\.|t\.me\/|discord\.gg\/)/i.test(msg);
+      const hasBad = this.bannedWords.some(w => msg.toLowerCase().includes(w));
+      if (hasLink || hasBad) {
+        this.blockedUsers.add(uKey);
+        this.persist();
+        const notice = `@${u} blocked for posting unauthorized links/spam.`;
+        bus?.postMessage({ type: "chat", name: "AI Mod", text: notice, ts: Date.now() });
+        return { action: "block_instant", reply: notice };
+      }
+
+      // 2-Strike Exact Repeat Rule (1st=OK, 2nd=Warning, 3rd=Auto-Block)
+      const rec = this.strikes[uKey] || { lastMsg: "", count: 0 };
+      const norm = msg.toLowerCase().replace(/\s+/g, " ");
+      if (norm === rec.lastMsg) {
+        rec.count += 1;
+      } else {
+        rec.lastMsg = norm;
+        rec.count = 1;
+      }
+      this.strikes[uKey] = rec;
+
+      if (rec.count === 2) {
+        this.persist();
+        const warn = `WARNING @${u}: Do not repeat the same message. Next time = Auto-Block.`;
+        bus?.postMessage({ type: "chat", name: "AI Mod", text: warn, ts: Date.now() });
+        return { action: "warn", reply: warn };
+      }
+      if (rec.count >= 3) {
+        this.blockedUsers.add(uKey);
+        this.persist();
+        const blk = `@${u} has been BLOCKED for repeated spam.`;
+        bus?.postMessage({ type: "chat", name: "AI Mod", text: blk, ts: Date.now() });
+        return { action: "auto_block", reply: blk };
+      }
+
+      this.persist();
+      const cmd = norm.split(" ")[0];
+      if (this.commands[cmd]) {
+        return { action: "reply", reply: this.commands[cmd] };
+      }
+      return { action: "allow", reply: null };
+    }
+
+    onNewSubscriber(subscriberName) {
+      const name = String(subscriberName || "Friend").trim();
+      const text = `Thanks for subscribing, @${name}! Welcome to the squad!`;
+      bus?.postMessage({ type: "sub", name, text, ts: Date.now() });
+      return text;
+    }
+
+    startTimers(minutes = 10, onTick) {
+      this.stopTimers();
+      const ms = Math.max(1, Number(minutes)) * 60 * 1000;
+      this.timerHandle = setInterval(() => {
+        if (!this.timerMessages.length) return;
+        const msg = this.timerMessages[this.timerIndex % this.timerMessages.length];
+        this.timerIndex++;
+        if (typeof onTick === "function") onTick(msg);
+        bus?.postMessage({ type: "chat", name: "CreatorBot", text: msg, ts: Date.now() });
+      }, ms);
+    }
+
+    stopTimers() {
+      if (this.timerHandle) {
+        clearInterval(this.timerHandle);
+        this.timerHandle = null;
+      }
+    }
+  }
+
+  window.CHH_PART2_CHAT = new ZeroQuotaChatEngine();
+  console.log("[CHH] Part 2 loaded: Zero-Quota Chat Engine & 2-Strike Mod ready.");
+})();
+</script>
+<!-- ==================== END CHH PART 2 ==================== -->
+
+<!-- ==================== CHH PART 3: 100+ OVERLAYS & SFX ==================== -->
+<script id="chh-part-3-overlays-sfx">
+(() => {
+  const bus = typeof BroadcastChannel !== "undefined"
+    ? new BroadcastChannel("creatorhomehub_alerts")
+    : null;
+
+  const THEMES = ["neon", "glass", "cyber", "gaming"];
+  const KINDS = [
+    "sub_alert", "superchat", "member", "like_pop", "comment_pop", "chat_ticker",
+    "sub_goal", "like_goal", "starting_soon", "stream_ending", "brb_screen", "l_frame",
+    "side_banner", "top_bar", "bottom_ticker", "cam_border", "recent_sub", "top_donor",
+    "live_badge", "timer_widget", "poll_bar", "giveaway_box", "socials_card", "discord_card",
+    "kick_card", "yt_card", "sfx_pulse", "event_list"
+  ];
+
+  const catalog = [];
+  THEMES.forEach((theme) => {
+    KINDS.forEach((kind, i) => {
+      catalog.push({
+        id: `${theme}_${kind}_${i + 1}`,
+        theme,
+        kind,
+        label: `${theme.toUpperCase()} — ${kind.replace(/_/g, " ").toUpperCase()}`
+      });
+    });
+  });
+
+  let audioCtx = null;
+  function playBuiltInSfx(kind = "sub") {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      const t = audioCtx.currentTime;
+      const notes = kind === "superchat" ? [659, 880, 1046] : kind === "like" ? [440, 587] : [523, 659, 784];
+      notes.forEach((f, idx) => osc.frequency.setValueAtTime(f, t + idx * 0.1));
+      gain.gain.setValueAtTime(0.16, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+      osc.start(t);
+      osc.stop(t + 0.46);
+    } catch {}
+  }
+
+  window.CHH_PART3_OVERLAYS = {
+    catalog,
+    triggerScene(sceneTitle = "STARTING SOON", channelName = "WELL ROXX GAMING") {
+      const payload = { type: "scene", title: sceneTitle, name: channelName, ts: Date.now() };
+      bus?.postMessage(payload);
+      return payload;
+    },
+    triggerAlert(type, name = "Viewer", extra = {}) {
+      playBuiltInSfx(type);
+      const payload = Object.assign({ type, name, ts: Date.now() }, extra);
+      bus?.postMessage(payload);
+      return payload;
+    }
+  };
+  console.log(`[CHH] Part 3 loaded: ${catalog.length} built-in overlays & Web Audio SFX ready.`);
+})();
+</script>
+<!-- ==================== END CHH PART 3 ==================== -->
+
+<!-- ==================== CHH PART 4: UPLOAD QUEUE & SCHEDULER ==================== -->
+<script id="chh-part-4-upload-scheduler">
+(() => {
+  const KEYS = {
+    QUEUE: "chh_local_upload_queue_v2",
+    SCHED: "chh_scheduled_uploads_v2"
+  };
+
+  function readList(key) {
+    try { return JSON.parse(localStorage.getItem(key) || "[]"); }
+    catch { return []; }
+  }
+  function writeList(key, list) {
+    try { localStorage.setItem(key, JSON.stringify(list.slice(0, 150))); } catch {}
+  }
+
+  class DeviceOnUploadScheduler {
+    constructor() {
+      this.watcher = null;
+    }
+
+    stageLocalVideo({ fileName, sizeBytes = 0, platform = "youtube", privacy = "unlisted", publishAfterHours = 0, seo = {} }) {
+      const list = readList(KEYS.QUEUE);
+      const publishAtMs = Date.now() + Math.max(0, Number(publishAfterHours || 0)) * 3600 * 1000;
+      const item = {
+        id: `up_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        fileName: fileName || "clip.mp4",
+        sizeBytes,
+        platform,
+        privacy,
+        publishAtMs,
+        status: publishAfterHours > 0 ? "WAITING_TIMER" : "READY_LOCAL",
+        seo: Object.assign({ title: "", description: "", hashtags: [], thumbnailText: "" }, seo)
+      };
+      list.unshift(item);
+      writeList(KEYS.QUEUE, list);
+      return item;
+    }
+
+    updateSeo(id, patch) {
+      const list = readList(KEYS.QUEUE);
+      const item = list.find((x) => x.id === id);
+      if (!item) return null;
+      item.seo = Object.assign({}, item.seo, patch);
+      writeList(KEYS.QUEUE, list);
+      return item;
+    }
+
+    startWatcher(onDue) {
+      if (this.watcher) clearInterval(this.watcher);
+      this.watcher = setInterval(() => {
+        const now = Date.now();
+        const list = readList(KEYS.QUEUE);
+        let dirty = false;
+        for (const item of list) {
+          if (item.status === "WAITING_TIMER" && now >= item.publishAtMs) {
+            item.status = "DUE_FOR_PUBLISH";
+            dirty = true;
+            if (typeof onDue === "function") onDue(item);
+          }
+        }
+        if (dirty) writeList(KEYS.QUEUE, list);
+      }, 30000);
+    }
+
+    deviceOffCapability() {
+      return {
+        supported: false,
+        requires: "DEVICE_ON_AND_NETWORK_ACTIVE_FOR_LOCAL_FILES"
+      };
+    }
+  }
+
+  window.CHH_PART4_SCHEDULER = new DeviceOnUploadScheduler();
+  console.log("[CHH] Part 4 loaded: Local video queue & device-on scheduler ready.");
+})();
+</script>
+<!-- ==================== END CHH PART 4 ==================== -->
+
+<!-- ==================== CHH PART 5: OLD LOW-VIEW REVIVER & COMMENTS ==================== -->
+<script id="chh-part-5-reviver-comments">
+(() => {
+  const KEYS = {
+    QUEUE: "chh_reviver_queue_v2",
+    LOG: "chh_reviver_log_v2",
+    SEEN_COMMENTS: "chh_seen_comments_v2"
+  };
+
+  function loadJson(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
+    catch { return fallback; }
+  }
+  function saveJson(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+  }
+
+  function startOfTodayMs() {
+    const d = new Date();
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  }
+
+  function median(arr) {
+    if (!arr.length) return 0;
+    const s = [...arr].sort((a, b) => a - b);
+    const m = Math.floor(s.length / 2);
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  }
+
+  class OldVideoReviverAndComments {
+    constructor() {
+      this.dailyCap = 1;
+      this.queue = loadJson(KEYS.QUEUE, []);
+      this.log = loadJson(KEYS.LOG, []);
+      this.seenComments = new Set(loadJson(KEYS.SEEN_COMMENTS, []));
+    }
+
+    buildQueue(videos = []) {
+      const cutoff = startOfTodayMs();
+      const eligible = videos.filter((v) => Date.parse(v.publishedAt || 0) < cutoff);
+      const base = median(eligible.map((v) => Number(v.views || 0)));
+      const done = new Set(this.log.map((x) => x.videoId));
+
+      this.queue = eligible
+        .filter((v) => Number(v.views || 0) < base && !done.has(v.id))
+        .sort((a, b) => Number(a.views || 0) - Number(b.views || 0))
+        .map((v, idx) => ({
+          videoId: v.id,
+          oldTitle: v.title,
+          views: Number(v.views || 0),
+          median: base,
+          daySlot: idx + 1,
+          draft: {
+            shortTitle: `${v.title} — Quick Cut`.slice(0, 60),
+            thumbnailText: "WATCH THIS",
+            tags: ["shorts", "revive", "gaming"]
+          }
+        }));
+
+      saveJson(KEYS.QUEUE, this.queue);
+      return { cutoff: new Date(cutoff).toISOString(), median: base, queued: this.queue.length };
+    }
+
+    canUpdateToday() {
+      const today = new Date().toISOString().slice(0, 10);
+      return !this.log.some((x) => x.day === today);
+    }
+
+    markNextUpdated() {
+      if (!this.canUpdateToday()) return { ok: false, reason: "DAILY_CAP_1_PER_DAY" };
+      const next = this.queue.shift();
+      if (!next) return { ok: false, reason: "QUEUE_EMPTY" };
+      this.log.push({ videoId: next.videoId, day: new Date().toISOString().slice(0, 10), at: Date.now() });
+      saveJson(KEYS.QUEUE, this.queue);
+      saveJson(KEYS.LOG, this.log);
+      return { ok: true, updated: next };
+    }
+
+    buildCommentAutoReply(author, text, lang = "Malayalam") {
+      const clean = String(text || "").toLowerCase();
+      if (/sub|subscribe/.test(clean)) {
+        return lang === "Malayalam" ? `നന്ദി @${author}! സബ്സ്ക്രൈബ് ചെയ്തതിന്.` : `Thanks for subscribing, @${author}!`;
+      }
+      return lang === "Malayalam" ? `കമന്റിന് നന്ദി @${author}!` : `Thanks for commenting, @${author}!`;
+    }
+
+    queueCommentLikeAndReply(commentId, author, text, lang) {
+      if (!commentId || this.seenComments.has(commentId)) return { skipped: true };
+      this.seenComments.add(commentId);
+      saveJson(KEYS.SEEN_COMMENTS, Array.from(this.seenComments).slice(-500));
+      return {
+        skipped: false,
+        likeQueued: true,
+        replyText: this.buildCommentAutoReply(author, text, lang)
+      };
+    }
+  }
+
+  window.CHH_PART5_REVIVER = new OldVideoReviverAndComments();
+  console.log("[CHH] Part 5 loaded: 1/day old-video reviver & comment bot ready.");
+})();
+</script>
+<!-- ==================== END CHH PART 5 ==================== -->
+
+<!-- ==================== CHH PART 6 (FINAL_PART): AUTO-WIRE & STATUS ==================== -->
+<script id="chh-part-6-final-wire">
+(() => {
+  const registry = {
+    part2Chat: Boolean(window.CHH_PART2_CHAT),
+    part3Overlays: Boolean(window.CHH_PART3_OVERLAYS),
+    part4Scheduler: Boolean(window.CHH_PART4_SCHEDULER),
+    part5Reviver: Boolean(window.CHH_PART5_REVIVER),
+    finalPart: "FINAL_PART",
+    wiredAt: Date.now()
+  };
+
+  window.CHH_FINAL_BUILD = registry;
+  if (window.CHH_PART4_SCHEDULER && typeof window.CHH_PART4_SCHEDULER.startWatcher === "function") {
+    window.CHH_PART4_SCHEDULER.startWatcher((item) => {
+      if (typeof window.toast === "function") {
+        window.toast(`Scheduled video due: ${item.seo?.title || item.fileName}`);
+      }
+    });
+  }
+  console.log("[CHH] FINAL_PART wired:", registry);
+})();
+</script>
+<!-- ==================== END CHH PART 6 (FINAL_PART) ==================== -->
+
+
