@@ -1,3 +1,6 @@
 name = "creatorhomehub"
-main = "worker.js"
+main = "src/worker.js"
 compatibility_date = "2026-12-01"
+
+[triggers]
+crons = ["30 3 * * *"]
