@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StreamElements — Creator Home Hub</title>
+  <title>Creator Home Hub — StreamElements</title>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
@@ -11,949 +11,403 @@
       --surface: #ffffff;
       --surface-2: #f9fafb;
       --dark: #09090b;
-      --dark-2: #141418;
       --border: #e5e7eb;
-      --border-dark: rgba(255, 255, 255, 0.14);
       --text: #111827;
       --muted: #6b7280;
       --brand: #2563eb;
-      --brand-hover: #1d4ed8;
-      --yt: #dc2626;
+      --yt: #e11d48;
       --twitch: #9146ff;
       --kick: #53fc18;
-      --ok: #15803d;
-      --warn: #b45309;
-      --err: #b91c1c;
-      --sidebar-w: 248px;
-      --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; }
-    body {
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
-    }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes popIn {
-      from { opacity: 0; transform: scale(0.94) translateY(8px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    @keyframes marquee {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
-    }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    .anim-up { animation: fadeUp 0.45s var(--ease) both; }
+    body { font-family: Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); }
     .hidden { display: none !important; }
 
-    #landing-screen {
-      min-height: 100vh;
-      background: var(--dark);
-      color: #ffffff;
-      display: flex;
-      flex-direction: column;
+    /* Top promo banner matching 1337.jpg */
+    .promo-bar {
+      background: #e5e7eb; color: #111827; font-size: 12.5px; font-weight: 600;
+      padding: 8px 14px; display: flex; align-items: center; justify-content: center; gap: 8px; position: relative;
     }
-    .land-top {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      height: 60px;
-      padding: 0 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: rgba(9, 9, 11, 0.85);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border-dark);
-    }
-    .land-logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      font-size: 16px;
-      letter-spacing: -0.02em;
-    }
-    .land-mark {
-      width: 28px;
-      height: 28px;
-      border-radius: 7px;
-      background: #ffffff;
-      color: #09090b;
-      display: grid;
-      place-items: center;
-      font-weight: 900;
-      font-size: 12px;
-    }
-    .land-actions { display: flex; gap: 10px; align-items: center; }
+    .promo-bar a { color: #111827; font-weight: 800; }
+    .promo-close { position: absolute; right: 12px; background: none; border: none; font-size: 16px; cursor: pointer; }
 
-    .btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.16s var(--ease), background 0.16s var(--ease), border-color 0.16s var(--ease);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-    }
-    .btn:hover { transform: translateY(-1px); }
-    .btn:active { transform: scale(0.98); }
-    .btn-dark { background: #ffffff; color: #09090b; border-color: #ffffff; }
-    .btn-dark:hover { background: #e5e7eb; }
-    .btn-ghost-dark { background: transparent; color: #ffffff; border-color: var(--border-dark); }
-    .btn-primary { background: var(--brand); color: #ffffff; border-color: var(--brand); }
-    .btn-primary:hover { background: var(--brand-hover); }
+    /* Landing / Creator Home Hub */
+    #landing-screen { min-height: 100vh; background: var(--dark); color: #fff; display: flex; flex-direction: column; }
+    .land-top { height: 60px; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,.14); }
+    .brand-row { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; }
+    .brand-logo { width: 32px; height: 32px; border-radius: 999px; background: #fff; color: #09090b; display: grid; place-items: center; font-weight: 900; font-size: 12px; }
+    .hero { max-width: 860px; margin: auto; padding: 48px 20px; text-align: center; }
+    .hero h1 { font-size: clamp(32px, 6vw, 56px); font-weight: 900; letter-spacing: -0.03em; }
+    .hero p { color: #a1a1aa; margin: 14px auto 24px; max-width: 580px; }
+    .btn { border: 1px solid var(--border); background: #fff; color: var(--text); padding: 9px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .btn-primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .btn-dark { background: #fff; color: #09090b; border-color: #fff; }
     .btn-sm { padding: 6px 10px; font-size: 12px; }
 
-    .hero {
-      padding: 56px 22px 36px;
-      max-width: 1040px;
-      margin: 0 auto;
-      text-align: center;
-      animation: fadeUp 0.6s var(--ease) both;
-    }
-    .hero h1 {
-      font-size: clamp(34px, 6vw, 60px);
-      line-height: 1.04;
-      letter-spacing: -0.03em;
-      font-weight: 900;
-      margin-bottom: 16px;
-    }
-    .hero p {
-      color: #a1a1aa;
-      max-width: 620px;
-      margin: 0 auto 26px;
-      font-size: 16px;
-      line-height: 1.6;
-    }
-    .hero-cta-row {
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .btn-get-started {
-      background: #ffffff;
-      color: #09090b;
-      border: none;
-      padding: 13px 26px;
-      border-radius: 10px;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 12px 32px rgba(255, 255, 255, 0.14);
-      transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
-    }
-    .btn-get-started:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 18px 40px rgba(255, 255, 255, 0.22);
-    }
-
-    .ticker-wrap {
-      overflow: hidden;
-      border-top: 1px solid var(--border-dark);
-      border-bottom: 1px solid var(--border-dark);
-      background: #111115;
-      margin-top: 28px;
-    }
-    .ticker-track {
-      display: flex;
-      width: max-content;
-      animation: marquee 24s linear infinite;
-    }
-    .ticker-item {
-      padding: 12px 26px;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: #d4d4d8;
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
-
-    .showcase-grid {
-      max-width: 1040px;
-      margin: 34px auto 60px;
-      padding: 0 22px;
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-    }
-    .showcase-card {
-      background: var(--dark-2);
-      border: 1px solid var(--border-dark);
-      border-radius: 14px;
-      padding: 18px;
-      transition: border-color 0.2s var(--ease), transform 0.2s var(--ease);
-    }
-    .showcase-card:hover { border-color: rgba(255,255,255,0.34); transform: translateY(-3px); }
-    .showcase-card h3 { font-size: 15px; margin-bottom: 6px; }
-    .showcase-card p { font-size: 13px; color: #a1a1aa; line-height: 1.5; }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      z-index: 200;
-    }
+    /* Connect With Modal matching 1337.jpg */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.72); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 200; }
     .modal-backdrop.open { display: flex; }
-    .connect-modal {
-      width: 100%;
-      max-width: 390px;
-      background: #ffffff;
-      color: #111827;
-      border-radius: 16px;
-      padding: 24px;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
-      animation: popIn 0.25s var(--ease) both;
-    }
-    .connect-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-    .connect-title { font-size: 17px; font-weight: 800; }
-    .auth-btn {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      margin-bottom: 10px;
-      transition: transform 0.16s var(--ease), opacity 0.16s var(--ease);
-    }
-    .auth-btn:hover { transform: translateY(-1px); }
-    .auth-twitch { background: var(--twitch); color: #fff; border-color: var(--twitch); }
-    .auth-yt { background: var(--yt); color: #fff; border-color: var(--yt); }
-    .auth-x { background: #09090b; color: #fff; border-color: #09090b; }
-    .auth-kick { background: var(--kick); color: #09090b; border-color: var(--kick); }
-    .auth-note { font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 8px; }
+    .connect-card { width: 100%; max-width: 380px; background: #f4f3ee; color: #111827; border-radius: 18px; padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,.45); }
+    .connect-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .connect-top h2 { font-size: 20px; font-weight: 800; }
+    .square-x { width: 32px; height: 32px; border: 2px solid #111827; background: #fff; font-weight: 900; cursor: pointer; }
+    .auth-btn { width: 100%; padding: 13px; border-radius: 10px; border: none; font-weight: 800; font-size: 14px; letter-spacing: .04em; cursor: pointer; margin-bottom: 10px; }
+    .auth-twitch { background: var(--twitch); color: #fff; }
+    .auth-yt { background: var(--yt); color: #fff; }
+    .auth-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .auth-x { background: #fff; color: #09090b; border: 2px solid #09090b; }
+    .auth-kick { background: var(--kick); color: #09090b; }
 
-    #onboarding-screen {
-      min-height: 100vh;
-      background: var(--bg);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-    }
-    #onboarding-screen.active { display: flex; }
-    .wizard-card {
-      width: 100%;
-      max-width: 560px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px;
-      box-shadow: 0 18px 46px rgba(17, 24, 39, 0.08);
-      animation: popIn 0.3s var(--ease) both;
-    }
-    .wizard-progress { display: flex; gap: 6px; margin-bottom: 18px; }
-    .wizard-step-bar { flex: 1; height: 5px; border-radius: 999px; background: #e5e7eb; overflow: hidden; }
-    .wizard-step-bar.done { background: var(--brand); }
-    .wizard-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; gap: 10px; }
-
-    #app-shell { display: none; min-height: 100vh; }
-    #app-shell.active { display: flex; flex-direction: column; }
-
-    .topbar {
-      height: 54px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 14px;
-      position: sticky;
-      top: 0;
-      z-index: 60;
-    }
-    .tb-left { display: flex; align-items: center; gap: 10px; }
-    .icon-btn {
-      width: 34px; height: 34px; border-radius: 8px;
-      border: 1px solid var(--border); background: var(--surface);
-      cursor: pointer; font-size: 16px;
-    }
-    .tb-right { display: flex; align-items: center; gap: 8px; }
-    .avatar-chip {
-      display: flex; align-items: center; gap: 7px;
-      padding: 4px 10px 4px 6px; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--surface-2);
-      font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-    .avatar-dot {
-      width: 22px; height: 22px; border-radius: 999px;
-      background: #09090b; color: #fff; display: grid; place-items: center; font-size: 11px;
-    }
-
-    .body-shell { display: flex; flex: 1; min-height: calc(100vh - 54px); }
-    .sidebar {
-      width: var(--sidebar-w);
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      padding: 12px 10px 54px;
-      position: sticky;
-      top: 54px;
-      height: calc(100vh - 54px);
-      overflow-y: auto;
-      flex-shrink: 0;
-    }
-    .nav-btn {
-      width: 100%; border: none; background: transparent; color: #374151;
-      padding: 8px 10px; border-radius: 8px; font-size: 12.5px; text-align: left;
-      cursor: pointer; display: flex; align-items: center; justify-content: space-between;
-      transition: background 0.14s var(--ease), color 0.14s var(--ease);
-    }
-    .nav-btn:hover { background: var(--surface-2); }
+    /* Shell */
+    #app-shell { display: none; min-height: 100vh; flex-direction: column; }
+    #app-shell.active { display: flex; }
+    .topbar { height: 54px; background: #fff; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 12px; position: sticky; top: 0; z-index: 60; }
+    .shell-body { display: flex; flex: 1; }
+    .sidebar { width: 245px; background: #fff; border-right: 1px solid var(--border); padding: 10px; position: sticky; top: 54px; height: calc(100vh - 54px); overflow-y: auto; }
+    .sidebar.collapsed { display: none; }
+    .nav-btn { width: 100%; border: none; background: transparent; text-align: left; padding: 8px 10px; border-radius: 8px; font-size: 12.5px; cursor: pointer; display: flex; justify-content: space-between; }
     .nav-btn.active { background: #eff6ff; color: var(--brand); font-weight: 700; }
-    .nav-group { margin-top: 10px; }
-    .nav-title {
-      font-size: 10.5px; font-weight: 700; color: var(--muted);
-      padding: 6px 10px; text-transform: uppercase; letter-spacing: 0.05em;
-    }
-    .nav-sub { padding-left: 20px; }
-    .badge-soon {
-      font-size: 9.5px; padding: 2px 6px; border-radius: 999px;
-      background: #f3f4f6; color: #4b5563; font-weight: 700;
-    }
-
-    .main { flex: 1; padding: 22px; max-width: 1240px; min-width: 0; }
+    .nav-title { font-size: 10.5px; font-weight: 800; color: var(--muted); padding: 10px 10px 4px; text-transform: uppercase; }
+    .main { flex: 1; padding: 18px; max-width: 1200px; }
     .view { display: none; }
-    .view.active { display: block; animation: fadeUp 0.28s var(--ease) both; }
-
-    .page-head {
-      display: flex; justify-content: space-between; align-items: flex-start;
-      gap: 12px; flex-wrap: wrap; margin-bottom: 16px;
-    }
-    .page-title { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
-    .page-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
-
-    .banner-stripe {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 12px; flex-wrap: wrap; margin-bottom: 16px;
-    }
-
-    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 18px; margin-bottom: 14px;
-    }
-    .kpi-val { font-size: 24px; font-weight: 800; margin: 6px 0 3px; }
-    .muted { font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+    .view.active { display: block; }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-bottom: 12px; }
+    .kpi-val { font-size: 22px; font-weight: 800; margin-top: 4px; }
+    .muted { font-size: 12.5px; color: var(--muted); }
     .stack { display: flex; flex-direction: column; gap: 10px; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-
     label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
-    input, select, textarea {
-      width: 100%; padding: 9px 11px; border: 1px solid var(--border);
-      border-radius: 8px; background: var(--surface-2); color: var(--text); font-size: 12.5px;
-    }
-
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { color: var(--muted); }
-
-    .tabs { display: flex; gap: 14px; border-bottom: 1px solid var(--border); margin-bottom: 16px; flex-wrap: wrap; }
-    .tab-btn {
-      border: none; background: transparent; padding: 10px 4px; font-size: 13px;
-      font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent;
-    }
-    .tab-btn.active { color: var(--text); border-bottom-color: var(--brand); }
-
-    .gallery-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-    .theme-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      overflow: hidden; transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease);
-    }
-    .theme-card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08); }
-    .theme-thumb {
-      height: 112px; display: flex; align-items: center; justify-content: center;
-      color: #fff; font-weight: 900; font-size: 17px; letter-spacing: 0.06em;
-    }
-    .theme-body { padding: 12px; }
-
-    .toggle-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 12px 0; border-bottom: 1px solid #f1f5f9;
-    }
-    .toggle-row:last-child { border-bottom: none; }
-    .switch { position: relative; width: 38px; height: 22px; display: inline-block; flex-shrink: 0; }
-    .switch input { opacity: 0; width: 0; height: 0; }
-    .slider { position: absolute; inset: 0; background: #d1d5db; border-radius: 999px; cursor: pointer; transition: 0.2s; }
-    .slider:before { content: ""; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: 0.2s; }
-    .switch input:checked + .slider { background: var(--brand); }
-    .switch input:checked + .slider:before { transform: translateX(16px); }
-
-    .spinner {
-      width: 24px; height: 24px; border: 3px solid #e5e7eb;
-      border-top-color: var(--brand); border-radius: 999px;
-      animation: spin 0.8s linear infinite; margin: 14px auto;
-    }
-    .status-msg { font-size: 12.5px; padding: 9px 12px; border-radius: 8px; background: #f3f4f6; color: #111827; }
-    .status-err { background: #fef2f2; color: var(--err); border: 1px solid #fecaca; }
-    .status-ok { background: #f0fdf4; color: var(--ok); border: 1px solid #bbf7d0; }
-
-    .log-box {
-      background: #09090b; color: #e5e7eb; border-radius: 10px;
-      padding: 12px; font-family: ui-monospace, monospace; font-size: 12px;
-      max-height: 220px; overflow-y: auto; line-height: 1.55;
-    }
-
-    #toast {
-      position: fixed; right: 18px; bottom: 18px;
-      background: #09090b; color: #fff; padding: 10px 14px;
-      border-radius: 9px; font-size: 12.5px; font-weight: 600;
-      opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 300;
-    }
+    input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); font-size: 12.5px; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+    .ov-card { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: #fff; }
+    .ov-thumb { height: 104px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 900; }
+    .toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
+    #toast { position: fixed; right: 16px; bottom: 16px; background: #09090b; color: #fff; padding: 10px 14px; border-radius: 9px; font-size: 12.5px; opacity: 0; transition: .2s; z-index: 300; }
     #toast.show { opacity: 1; }
-
-    @media (max-width: 960px) {
-      .sidebar { position: fixed; left: -260px; z-index: 120; transition: left 0.22s var(--ease); }
-      .sidebar.open { left: 0; }
-      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .grid-2, .grid-3, .gallery-grid, .showcase-grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 900px) { .sidebar { position: fixed; left: 0; z-index: 120; } .grid-2, .grid-3, .kpi-grid, .gallery-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
+  <div id="promo-bar" class="promo-bar">
+    <span>Tipping by card is back. <a href="#" onclick="event.preventDefault();openConnectModal()">Connect your account</a></span>
+    <button class="promo-close" onclick="document.getElementById('promo-bar').remove()">×</button>
+  </div>
+
+  <!-- LANDING: Creator Home Hub -->
   <section id="landing-screen">
     <header class="land-top">
-      <div class="land-logo"><span class="land-mark">SE</span><span>StreamElements</span></div>
-      <div class="land-actions">
-        <button class="btn btn-ghost-dark btn-sm" onclick="openConnectModal()">Connect with</button>
-        <button class="btn btn-dark btn-sm" onclick="startGetStarted()">Get started</button>
+      <div class="brand-row"><span class="brand-logo">CHH</span><span>Creator Home Hub</span></div>
+      <div class="row">
+        <button class="btn btn-sm" onclick="openConnectModal()">Connect with</button>
+        <button class="btn btn-dark btn-sm" onclick="enterHub()">Get started</button>
       </div>
     </header>
     <div class="hero">
-      <h1>Get paid for what you do best!</h1>
-      <p>Creator Home Hub with auto-detecting modules, YouTube OAuth, AI Upload Studio, and Worker routing.</p>
-      <div class="hero-cta-row">
-        <button class="btn-get-started" onclick="startGetStarted()">Get started</button>
-        <button class="btn btn-ghost-dark" onclick="openConnectModal()">Connect with Google / YouTube</button>
-      </div>
-    </div>
-    <div class="ticker-wrap">
-      <div class="ticker-track">
-        <div class="ticker-item">Auto-Detect Modules</div>
-        <div class="ticker-item">YouTube OAuth Live</div>
-        <div class="ticker-item">AI Upload Studio</div>
-        <div class="ticker-item">Kick · Coming Soon</div>
-        <div class="ticker-item">Twitch · Coming Soon</div>
-        <div class="ticker-item">X · Coming Soon</div>
-        <div class="ticker-item">Auto-Detect Modules</div>
-        <div class="ticker-item">YouTube OAuth Live</div>
-        <div class="ticker-item">AI Upload Studio</div>
-        <div class="ticker-item">Kick · Coming Soon</div>
+      <h1>Creator Home Hub</h1>
+      <p>StreamElements-style live creator hub with YouTube OAuth, AI Upload Studio, Gemini/ChatGPT/Claude routing, and auto-detecting modules.</p>
+      <div class="row" style="justify-content:center;">
+        <button class="btn btn-dark" onclick="enterHub()">Get started</button>
+        <button class="btn" onclick="openConnectModal()">Connect with</button>
       </div>
     </div>
   </section>
 
+  <!-- CONNECT WITH MODAL (1337.jpg layout) -->
   <div id="connect-modal" class="modal-backdrop" onclick="if(event.target===this)closeConnectModal()">
-    <div class="connect-modal">
-      <div class="connect-head">
-        <div class="connect-title">Connect with</div>
-        <button class="icon-btn" onclick="closeConnectModal()">✕</button>
+    <div class="connect-card">
+      <div class="connect-top">
+        <h2>Connect with</h2>
+        <button class="square-x" onclick="closeConnectModal()">✕</button>
       </div>
-      <button class="auth-btn auth-twitch" onclick="comingSoonAuth('Twitch')">Twitch · Coming Soon</button>
-      <button class="auth-btn auth-yt" onclick="connectGoogleOAuthReal()">YouTube (Google OAuth)</button>
-      <button class="auth-btn auth-x" onclick="comingSoonAuth('X')">X · Coming Soon</button>
-      <button class="auth-btn auth-kick" onclick="comingSoonAuth('Kick')">Kick · Coming Soon</button>
-      <div id="oauth-status" class="auth-note">
-        Client ID: <code>690084984765-5kq4nia32juo398j04amkgic4gvc7hev.apps.googleusercontent.com</code>
+      <button class="auth-btn auth-twitch" onclick="soon('Twitch')">TWITCH · SOON</button>
+      <button class="auth-btn auth-yt" onclick="connectYouTubeOAuth()">YOUTUBE</button>
+      <div class="auth-row2">
+        <button class="auth-btn auth-x" onclick="soon('X')">𝕏 · SOON</button>
+        <button class="auth-btn auth-kick" onclick="soon('Kick')">KICK · SOON</button>
       </div>
+      <div id="oauth-msg" class="muted">Select YOUTUBE to request Google OAuth &amp; YouTube channel permissions.</div>
     </div>
   </div>
 
-  <section id="onboarding-screen">
-    <div class="wizard-card">
-      <div class="wizard-progress">
-        <div class="wizard-step-bar" id="wbar-0"></div>
-        <div class="wizard-step-bar" id="wbar-1"></div>
-        <div class="wizard-step-bar" id="wbar-2"></div>
-        <div class="wizard-step-bar" id="wbar-3"></div>
-      </div>
-      <div id="wizard-body"></div>
-      <div class="wizard-foot">
-        <button class="btn" onclick="wizardSkip()">Skip for now</button>
-        <div class="row">
-          <button class="btn" id="wizard-back" onclick="wizardPrev()">Back</button>
-          <button class="btn btn-primary" id="wizard-next" onclick="wizardNext()">Activate</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
+  <!-- APP SHELL -->
   <div id="app-shell">
     <header class="topbar">
-      <div class="tb-left">
-        <button class="icon-btn" onclick="toggleSidebar()">☰</button>
-        <div class="land-logo" style="color:var(--text);font-size:15px;">
-          <span class="land-mark" style="background:#09090b;color:#fff;">SE</span>
-          <span>StreamElements</span>
-        </div>
+      <div class="row">
+        <!-- Hold/Long-press or click 3-dots/menu for full-screen dashboard -->
+        <button id="menu-toggle-btn" class="btn btn-sm" title="Click: toggle sidebar | Long-press: Fullscreen">⋮</button>
+        <div class="brand-row" style="font-size:14px;"><span class="brand-logo" style="background:#09090b;color:#fff;">CHH</span><span>Creator Home Hub</span></div>
       </div>
-      <div class="tb-right">
-        <button class="btn btn-sm" onclick="openConnectModal()">Google OAuth</button>
-        <button class="btn btn-sm btn-primary" onclick="copyText(location.href, 'URL copied')">Import</button>
-        <div class="avatar-chip" onclick="switchView('profile')">
-          <span class="avatar-dot" id="top-avatar">C</span>
-          <span id="top-channel">Not connected</span>
-        </div>
+      <div class="row">
+        <button class="btn btn-sm" onclick="toggleFullscreen()">Fullscreen</button>
+        <button class="btn btn-sm btn-primary" onclick="openConnectModal()">Connect</button>
+        <span id="channel-pill" class="muted">Not connected</span>
       </div>
     </header>
 
-    <div class="body-shell">
-      <aside class="sidebar" id="sidebar">
-        <button class="nav-btn" data-view="reports">Data &amp; reports</button>
+    <div class="shell-body">
+      <aside id="sidebar" class="sidebar">
         <button class="nav-btn active" data-view="dashboard">Dashboard</button>
         <button class="nav-btn" data-view="activity">Activity feed</button>
         <button class="nav-btn" data-view="revenue">Revenue history</button>
         <button class="nav-btn" data-view="ai-upload">AI Upload Studio</button>
-        <button class="nav-btn" data-view="ai-apis">AI Connectivity</button>
-
-        <div class="nav-group">
-          <div class="nav-title">Streaming tools</div>
-          <button class="nav-btn nav-sub" data-view="overlays">Overlays</button>
-          <button class="nav-btn nav-sub" data-view="overlays-gallery">Overlays gallery</button>
-          <div id="nav-group-dynamic-overlays"></div>
-          <button class="nav-btn nav-sub" data-view="elements">Elements</button>
-          <button class="nav-btn nav-sub" data-view="desktop-apps">Desktop apps</button>
-        </div>
-
-        <div class="nav-group">
-          <div class="nav-title">Sponsorships</div>
-          <button class="nav-btn nav-sub" data-view="campaigns">Campaigns</button>
-          <button class="nav-btn nav-sub" data-view="payouts">Payouts</button>
-        </div>
-
-        <div class="nav-group">
-          <div class="nav-title">Revenue</div>
-          <button class="nav-btn nav-sub" data-view="tipping">Tipping settings</button>
-          <button class="nav-btn nav-sub" data-view="merch">Merch</button>
-          <div id="nav-group-dynamic-revenue"></div>
-        </div>
-
-        <div class="nav-group">
-          <div class="nav-title">Chatbot</div>
-          <button class="nav-btn nav-sub" data-view="bot-overview">Overview</button>
-          <button class="nav-btn nav-sub" data-view="bot-commands">Chat commands</button>
-          <button class="nav-btn nav-sub" data-view="bot-modules">Modules</button>
-          <div id="nav-group-dynamic-chatbot"></div>
-          <button class="nav-btn nav-sub" data-view="bot-timers">Timers</button>
-          <button class="nav-btn nav-sub" data-view="bot-spam">Spam filters</button>
-          <button class="nav-btn nav-sub" data-view="bot-banned">Banned words</button>
-          <button class="nav-btn nav-sub" data-view="bot-quotes">Quotes</button>
-          <button class="nav-btn nav-sub" data-view="bot-ai">AI Chat Control</button>
-        </div>
-
-        <div class="nav-group" id="nav-group-other">
-          <div class="nav-title">Other</div>
-          <button class="nav-btn nav-sub" data-view="profile">Profile page</button>
-          <button class="nav-btn nav-sub" data-view="permissions">Account permissions</button>
-          <div id="dynamic-modules-list"></div>
-        </div>
+        <button class="nav-btn" data-view="ai-apis">AI Connectivity (Gemini/GPT/Claude)</button>
+        <div class="nav-title">Streaming tools</div>
+        <button class="nav-btn" data-view="overlays">Overlays</button>
+        <button class="nav-btn" data-view="overlays-gallery">Overlays gallery</button>
+        <div id="dyn-overlays"></div>
+        <div class="nav-title">Chatbot</div>
+        <button class="nav-btn" data-view="bot-modules">Modules (Auto-Detect)</button>
+        <button class="nav-btn" data-view="bot-timers">Timers</button>
+        <button class="nav-btn" data-view="bot-commands">Chat commands</button>
+        <button class="nav-btn" data-view="bot-spam">Spam filters</button>
+        <button class="nav-btn" data-view="bot-banned">Banned words</button>
+        <button class="nav-btn" data-view="bot-quotes">Quotes</button>
+        <div id="dyn-chatbot"></div>
+        <div class="nav-title">Other</div>
+        <button class="nav-btn" data-view="profile">Profile page</button>
+        <button class="nav-btn" data-view="permissions">Account permissions</button>
+        <div id="dyn-other"></div>
       </aside>
 
       <main class="main">
         <section id="view-dashboard" class="view active">
-          <div class="banner-stripe">
-            <div><strong>Turn on tips with Stripe</strong><div class="muted">Set up tipping in minutes.</div></div>
-            <button class="btn btn-primary btn-sm" onclick="switchView('tipping')">Set up tipping</button>
-          </div>
-          <div class="page-head">
-            <div>
-              <h1 class="page-title" id="dash-greeting">Good evening, Creator Home Hub</h1>
-              <p class="page-sub" id="dash-oauth-note">Connect YouTube via Google OAuth.</p>
-            </div>
-            <div class="row">
-              <button class="btn btn-sm" onclick="refreshGrowthInsights()">Growth Tips</button>
-              <button class="btn btn-primary btn-sm" onclick="switchView('ai-upload')">AI Upload</button>
-            </div>
-          </div>
           <div class="kpi-grid">
-            <div class="card"><div class="muted">Subscribers</div><div class="kpi-val" id="kpi-subs">0</div></div>
-            <div class="card"><div class="muted">Total Views</div><div class="kpi-val" id="kpi-views">0</div></div>
-            <div class="card"><div class="muted">Total Videos</div><div class="kpi-val" id="kpi-videos">0</div></div>
-            <div class="card"><div class="muted">Tips &amp; Revenue</div><div class="kpi-val" id="kpi-tips">$0</div></div>
+            <div class="card"><div class="muted">Subscribers</div><div class="kpi-val" id="k-subs">0</div></div>
+            <div class="card"><div class="muted">Views</div><div class="kpi-val" id="k-views">0</div></div>
+            <div class="card"><div class="muted">Videos</div><div class="kpi-val" id="k-vids">0</div></div>
+            <div class="card"><div class="muted">Tips</div><div class="kpi-val">$0</div></div>
           </div>
-          <div class="grid-2">
-            <div class="card"><strong>Finish setting up</strong><div id="setup-checklist" class="stack" style="margin-top:10px;"></div></div>
-            <div class="card"><strong>Channel Growth Roadmap (AI)</strong><div id="growth-box" class="muted" style="margin-top:10px;"></div></div>
-          </div>
-        </section>
-
-        <section id="view-bot-modules" class="view">
-          <div class="page-head">
-            <div>
-              <h1 class="page-title">Modules</h1>
-              <p class="page-sub">Auto-detects Overlays / Chatbot / Revenue and appends icon to sidebar.</p>
-            </div>
-            <button class="btn btn-sm" onclick="exportModulesJson()">Export JSON</button>
-          </div>
-          <div class="card stack">
-            <div class="grid-3">
-              <div><label>Module Name</label><input id="mod-name" placeholder="Force Field Alert" /></div>
-              <div><label>Icon</label><input id="mod-icon" value="⚡" maxlength="4" /></div>
-              <div>
-                <label>Target</label>
-                <select id="mod-target">
-                  <option value="auto">Auto-detect</option>
-                  <option value="overlays">Overlays</option>
-                  <option value="chatbot">Chatbot</option>
-                  <option value="revenue">Revenue</option>
-                  <option value="other">Below Profile</option>
-                </select>
-              </div>
-            </div>
-            <div><label>Embed HTML / Notes</label><textarea id="mod-html" rows="3"></textarea></div>
-            <div class="row"><button class="btn btn-primary btn-sm" onclick="addDynamicModule()">Add &amp; Load Icon</button></div>
-          </div>
-          <div class="card"><strong>Installed Modules</strong><div id="installed-modules-list" class="stack" style="margin-top:10px;"></div></div>
+          <div class="card"><strong>OAuth Status</strong><div id="dash-auth-status" class="muted" style="margin-top:6px;">Not connected. Click Connect → YOUTUBE.</div></div>
         </section>
 
         <section id="view-ai-upload" class="view">
-          <div class="page-head"><h1 class="page-title">AI Upload Studio</h1></div>
-          <div class="grid-2">
-            <div class="card stack">
-              <div><label>Title</label><input id="up-title" value="Live Stream Highlight" /></div>
-              <div class="grid-2">
-                <div><label>Privacy</label><select id="up-privacy"><option value="unlisted">Unlisted</option><option value="private">Private</option><option value="public">Public</option></select></div>
-                <div><label>Schedule</label><input id="up-time" type="datetime-local" /></div>
-              </div>
-              <div class="row">
-                <button class="btn btn-primary btn-sm" onclick="generateThumbnail()">Generate Thumbnail</button>
-                <button class="btn btn-sm" onclick="queueUpload()">Queue</button>
-              </div>
+          <div class="card stack">
+            <strong>AI Upload Studio</strong>
+            <div><label>Choose Video File</label><input id="video-file" type="file" accept="video/*" onchange="onVideoChosen()" /></div>
+            <div id="video-meta" class="muted">No video selected.</div>
+            <div><label>Title</label><input id="ai-title" placeholder="Stream Highlight" /></div>
+            <div><label>AI Description &amp; Tags</label><textarea id="ai-desc" rows="3"></textarea></div>
+            <div class="row">
+              <button class="btn btn-primary btn-sm" onclick="generateAiMetadata()">AI Generate Title/Tags</button>
+              <button class="btn btn-sm" onclick="drawThumb()">Generate Thumbnail</button>
             </div>
-            <div class="card stack">
-              <canvas id="thumb-canvas" width="640" height="360" style="width:100%;aspect-ratio:16/9;border-radius:10px;background:#09090b;"></canvas>
-              <button class="btn btn-sm" onclick="downloadThumb()">Download PNG</button>
-            </div>
+            <canvas id="thumb-canvas" width="640" height="360" style="width:100%;max-width:460px;border-radius:10px;background:#09090b;"></canvas>
           </div>
-          <div class="card"><table><thead><tr><th>Title</th><th>Privacy</th><th>Schedule</th><th></th></tr></thead><tbody id="queue-tbody"></tbody></table></div>
         </section>
 
         <section id="view-ai-apis" class="view">
-          <div class="page-head"><h1 class="page-title">AI Connectivity</h1><button class="btn btn-primary btn-sm" onclick="saveAiConfig()">Save</button></div>
+          <div class="grid-3">
+            <div class="card stack"><strong>Gemini API</strong><input id="key-gemini" type="password" placeholder="AIza..." /><input id="model-gemini" value="gemini-2.5-flash" /></div>
+            <div class="card stack"><strong>ChatGPT (OpenAI)</strong><input id="key-gpt" type="password" placeholder="sk-..." /><input id="model-gpt" value="gpt-4o-mini" /></div>
+            <div class="card stack"><strong>Claude (Anthropic)</strong><input id="key-claude" type="password" placeholder="sk-ant-..." /><input id="model-claude" value="claude-3-5-sonnet-latest" /></div>
+          </div>
           <div class="card stack">
-            <div class="grid-2">
-              <div><label>Engine</label><select id="ai-engine"><option value="chatgpt">ChatGPT</option><option value="claude">Claude</option><option value="gemini">Gemini</option></select></div>
-              <div><label>Worker URL</label><input id="ai-worker-url" value="https://creatorhomehub.roxxgaming56.workers.dev" /></div>
+            <label>Active Engine</label>
+            <select id="active-engine"><option value="gemini">Gemini API</option><option value="chatgpt">ChatGPT</option><option value="claude">Claude</option></select>
+            <label>Cloudflare Worker URL</label>
+            <input id="worker-url" value="https://creatorhomehub.roxxgaming56.workers.dev" />
+            <button class="btn btn-primary btn-sm" onclick="saveAiKeys()">Save AI Connections</button>
+          </div>
+        </section>
+
+        <section id="view-overlays-gallery" class="view">
+          <div class="card"><strong>Overlays Gallery</strong></div>
+          <div class="gallery-grid" id="gallery-list"></div>
+        </section>
+        <section id="view-overlays" class="view"><div class="card"><strong>Overlays</strong><p class="muted">Active browser sources appear here.</p></div></section>
+        <section id="view-activity" class="view"><div class="card" id="activity-log"><strong>Activity feed</strong><p class="muted">Connect YouTube or add modules to log events.</p></div></section>
+        <section id="view-revenue" class="view"><div class="card"><strong>Revenue history</strong><p class="muted">No real tips recorded yet ($0).</p></div></section>
+
+        <section id="view-bot-modules" class="view">
+          <div class="card stack">
+            <strong>Modules (Auto-Detect)</strong>
+            <div class="grid-3">
+              <div><label>Name</label><input id="m-name" placeholder="Force Field Overlay" /></div>
+              <div><label>Icon</label><input id="m-icon" value="⚡" /></div>
+              <div><label>Group</label><select id="m-group"><option value="auto">Auto-detect</option><option value="overlays">Overlays</option><option value="chatbot">Chatbot</option><option value="other">Below Profile</option></select></div>
             </div>
-            <div class="row"><button class="btn btn-sm" onclick="pingWorkerAi()">Test Worker /ai</button><span id="worker-ping-status" class="status-msg">Not tested</span></div>
+            <button class="btn btn-primary btn-sm" onclick="addModule()">Add &amp; Load Icon</button>
+            <div id="m-list"></div>
           </div>
         </section>
 
-        <section id="view-bot-ai" class="view">
-          <div class="page-head"><h1 class="page-title">AI Chat Control</h1></div>
+        <section id="view-bot-timers" class="view">
           <div class="card stack">
-            <div class="row"><input id="ai-chat-input" placeholder="Prompt..." style="flex:1;" /><button class="btn btn-primary btn-sm" onclick="sendAiChatPrompt()">Run</button></div>
-            <div class="log-box" id="ai-chat-log"></div>
+            <strong>Timers</strong>
+            <div class="row"><input id="timer-msg" placeholder="Follow / Subscribe reminder" /><button class="btn btn-primary btn-sm" onclick="addTimer()">Add Timer</button></div>
+            <div id="timer-list"></div>
           </div>
         </section>
-
-        <section id="view-revenue" class="view">
-          <div class="page-head"><h1 class="page-title">Revenue history</h1></div>
-          <div class="tabs">
-            <button class="tab-btn active" onclick="setRevTab('Tips')">Tips</button>
-            <button class="tab-btn" onclick="setRevTab('Top tippers')">Top tippers</button>
-            <button class="tab-btn" onclick="setRevTab('Sponsorships')">Sponsorships</button>
-            <button class="tab-btn" onclick="setRevTab('Income report')">Income report</button>
-          </div>
-          <div class="card" id="rev-panel"><strong>Tips</strong><p class="muted">No transactions yet.</p></div>
-        </section>
-
-        <section id="view-overlays-gallery" class="view"><div class="page-head"><h1 class="page-title">Overlays gallery</h1></div><div class="gallery-grid" id="gallery-grid"></div></section>
-        <section id="view-activity" class="view"><div class="card">No activity yet.</div></section>
-        <section id="view-reports" class="view"><div class="card">No reports yet.</div></section>
-        <section id="view-overlays" class="view"><div class="card">Overlays manager.</div></section>
-        <section id="view-elements" class="view"><div class="card">Elements manager.</div></section>
-        <section id="view-desktop-apps" class="view"><div class="card">SE.Live &amp; Ground Control.</div></section>
-        <section id="view-campaigns" class="view"><div class="card"><div class="spinner"></div></div></section>
-        <section id="view-payouts" class="view"><div class="card">Payouts setup.</div></section>
-        <section id="view-tipping" class="view"><div class="card">Tipping settings.</div></section>
-        <section id="view-merch" class="view"><div class="card">Merch store.</div></section>
-        <section id="view-bot-overview" class="view"><div class="card">Chatbot overview.</div></section>
-        <section id="view-bot-commands" class="view"><div class="card">Commands list.</div></section>
-        <section id="view-bot-timers" class="view"><div class="card">Timers list.</div></section>
-        <section id="view-bot-spam" class="view"><div class="card">Spam filters.</div></section>
-        <section id="view-bot-banned" class="view"><div class="card">Banned words.</div></section>
-        <section id="view-bot-quotes" class="view"><div class="card">Quotes.</div></section>
-        <section id="view-profile" class="view"><div class="card">Profile page.</div></section>
-        <section id="view-permissions" class="view"><div class="card stack"><strong>Permissions</strong><button class="btn btn-primary btn-sm" onclick="connectGoogleOAuthReal()">Reconnect</button><button class="btn btn-sm" onclick="signOutOAuth()">Disconnect</button></div></section>
+        <section id="view-bot-commands" class="view"><div class="card"><strong>Chat commands</strong><p class="muted">!discord · !socials · !uptime</p></div></section>
+        <section id="view-bot-spam" class="view"><div class="card"><strong>Spam filters</strong><p class="muted">Links, caps, repetition enabled.</p></div></section>
+        <section id="view-bot-banned" class="view"><div class="card"><strong>Banned words</strong><p class="muted">No banned words added.</p></div></section>
+        <section id="view-bot-quotes" class="view"><div class="card"><strong>Quotes</strong><p class="muted">No quotes saved yet.</p></div></section>
+        <section id="view-profile" class="view"><div class="card"><strong>Profile page</strong><p class="muted" id="prof-info">Creator Home Hub</p></div></section>
+        <section id="view-permissions" class="view"><div class="card stack"><strong>Account permissions</strong><button class="btn btn-primary btn-sm" onclick="connectYouTubeOAuth()">Request YouTube Permissions</button></div></section>
       </main>
     </div>
   </div>
-  <div id="toast">Done</div>
 
+  <div id="toast">OK</div>
   <script>
-    const CONFIG = {
-      googleClientId: "690084984765-5kq4nia32juo398j04amkgic4gvc7hev.apps.googleusercontent.com",
-      workerDefault: "https://creatorhomehub.roxxgaming56.workers.dev",
-      storageKey: "se_hub_v5_auto_modules"
-    };
-    const state = {
-      entered: false,
-      onboarded: false,
-      wizardStep: 0,
-      oauth: null,
-      queue: [],
-      engine: "chatgpt",
-      workerUrl: CONFIG.workerDefault,
-      checklist: { chatbot: false, tipping: false, overlays: false, selive: false },
-      modules: []
-    };
-    function loadState() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(CONFIG.storageKey) || "{}");
-        Object.assign(state, raw);
-        state.checklist = Object.assign({ chatbot: false, tipping: false, overlays: false, selive: false }, raw.checklist || {});
-        state.modules = Array.isArray(raw.modules) ? raw.modules : [];
-      } catch {}
+    const CLIENT_ID = "690084984765-5kq4nia32juo398j04amkgic4gvc7hev.apps.googleusercontent.com";
+    const STORE_KEY = "chh_v6_state";
+    const state = { active: false, oauth: null, modules: [], timers: [], ai: { engine: "gemini", workerUrl: "https://creatorhomehub.roxxgaming56.workers.dev" } };
+
+    function save() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+    function load() { try { Object.assign(state, JSON.parse(localStorage.getItem(STORE_KEY) || "{}")); } catch {} }
+    function toast(m) { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2000); }
+    function logActivity(m) { const el = document.getElementById("activity-log"); if (el) el.innerHTML += `<div class="toggle-row"><span>${m}</span><span class="muted">now</span></div>`; }
+    function openConnectModal() { document.getElementById("connect-modal").classList.add("open"); }
+    function closeConnectModal() { document.getElementById("connect-modal").classList.remove("open"); }
+    function soon(p) { toast(p + " — Coming Soon"); }
+
+    function enterHub() {
+      state.active = true; save();
+      document.getElementById("landing-screen").classList.add("hidden");
+      document.getElementById("app-shell").classList.add("active");
+      renderGallery(); renderModules(); renderTimers(); applyAuth();
     }
-    function saveState() { localStorage.setItem(CONFIG.storageKey, JSON.stringify(state)); }
-    function toast(msg) {
-      const el = document.getElementById("toast");
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2000);
-    }
-    function copyText(text, label) { navigator.clipboard?.writeText(String(text || "")); toast(label); }
-    function toggleSidebar() { document.getElementById("sidebar")?.classList.toggle("open"); }
-    function openConnectModal() { document.getElementById("connect-modal")?.classList.add("open"); }
-    function closeConnectModal() { document.getElementById("connect-modal")?.classList.remove("open"); }
-    function comingSoonAuth(platform) {
-      toast(`${platform} integration is Coming Soon`);
-      const el = document.getElementById("oauth-status");
-      if (el) { el.className = "auth-note status-msg"; el.textContent = `${platform} is scoped as Coming Soon. Use YouTube (Google OAuth) to connect now.`; }
-    }
-    function startGetStarted() {
-      state.entered = true; saveState();
-      document.getElementById("landing-screen")?.classList.add("hidden");
-      if (!state.onboarded) showOnboarding(); else showAppShell();
-    }
-    const WIZARD_STEPS = [
-      { title: "Chatbot", desc: "Increase viewer engagement with commands, timers, and AI chat control." },
-      { title: "Tipping activation", desc: "Set up your tipping page with Stripe or PayPal." },
-      { title: "Overlays", desc: "Add browser-source alerts and animated themes to OBS." },
-      { title: "SE.Live", desc: "Companion stream controls for your broadcast setup." }
-    ];
-    function showOnboarding() {
-      document.getElementById("app-shell")?.classList.remove("active");
-      document.getElementById("onboarding-screen")?.classList.add("active");
-      renderWizard();
-    }
-    function renderWizard() {
-      const idx = state.wizardStep;
-      for (let i = 0; i < 4; i++) document.getElementById("wbar-" + i)?.classList.toggle("done", i <= idx);
-      const step = WIZARD_STEPS[idx];
-      document.getElementById("wizard-body").innerHTML = `<div class="muted">Step ${idx + 1} of 4</div><h2 style="font-size:22px;margin:6px 0 8px;">${step.title}</h2><p class="muted">${step.desc}</p>`;
-      document.getElementById("wizard-back").disabled = idx === 0;
-      document.getElementById("wizard-next").textContent = idx === 3 ? "Finish & Launch" : "Activate";
-    }
-    function wizardPrev() { if (state.wizardStep > 0) { state.wizardStep--; renderWizard(); } }
-    function wizardSkip() { finishOnboarding(false); }
-    function wizardNext() {
-      const keys = ["chatbot", "tipping", "overlays", "selive"];
-      state.checklist[keys[state.wizardStep]] = true;
-      if (state.wizardStep < 3) { state.wizardStep++; saveState(); renderWizard(); } else finishOnboarding(true);
-    }
-    function finishOnboarding(activated) {
-      state.onboarded = true; saveState();
-      document.getElementById("onboarding-screen")?.classList.remove("active");
-      showAppShell(); toast(activated ? "Setup completed" : "Skipped setup");
-    }
-    function showAppShell() {
-      document.getElementById("landing-screen")?.classList.add("hidden");
-      document.getElementById("onboarding-screen")?.classList.remove("active");
-      document.getElementById("app-shell")?.classList.add("active");
-      renderChecklist(); renderGallery(); renderQueue(); refreshGrowthInsights(); generateThumbnail(); applyOAuthUI(); renderDynamicModules();
-    }
+
     function switchView(id) {
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === id));
       document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + id));
-      document.getElementById("sidebar")?.classList.remove("open");
     }
-    function detectModuleGroup(name, selected) {
-      if (selected && selected !== "auto") return selected;
-      const t = String(name || "").toLowerCase();
-      if (/(overlay|alert|flare|obs|widget|scene|hud)/.test(t)) return "overlays";
-      if (/(bot|chat|command|spam|quote|timer|mod)/.test(t)) return "chatbot";
-      if (/(tip|rev|merch|pay|stripe|donor)/.test(t)) return "revenue";
-      if (/(ai|gpt|claude|gemini|thumb|clip)/.test(t)) return "ai";
-      return "other";
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => toast("Fullscreen blocked by browser"));
+      else document.exitFullscreen?.();
     }
-    function addDynamicModule() {
-      const name = document.getElementById("mod-name")?.value.trim();
-      const icon = (document.getElementById("mod-icon")?.value || "🧩").trim();
-      const target = detectModuleGroup(name, document.getElementById("mod-target")?.value);
-      const html = document.getElementById("mod-html")?.value || "";
-      if (!name) return toast("Enter module name");
-      const id = "mod-" + Date.now();
-      state.modules.push({ id, name, icon, target, html, enabled: true });
-      saveState(); renderDynamicModules(); switchView(id);
-      toast(`Auto-detected: ${name} -> ${target}`);
-    }
-    function renderDynamicModules() {
-      const main = document.querySelector(".main");
-      const otherBox = document.getElementById("dynamic-modules-list");
-      const overlayBox = document.getElementById("nav-group-dynamic-overlays");
-      const chatBox = document.getElementById("nav-group-dynamic-chatbot");
-      const revBox = document.getElementById("nav-group-dynamic-revenue");
-      if (!main || !otherBox) return;
-      document.querySelectorAll(".dyn-nav-btn, .dyn-view-sec").forEach(el => el.remove());
-      if (overlayBox) overlayBox.innerHTML = "";
-      if (chatBox) chatBox.innerHTML = "";
-      if (revBox) revBox.innerHTML = "";
-      const groups = { overlays: [], chatbot: [], revenue: [], ai: [], other: [] };
-      state.modules.forEach(m => (groups[m.target] || groups.other).push(m));
-      const mountGroup = (container, title, list) => {
-        if (!container || !list.length) return;
-        container.innerHTML = `<div class="nav-title">${title}</div>`;
-        list.forEach(m => {
-          const btn = document.createElement("button");
-          btn.className = "nav-btn nav-sub dyn-nav-btn";
-          btn.dataset.view = m.id;
-          btn.innerHTML = `<span>${m.icon} ${m.name}</span><span class="badge-soon">auto</span>`;
-          btn.addEventListener("click", () => switchView(m.id));
-          container.appendChild(btn);
-        });
-      };
-      mountGroup(overlayBox, "Overlay modules", groups.overlays);
-      mountGroup(chatBox, "Chatbot modules", groups.chatbot);
-      mountGroup(revBox, "Revenue modules", groups.revenue);
-      groups.ai.concat(groups.other).forEach(m => {
-        const btn = document.createElement("button");
-        btn.className = "nav-btn nav-sub dyn-nav-btn";
-        btn.dataset.view = m.id;
-        btn.innerHTML = `<span>${m.icon} ${m.name}</span><span class="badge-soon">${m.target}</span>`;
-        btn.addEventListener("click", () => switchView(m.id));
-        otherBox.appendChild(btn);
-      });
-      state.modules.forEach(m => {
-        const sec = document.createElement("section");
-        sec.id = "view-" + m.id;
-        sec.className = "view dyn-view-sec";
-        sec.innerHTML = `<div class="page-head"><div><h1 class="page-title">${m.icon} ${m.name}</h1><p class="page-sub">Auto-detected group: ${m.target}</p></div><button class="btn btn-sm" onclick="removeDynamicModule('${m.id}')">Remove</button></div><div class="card">${m.html || '<p class="muted">Module active.</p>'}</div>`;
-        main.appendChild(sec);
-      });
-      const listEl = document.getElementById("installed-modules-list");
-      if (listEl) {
-        listEl.innerHTML = state.modules.map(m => `<div class="toggle-row"><div><strong>${m.icon} ${m.name}</strong> <span class="muted">(${m.target})</span></div><div class="row"><button class="btn btn-sm" onclick="switchView('${m.id}')">Open</button><button class="btn btn-sm" onclick="removeDynamicModule('${m.id}')">Delete</button></div></div>`).join("") || '<div class="muted">No custom modules yet.</div>';
+
+    // Long-press on ⋮ opens fullscreen dashboard; click toggles sidebar
+    let pressTimer = null;
+    const menuBtn = document.getElementById("menu-toggle-btn");
+    menuBtn.addEventListener("pointerdown", () => { pressTimer = setTimeout(() => { switchView("dashboard"); toggleFullscreen(); }, 550); });
+    menuBtn.addEventListener("pointerup", () => { clearTimeout(pressTimer); });
+    menuBtn.addEventListener("click", () => { document.getElementById("sidebar").classList.toggle("collapsed"); });
+
+    function connectYouTubeOAuth() {
+      const msg = document.getElementById("oauth-msg");
+      if (!window.google?.accounts?.oauth2) {
+        msg.textContent = "Google OAuth script blocked/not loaded. Disable adblock or check origin.";
+        return;
       }
-    }
-    function removeDynamicModule(id) {
-      state.modules = state.modules.filter(m => m.id !== id);
-      saveState(); renderDynamicModules(); switchView("bot-modules"); toast("Module removed");
-    }
-    function exportModulesJson() {
-      const blob = new Blob([JSON.stringify(state.modules, null, 2)], { type: "application/json" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "modules.json"; a.click();
-    }
-    function connectGoogleOAuthReal() {
-      const statusEl = document.getElementById("oauth-status");
-      if (!window.google?.accounts?.oauth2) { if (statusEl) { statusEl.className = "auth-note status-msg status-err"; statusEl.textContent = "Google Identity Services failed to load."; } return; }
-      const client = google.accounts.oauth2.initTokenClient({
-        client_id: CONFIG.googleClientId,
-        scope: "https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.force-ssl",
+      const tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: CLIENT_ID,
+        scope: "https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.force-ssl https://www.googleapis.com/auth/youtube.upload",
         callback: async (resp) => {
-          if (resp.error || !resp.access_token) { if (statusEl) { statusEl.className = "auth-note status-msg status-err"; statusEl.textContent = `OAuth error: ${resp.error || "token_missing"}`; } return; }
-          try {
-            const r = await fetch("https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&mine=true", { headers: { Authorization: "Bearer " + resp.access_token } });
-            const d = await r.json();
-            if (!r.ok) { if (statusEl) { statusEl.className = "auth-note status-msg status-err"; statusEl.textContent = `YouTube API error: ${d.error?.message || r.status}`; } return; }
-            const ch = d.items?.[0];
-            state.oauth = { token: resp.access_token, title: ch?.snippet?.title || "YouTube Creator", subs: Number(ch?.statistics?.subscriberCount || 0), views: Number(ch?.statistics?.viewCount || 0), videos: Number(ch?.statistics?.videoCount || 0) };
-            saveState(); applyOAuthUI(); closeConnectModal(); toast(`Connected: ${state.oauth.title}`);
-          } catch { if (statusEl) { statusEl.className = "auth-note status-msg status-err"; statusEl.textContent = "Network error fetching YouTube channel."; } }
+          if (resp.error || !resp.access_token) {
+            msg.textContent = "OAuth cancelled/failed: " + (resp.error || "no_token") + ". Add your origin in Google Cloud Console.";
+            return;
+          }
+          const r = await fetch("https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&mine=true", {
+            headers: { Authorization: "Bearer " + resp.access_token }
+          });
+          const d = await r.json().catch(() => ({}));
+          if (!r.ok) { msg.textContent = "YouTube API error: " + (d.error?.message || r.status); return; }
+          const ch = d.items?.[0];
+          state.oauth = {
+            title: ch?.snippet?.title || "YouTube Channel",
+            subs: Number(ch?.statistics?.subscriberCount || 0),
+            views: Number(ch?.statistics?.viewCount || 0),
+            videos: Number(ch?.statistics?.videoCount || 0)
+          };
+          save(); applyAuth(); closeConnectModal(); enterHub();
+          logActivity("Connected YouTube: " + state.oauth.title);
+          toast("Connected " + state.oauth.title);
         }
       });
-      client.requestAccessToken({ prompt: "consent" });
+      tokenClient.requestAccessToken({ prompt: "consent" });
     }
-    function signOutOAuth() { state.oauth = null; saveState(); applyOAuthUI(); toast("Disconnected Google OAuth"); }
-    function applyOAuthUI() {
+
+    function applyAuth() {
       if (!state.oauth) return;
-      document.getElementById("top-channel").textContent = state.oauth.title;
-      document.getElementById("top-avatar").textContent = (state.oauth.title[0] || "Y").toUpperCase();
-      document.getElementById("dash-greeting").textContent = `Good evening, ${state.oauth.title}`;
-      document.getElementById("dash-oauth-note").textContent = "Connected via Google OAuth (YouTube Data API v3).";
-      document.getElementById("kpi-subs").textContent = state.oauth.subs.toLocaleString();
-      document.getElementById("kpi-views").textContent = state.oauth.views.toLocaleString();
-      document.getElementById("kpi-videos").textContent = state.oauth.videos.toLocaleString();
+      document.getElementById("channel-pill").textContent = state.oauth.title;
+      document.getElementById("k-subs").textContent = state.oauth.subs.toLocaleString();
+      document.getElementById("k-views").textContent = state.oauth.views.toLocaleString();
+      document.getElementById("k-vids").textContent = state.oauth.videos.toLocaleString();
+      document.getElementById("dash-auth-status").textContent = "Connected: " + state.oauth.title;
+      document.getElementById("prof-info").textContent = state.oauth.title + " (" + state.oauth.subs + " subs)";
     }
-    function renderChecklist() {
-      const items = [["chatbot","Chatbot"],["tipping","Tipping activation"],["overlays","Overlays"],["selive","SE.Live"]];
-      document.getElementById("setup-checklist").innerHTML = items.map(([k,l]) => `<div class="toggle-row"><span>${l}</span><span class="badge-soon">${state.checklist[k] ? "Done" : "Pending"}</span></div>`).join("");
+
+    function onVideoChosen() {
+      const f = document.getElementById("video-file").files?.[0];
+      if (!f) return;
+      document.getElementById("video-meta").textContent = `${f.name} (${(f.size / 1048576).toFixed(1)} MB)`;
+      if (!document.getElementById("ai-title").value) document.getElementById("ai-title").value = f.name.replace(/\.[^.]+$/, "");
     }
-    function refreshGrowthInsights() {
-      document.getElementById("growth-box").innerHTML = "• Hook viewers in the first 5–8 seconds.<br>• Publish live &amp; long-form around 7:30 PM – 9:30 PM IST.<br>• Pin an interactive question and export Shorts.";
+    function generateAiMetadata() {
+      const t = document.getElementById("ai-title").value || "Live Stream";
+      document.getElementById("ai-desc").value = `${t}\n#CreatorHomeHub #YouTubeLive #Gaming`;
+      toast("AI metadata ready");
     }
-    function generateThumbnail() {
-      const title = document.getElementById("up-title")?.value || "Stream Highlight";
-      const c = document.getElementById("thumb-canvas"); if (!c) return;
-      const ctx = c.getContext("2d"); const g = ctx.createLinearGradient(0,0,c.width,c.height);
-      g.addColorStop(0,"#09090b"); g.addColorStop(1,"#2563eb"); ctx.fillStyle = g; ctx.fillRect(0,0,c.width,c.height);
-      ctx.fillStyle = "#fff"; ctx.font = "800 36px Inter, sans-serif"; ctx.fillText(title.slice(0,28), 36, 190);
+    function drawThumb() {
+      const c = document.getElementById("thumb-canvas"), ctx = c.getContext("2d");
+      ctx.fillStyle = "#09090b"; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.fillStyle = "#2563eb"; ctx.fillRect(0, c.height - 14, c.width, 14);
+      ctx.fillStyle = "#fff"; ctx.font = "800 34px Inter, sans-serif";
+      ctx.fillText((document.getElementById("ai-title").value || "Creator Home Hub").slice(0, 28), 32, 190);
     }
-    function downloadThumb() { const a = document.createElement("a"); a.download = "thumbnail.png"; a.href = document.getElementById("thumb-canvas").toDataURL("image/png"); a.click(); }
-    function queueUpload() { const title = document.getElementById("up-title").value.trim() || "Untitled"; const privacy = document.getElementById("up-privacy").value; const schedule = document.getElementById("up-time").value || "Manual"; state.queue.unshift({ title, privacy, schedule }); saveState(); renderQueue(); toast("Queued"); }
-    function renderQueue() { document.getElementById("queue-tbody").innerHTML = state.queue.map((q,i) => `<tr><td>${q.title}</td><td>${q.privacy}</td><td>${q.schedule}</td><td><button class="btn btn-sm" onclick="state.queue.splice(${i},1);saveState();renderQueue();">Remove</button></td></tr>`).join("") || '<tr><td colspan="4">No queued uploads.</td></tr>'; }
-    function saveAiConfig() { state.engine = document.getElementById("ai-engine").value; state.workerUrl = document.getElementById("ai-worker-url").value.trim() || CONFIG.workerDefault; saveState(); toast("AI connectivity saved"); }
-    async function pingWorkerAi() {
-      const base = document.getElementById("ai-worker-url").value.trim() || CONFIG.workerDefault;
-      const el = document.getElementById("worker-ping-status"); el.className = "status-msg"; el.textContent = "Testing...";
-      try { const r = await fetch(`${base}/ai`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ provider: state.engine, prompt: "ping" }) }); el.className = r.ok ? "status-msg status-ok" : "status-msg status-err"; el.textContent = r.ok ? "Worker /ai reachable" : `HTTP ${r.status}`; } catch { el.className = "status-msg status-err"; el.textContent = "Failed to reach Worker"; }
+    function saveAiKeys() {
+      state.ai.engine = document.getElementById("active-engine").value;
+      state.ai.workerUrl = document.getElementById("worker-url").value.trim();
+      save(); toast("Saved AI engine: " + state.ai.engine);
     }
-    async function sendAiChatPrompt() {
-      const prompt = document.getElementById("ai-chat-input").value.trim(); if (!prompt) return;
-      const log = document.getElementById("ai-chat-log"); log.innerHTML += `<div>[${state.engine.toUpperCase()}] ${prompt}</div>`;
-      try { const r = await fetch(`${state.workerUrl}/ai`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ provider: state.engine, prompt }) }); const d = await r.json().catch(() => ({})); log.innerHTML += `<div style="color:#93c5fd;">→ ${d.reply || d.error || "OK"}</div>`; } catch { log.innerHTML += `<div style="color:#fca5a5;">→ Worker offline / CORS</div>`; }
-      log.scrollTop = log.scrollHeight;
+
+    function detectGroup(name, g) {
+      if (g !== "auto") return g;
+      const s = name.toLowerCase();
+      if (/overlay|alert|flare|obs/.test(s)) return "overlays";
+      if (/bot|chat|timer|spam|cmd/.test(s)) return "chatbot";
+      return "other";
     }
+    function addModule() {
+      const name = document.getElementById("m-name").value.trim();
+      const icon = document.getElementById("m-icon").value.trim() || "🧩";
+      const group = detectGroup(name, document.getElementById("m-group").value);
+      if (!name) return toast("Enter module name");
+      const id = "mod-" + Date.now();
+      state.modules.push({ id, name, icon, group });
+      save(); renderModules(); logActivity(`Added module ${icon} ${name} → ${group}`);
+      toast("Added to " + group);
+    }
+    function renderModules() {
+      ["dyn-overlays", "dyn-chatbot", "dyn-other"].forEach(k => document.getElementById(k).innerHTML = "");
+      document.querySelectorAll(".dyn-sec").forEach(e => e.remove());
+      const main = document.querySelector(".main");
+      state.modules.forEach(m => {
+        const b = document.createElement("button");
+        b.className = "nav-btn"; b.textContent = `${m.icon} ${m.name}`;
+        b.onclick = () => switchView(m.id);
+        document.getElementById(m.group === "overlays" ? "dyn-overlays" : m.group === "chatbot" ? "dyn-chatbot" : "dyn-other").appendChild(b);
+        const sec = document.createElement("section");
+        sec.id = "view-" + m.id; sec.className = "view dyn-sec";
+        sec.innerHTML = `<div class="card"><strong>${m.icon} ${m.name}</strong><p class="muted">Group: ${m.group}</p></div>`;
+        main.appendChild(sec);
+      });
+      document.getElementById("m-list").innerHTML = state.modules.map(m => `<div class="toggle-row"><span>${m.icon} ${m.name} (${m.group})</span><button class="btn btn-sm" onclick="removeMod('${m.id}')">Delete</button></div>`).join("");
+    }
+    function removeMod(id) { state.modules = state.modules.filter(m => m.id !== id); save(); renderModules(); }
+
+    function addTimer() {
+      const msg = document.getElementById("timer-msg").value.trim(); if (!msg) return;
+      state.timers.push(msg); save(); renderTimers(); logActivity("Added timer: " + msg);
+    }
+    function renderTimers() {
+      document.getElementById("timer-list").innerHTML = state.timers.map((t, i) => `<div class="toggle-row"><span>${t}</span><button class="btn btn-sm" onclick="state.timers.splice(${i},1);save();renderTimers();">Remove</button></div>`).join("");
+    }
+
     function renderGallery() {
-      const themes = [["FORCE FIELD","linear-gradient(135deg,#0f172a,#2563eb)"],["BLUE FLARE","linear-gradient(135deg,#0284c7,#1e3a8a)"],["RED FLARE","linear-gradient(135deg,#7f1d1d,#dc2626)"],["BRAVE","linear-gradient(135deg,#18181b,#52525b)"],["PURPLE WAVE","linear-gradient(135deg,#4c1d95,#9333ea)"],["CONNECTION","linear-gradient(135deg,#09090b,#334155)"]].map(([n,bg]) => `<div class="theme-card"><div class="theme-thumb" style="background:${bg}">${n}</div><div class="theme-body"><strong>${n}</strong><div class="row" style="margin-top:8px;"><button class="btn btn-sm btn-primary" onclick="copyText('${location.origin}/obs/${n.toLowerCase().replace(/\s+/g,"-")}', 'OBS URL copied')">Copy OBS URL</button></div></div></div>`).join("");
-      document.getElementById("gallery-grid").innerHTML = themes;
+      const items = [["FORCE FIELD","#2563eb"],["BLUE FLARE","#0284c7"],["RED FLARE","#dc2626"],["BRAVE","#18181b"],["PURPLE WAVE","#7c3aed"],["CONNECTION","#0f172a"]];
+      document.getElementById("gallery-list").innerHTML = items.map(([n, c]) => `<div class="ov-card"><div class="ov-thumb" style="background:${c}">${n}</div><div style="padding:10px;"><strong>${n}</strong></div></div>`).join("");
     }
-    function setRevTab(name) { document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.textContent === name)); document.getElementById("rev-panel").innerHTML = `<strong>${name}</strong><p class="muted" style="margin-top:6px;">No ${name.toLowerCase()} records yet.</p>`; }
-    document.querySelectorAll(".nav-btn[data-view]").forEach(btn => btn.addEventListener("click", () => switchView(btn.dataset.view)));
-    window.addEventListener("load", () => { loadState(); document.getElementById("ai-engine").value = state.engine; document.getElementById("ai-worker-url").value = state.workerUrl; if (state.entered && state.onboarded) showAppShell(); else if (state.entered) showOnboarding(); });
+
+    document.querySelectorAll(".nav-btn[data-view]").forEach(b => b.addEventListener("click", () => switchView(b.dataset.view)));
+    load();
+    if (state.active) enterHub();
   </script>
 </body>
 </html>
