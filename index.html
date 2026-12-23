@@ -1,895 +1,148 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Creator Home Hub</title>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <style>
-    :root {
-      --bg: #f6f7f9;
-      --surface: #ffffff;
-      --surface-2: #f9fafb;
-      --dark: #09090b;
-      --dark-2: #141418;
-      --border: #e5e7eb;
-      --border-dark: rgba(255, 255, 255, 0.14);
-      --text: #111827;
-      --muted: #6b7280;
-      --brand: #2563eb;
-      --accent: #f97316;
-      --yt: #e11d48;
-      --twitch: #9146ff;
-      --ig: #db2777;
-      --kick: #53fc18;
-      --ease: cubic-bezier(0.22, 1, 0.36, 1);
-    }
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Creator Home Hub</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{font:14px system-ui,sans-serif;background:#f6f8f8;color:#14232b;--c:#2563eb}
+button,input,select,textarea{font:inherit}button{cursor:pointer}.hide{display:none!important}
+#entry{min-height:100vh;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px}
+.logo{width:92px;height:92px;border-radius:50%;background:#16132b;display:grid;place-items:center;margin-bottom:30px}
+.pill{width:260px;max-width:100%;padding:12px;border-radius:30px;border:1px solid #0000;font-weight:700;background:#fff;color:#000}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #dde3e5;display:flex;gap:8px;padding:10px;align-items:center}
+header input{flex:1;min-width:0;border-radius:30px}header b{white-space:nowrap}
+.shell{display:flex;align-items:flex-start}nav{width:220px;flex:none;background:#fff;padding:10px;height:calc(100vh - 60px);overflow:auto;position:sticky;top:60px}
+nav summary{padding:9px 6px;font-weight:800;cursor:pointer;list-style:none;display:flex;justify-content:space-between}summary:after{content:'>';color:#888}details[open]>summary:after{content:'⌄'}
+nav button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:6px}nav button.on{background:var(--g);color:#fff}
+main{flex:1;min-width:0;padding:22px}aside{width:250px;flex:none;padding:14px}
+h1{font-size:24px;color:var(--c);margin-bottom:14px}
+.card{background:#fff;border:1px solid #dde3e5;border-radius:12px;padding:14px;margin-bottom:12px;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.big{font-size:24px;font-weight:800}
+.btn{background:var(--c);color:#fff;border:0;border-radius:30px;padding:9px 16px;margin:4px 4px 0 0;font-weight:700}
+input,select,textarea{width:100%;padding:9px;border:1px solid #cfd8da;border-radius:8px;background:#fff;margin:4px 0 8px}
+input[type=checkbox],input[type=radio]{width:auto;margin-right:6px}label.ck{display:inline-block;margin:4px 14px 4px 0}
+.bars{display:flex;align-items:flex-end;gap:3px;height:140px}.bars i{flex:1;min-height:2px;border-radius:4px 4px 0 0}
+.hb{height:6px;border-radius:4px;margin:3px 0 9px}.muted{color:#5d6b73}img{max-width:100%;border-radius:8px}
+#toast{position:fixed;bottom:16px;left:16px;right:16px;margin:auto;max-width:420px;background:#111;color:#fff;padding:12px;border-radius:10px;z-index:20}
+@media(max-width:1100px){aside{display:none}}
+@media(max-width:800px){nav{position:fixed;z-index:9;left:0;box-shadow:0 8px 30px #0004;display:none}nav.open{display:block}header b,header input{display:none}header .sp{flex:1}main{padding:14px}}
+</style></head><body>
+<section id="entry"><div class="logo"><svg width="62" height="62" viewBox="0 0 64 64"><path fill="#ff8a3d" d="M8 24 32 4l24 20v34H8z"/><path fill="#16132b" d="M25 26l20 12-20 12z"/></svg></div>
+<button class="pill" id="start" onclick="start.classList.add('hide');connect.classList.remove('hide')">Get started</button>
+<div id="connect" class="hide" style="display:flex;flex-direction:column;gap:10px;align-items:center"><h2>Connect with</h2>
+<button class="pill" onclick="login()">Sign in with Google</button><button class="pill" style="background:#f00;color:#fff" onclick="login()">YouTube</button>
+<button class="pill" style="background:#9146ff;color:#fff" onclick="soon('Twitch')">Twitch</button><button class="pill" style="background:#e1306c;color:#fff" onclick="soon('Instagram')">Instagram</button>
+<button class="pill" style="background:#000;color:#fff;border-color:#fff" onclick="soon('X')">X</button><button class="pill" style="background:#53fc18" onclick="soon('Kick')">Kick</button>
+<button class="pill" style="background:none;color:#aaa" onclick="enter()">Open without login</button></div></section>
+<div id="app" class="hide"><header><button class="btn" onclick="menu.classList.toggle('open')">☰</button><b>Creator Home Hub</b><input placeholder="Search menu" oninput="find(this.value)"><span class="sp"></span><button class="btn" style="background:#7c3aed" onclick="go('upload')">Upload</button><button class="btn" style="background:#db2777" onclick="go('studio')">AI Studio</button></header>
+<div class="shell"><nav id="menu"></nav><main id="main"></main><aside><div class="card"><b>✨ AI alerts</b><p id="alert" class="muted"></p></div><div class="card"><b>⚡ Quick actions</b><br><button class="btn" onclick="go('content')">Fix old videos</button><button class="btn" onclick="go('comments')">Reply to comments</button></div><div class="card"><b>🔗 Connections</b><p id="conn">YouTube: not connected</p></div></aside></div></div>
+<div id="toast" class="hide"></div>
+<script>
+const CLIENT_ID='690084984765-5kq4nia32juo398j04amkgic4gvc7hev.apps.googleusercontent.com';
+const WORKER='https://creatorhomehub.roxxgaming56.workers.dev';
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const COL=['#2563eb','#db2777','#f59e0b','#16a34a','#7c3aed','#0891b2','#dc2626'];
+let db={};try{db=JSON.parse(localStorage.chh||'{}')}catch(e){}
+const save=()=>{try{localStorage.chh=JSON.stringify(db)}catch(e){toast('Could not save')}};
+const list=k=>((db.lists??={})[k]??=[]);
+let token='',ch=null,cur='dash',bot=null,tt;
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),4500)};
+const soon=n=>toast(n+' is not connected yet: it needs its own developer app and server.');
+const log=t=>{(db.log??=[]).push({t,at:Date.now()});save()};
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-    }
-    .hidden { display: none !important; }
+const NAV=[['Data & reports','#2563eb','dash:🏠 Dashboard,activity:📈 Activity feed,revhist:💵 Revenue history'],
+['Upload with AI','#7c3aed','upload:☁️ AI upload,ytapi:▶️ YouTube API,gemini:✨ Gemini API,local:🖥️ Local AI connect'],
+['YouTube Studio','#dc2626','studio_dash:📺 Studio dashboard,content:🎬 Content,analytics:📊 Analytics,insights:🧭 Content insights,audience:👥 Audience,research:🔎 Research,report:⏱️ AI work report,comments:💬 Comments,revenue:💰 Revenue,coach:🎓 AI growth coach,studio:🤖 AI Studio,check:🛡️ Channel check,grow:🚀 Grow views'],
+['Streaming tools','#0891b2','overlays:🖼️ Overlays,gallery:🎨 Overlays gallery,elements:🧩 Elements,apps:💻 Desktop apps,livebot:🤖 Live chat bot'],
+['Sponsorships','#d97706','campaigns:⭐ Campaigns,payouts:🏦 Payouts'],
+['Revenue','#16a34a','tipping:🪙 Tipping settings,merch:👕 Merch'],
+['Chatbot','#db2777','commands:❗ Chat commands,modules:🧩 Modules,timers:⏲️ Timers,counters:#️⃣ Counters,spam:🚫 Spam filters,banned:⛔ Banned words,quotes:❝ Quotes'],
+['Other','#475569','profile:👤 Profile page']];
+const items=g=>g[2].split(',').map(x=>x.split(':')).concat((db.mods||[]).filter(m=>m.g===g[0]).map(m=>['mod'+m.id,'🧩 '+m.n]));
+function nav(){$('menu').innerHTML=NAV.map(g=>{const it=items(g);return `<details style="--g:${g[1]}" ${it.some(i=>i[0]===cur)?'open':''}><summary style="color:${g[1]}">${g[0]}</summary>${it.map(([id,l])=>`<button class="${id===cur?'on':''}" onclick="go('${id}')">${esc(l)}</button>`).join('')}</details>`}).join('')}
+function find(q){document.querySelectorAll('#menu details').forEach(d=>{let n=0;d.querySelectorAll('button').forEach(b=>{const m=b.textContent.toLowerCase().includes(q.toLowerCase());b.classList.toggle('hide',!m);n+=m});if(q)d.open=n>0})}
+function enter(){$('entry').classList.add('hide');$('app').classList.remove('hide');const h=new Date().getHours();$('alert').textContent=h>=9&&h<11?'Daily check time: review old videos and unanswered comments.':'Daily check: 9 to 11 AM while this site is open. Nothing changes without your approval.';go(cur)}
 
-    /* ================= 1. ENTRY & CONNECT WITH ================= */
-    #entry-screen {
-      min-height: 100vh;
-      background: #000000;
-      color: #ffffff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px 16px;
-      text-align: center;
-    }
-    .chh-logo {
-      width: 68px;
-      height: 68px;
-      border-radius: 999px;
-      background: #111118;
-      border: 2px solid rgba(255, 255, 255, 0.12);
-      display: grid;
-      place-items: center;
-      margin: 0 auto 18px;
-    }
-    .entry-title {
-      font-size: clamp(28px, 5vw, 42px);
-      font-weight: 900;
-      letter-spacing: -0.03em;
-      margin-bottom: 10px;
-    }
-    .entry-sub {
-      color: #a1a1aa;
-      max-width: 440px;
-      font-size: 14px;
-      line-height: 1.5;
-      margin-bottom: 24px;
-    }
-    .btn {
-      border: 1px solid var(--border);
-      background: #ffffff;
-      color: var(--text);
-      padding: 9px 14px;
-      border-radius: 9px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-primary { background: var(--brand); color: #fff; border-color: var(--brand); }
-    .btn-dark { background: #ffffff; color: #000000; border: none; padding: 13px 28px; border-radius: 999px; font-size: 15px; font-weight: 800; }
-    .btn-sm { padding: 6px 10px; font-size: 12px; }
+function login(){if(!window.google?.accounts)return toast('Google script not loaded yet. Try again.');
+google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.force-ssl https://www.googleapis.com/auth/yt-analytics.readonly https://www.googleapis.com/auth/yt-analytics-monetary.readonly',callback:async r=>{if(!r.access_token)return toast('Sign-in failed');token=r.access_token;try{ch=(await yt('channels?part=snippet,statistics,contentDetails&mine=true')).items?.[0];if(!ch)throw Error('No YouTube channel on this account');$('conn').textContent='YouTube: '+ch.snippet.title;enter()}catch(e){toast(e.message)}}}).requestAccessToken()}
+async function api(url,o={}){if(!token)throw Error('Sign in with Google first');const r=await fetch(url,{...o,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json',...o.headers}});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error?.message||'Error '+r.status);return d}
+const yt=(p,o)=>api('https://www.googleapis.com/youtube/v3/'+p,o);
+const day=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
+const report=q=>api(`https://youtubeanalytics.googleapis.com/v2/reports?ids=channel==MINE&startDate=${day(28)}&endDate=${day(0)}&${q}`).then(d=>d.rows||[]);
+async function videos(){const p=await yt('playlistItems?part=contentDetails&maxResults=25&playlistId='+ch.contentDetails.relatedPlaylists.uploads);const ids=p.items.map(i=>i.contentDetails.videoId);return ids.length?(await yt('videos?part=snippet,statistics,status&id='+ids)).items:[]}
 
-    /* Connect With Stack (Matches PDF page 2) */
-    #connect-panel {
-      width: 100%;
-      max-width: 360px;
-      display: none;
-      flex-direction: column;
-      gap: 12px;
-      margin-top: 8px;
-    }
-    #connect-panel.open { display: flex; }
-    .connect-heading { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
-    .pill-btn {
-      width: 100%;
-      padding: 13px 16px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      font-size: 14.5px;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-    .pill-google { background: #ffffff; color: #09090b; }
-    .pill-yt { background: #ff0000; color: #ffffff; border-color: #ff0000; }
-    .pill-twitch { background: #9146ff; color: #ffffff; border-color: #9146ff; }
-    .pill-ig { background: #e1306c; color: #ffffff; border-color: #e1306c; }
-    .pill-x { background: #000000; color: #ffffff; border-color: #ffffff; }
-    .pill-kick { background: #53fc18; color: #000000; border-color: #53fc18; }
-    #oauth-status { font-size: 12px; color: #fca5a5; margin-top: 6px; min-height: 18px; }
+async function ai(prompt){const local=db.provider==='ollama';const r=await fetch(local?(db.localUrl||'http://localhost:11434')+'/api/generate':(db.worker||WORKER)+'/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(local?{model:db.localModel||'llama3.2',prompt,stream:false}:{provider:'gemini',model:db.model||'gemini-2.5-flash',prompt})});const d=await r.json();const t=local?d.response:d.reply;if(!t)throw Error(d.error||'AI gave no reply');return t}
+const run=async f=>{try{await f()}catch(e){toast(e.message)}};
 
-    /* ================= 2. APP SHELL ================= */
-    #app-shell { display: none; min-height: 100vh; flex-direction: column; }
-    #app-shell.active { display: flex; }
+const card=(t,v)=>`<div class="card"><div class="muted">${t}</div><div class="big">${esc(v)}</div></div>`;
+const bars=(t,a)=>`<div class="card"><b>${t}</b><div class="bars">${a.map((r,i)=>`<i title="${esc(r[0])}: ${r[1]}" style="height:${100*r[1]/Math.max(1,...a.map(x=>x[1]))}%;background:${COL[i%7]}"></i>`).join('')}</div></div>`;
+const hbars=(t,a)=>{const m=Math.max(1,...a.map(r=>r[1]));return `<div class="card"><b>${t}</b>${a.map((r,i)=>`<div>${esc(r[0])}: ${Math.round(r[1]*10)/10}</div><div class="hb" style="width:${100*r[1]/m}%;background:${COL[i%7]}"></div>`).join('')||'<p class="muted">Not enough data</p>'}</div>`};
 
-    .topbar {
-      height: 56px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 12px;
-      gap: 10px;
-      position: sticky;
-      top: 0;
-      z-index: 60;
-    }
-    .tb-left { display: flex; align-items: center; gap: 8px; }
-    .search-bar {
-      flex: 1;
-      max-width: 340px;
-      padding: 7px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      font-size: 12.5px;
-    }
-    .tb-right { display: flex; align-items: center; gap: 8px; }
+/* saved lists: add and delete */
+const LISTS={activity:'Note an event',revhist:'Amount and note, e.g. 100 tip',payouts:'Amount and note',campaigns:'Sponsor and deal',merch:'Product and price',overlays:'Overlay name and URL',elements:'Element name and URL',commands:'!discord = your reply',timers:'Minutes = message, e.g. 10 = Please subscribe',banned:'Word to flag',quotes:'Quote'};
+function lists(k){return `<div class="card"><input id="item" placeholder="${esc(LISTS[k])}"><button class="btn" onclick="addItem('${k}')">Add</button></div>`+list(k).map((v,i)=>`<div class="card">${esc(v)} <button class="btn" onclick="delItem('${k}',${i})">Delete</button></div>`).join('')+(['revhist','payouts'].includes(k)?card('Total of your entries',list(k).reduce((s,v)=>s+(parseFloat(v)||0),0)):'')}
+function addItem(k){const v=$('item').value.trim();if(v){list(k).push(v);save();go(k)}}
+function delItem(k,i){list(k).splice(i,1);save();go(k)}
+const field=(k,label,def='')=>`<label>${label}<input value="${esc(db[k]??def)}" onchange="db.${k}=this.value;save();toast('Saved')"></label>`;
+const checks=(k,a)=>a.map(n=>`<div><label class="ck"><input type="checkbox" ${db[k+n]?'checked':''} onchange="db['${k+n}']=this.checked;save()">${n}</label></div>`).join('');
+const ask=(intro,def)=>`<div class="card"><textarea id="q" rows="3">${def}</textarea><button class="btn" onclick="askAI('${intro}')">Ask AI</button><p id="ans" style="white-space:pre-wrap"></p></div>`;
+const askAI=intro=>run(async()=>{$('ans').textContent='Thinking...';let ctx='';if(token)ctx=' My videos: '+(await videos()).map(v=>v.snippet.title+' ('+v.statistics.viewCount+' views)').join('; ');const out=$('ans');out.textContent=await ai(intro+': '+$('q').value+ctx);log(intro)});
 
-    .shell-grid {
-      display: flex;
-      flex: 1;
-      min-height: calc(100vh - 56px);
-    }
+const PAGES={
+dash:async()=>{const s=ch?.statistics||{};return `<div class="grid">${card('Subscribers',s.subscriberCount??'—')}${card('Total views',s.viewCount??'—')}${card('Videos',s.videoCount??'—')}${card('Your tip entries',list('revhist').reduce((a,v)=>a+(parseFloat(v)||0),0))}</div>`},
+studio_dash:async()=>PAGES.dash()+'',
+analytics:async()=>{const r=await report('dimensions=day&sort=day&metrics=views,estimatedMinutesWatched,subscribersGained');const sum=i=>r.reduce((a,x)=>a+x[i],0);return `<div class="grid">${card('Views (28 days)',sum(1))}${card('Watch hours',(sum(2)/60).toFixed(1))}${card('Subscribers gained',sum(3))}</div>`+bars('Views per day',r.map(x=>[x[0],x[1]]))+bars('Subscribers per day',r.map(x=>[x[0],x[3]]))},
+insights:async()=>hbars('How viewers find you',await report('dimensions=insightTrafficSourceType&metrics=views&sort=-views')),
+audience:async()=>`<div class="grid">${hbars('Device (views)',await report('dimensions=deviceType&metrics=views&sort=-views'))}${hbars('Top countries',await report('dimensions=country&metrics=views&sort=-views&maxResults=5'))}${hbars('Age %',await report('dimensions=ageGroup&metrics=viewerPercentage'))}${hbars('Gender %',await report('dimensions=gender&metrics=viewerPercentage'))}</div>`,
+revenue:async()=>{const r=await report('dimensions=day&sort=day&metrics=estimatedRevenue');return card('Estimated revenue, 28 days (USD)',r.reduce((a,x)=>a+x[1],0).toFixed(2))+bars('Per day',r)},
+content:async()=>(await videos()).map(v=>`<div class="card"><b>${esc(v.snippet.title)}</b><p class="muted">${v.statistics.viewCount} views · ${v.status.privacyStatus}</p><button class="btn" onclick="fixVideo('${v.id}')">AI: better title</button></div>`).join('')||card('Videos',0),
+comments:async()=>(await yt('commentThreads?part=snippet&maxResults=20&allThreadsRelatedToChannelId='+ch.id)).items.map(t=>{const c=t.snippet.topLevelComment.snippet,id=t.id;return `<div class="card"><b>${esc(c.authorDisplayName)}</b><p>${esc(c.textDisplay.replace(/<[^>]+>/g,' '))}</p><textarea id="r${id}" placeholder="Reply"></textarea><button class="btn" onclick="draft('${id}',this)">AI draft</button><button class="btn" onclick="reply('${id}')">Send</button></div>`}).join('')||card('Comments',0),
+research:async()=>`<div class="card"><input id="q" placeholder="Topic"><button class="btn" onclick="research()">Search</button></div><div id="ans" class="grid"></div>`,
+report:async()=>{const l=db.log||[],days=[...Array(7)].map((_,i)=>{const d=new Date(Date.now()-(6-i)*864e5).toDateString();return[d,l.filter(x=>new Date(x.at).toDateString()===d).length]});return card('AI tasks and uploads logged',l.length)+bars('Last 7 days',days)+hbars('By task',Object.entries(l.reduce((a,x)=>(a[x.t]=(a[x.t]||0)+1,a),{})))},
+coach:async()=>ask('Act as a YouTube growth coach','How can I grow and keep subscribers?'),
+grow:async()=>ask('Give video ideas to get more views','Gaming channel'),
+check:async()=>ask('Find problems in my channel and how to fix them','Titles, descriptions, consistency'),
+studio:async()=>{const s=+ch?.statistics.subscriberCount||0;return card('Subscribers towards 1,000',s+' / 1000')+`<div class="card muted">Ad revenue: 1,000 subscribers + 4,000 watch hours or 10M Shorts views. New applicants from 1 Feb 2027: 8,000 hours or 20M.</div><div class="card">${checks('ai_',['Improve old titles','Update descriptions','Make new thumbnails','Reply to comments'])}</div>`+ask('Monetization plan','What should I change to qualify?')},
+upload:async()=>`<div class="card"><label>Video file<input id="file" type="file" accept="video/*"></label><label>Topic for AI<input id="topic"></label><button class="btn" onclick="generate()">Generate title, description, tags</button><button class="btn" onclick="thumb()">Make thumbnail</button></div>
+<div class="card"><label>Title<input id="title" maxlength="100"></label><label>Description<textarea id="desc" rows="4"></textarea></label><label>Tags (comma separated)<input id="tags"></label><canvas id="cv" width="1280" height="720" class="hide" style="width:100%"></canvas>
+<label>Category<select id="cat"><option value="20">Gaming</option><option value="22">People and blogs</option><option value="24">Entertainment</option><option value="27">Education</option><option value="28">Science and tech</option></select></label>
+<label>Visibility<select id="vis"><option>private</option><option>unlisted</option><option>public</option></select></label><label>Schedule (optional, stays private until then)<input id="when" type="datetime-local"></label>
+<label class="ck"><input id="kids" type="checkbox">Made for kids</label><label class="ck"><input id="paid" type="checkbox">Paid promotion</label><label class="ck"><input id="synth" type="checkbox">Altered or AI content</label><br><button class="btn" onclick="upload(this)">Upload to YouTube</button><p id="prog"></p></div>`,
+ytapi:async()=>`<div class="card"><p>${ch?'Connected: '+esc(ch.snippet.title):'Not connected'}</p><button class="btn" onclick="login()">Connect YouTube</button></div>`,
+gemini:async()=>`<div class="card">${field('worker','Worker URL',WORKER)}${field('model','Model','gemini-2.5-flash')}<button class="btn" onclick="health()">Test</button></div>`,
+local:async()=>`<div class="card"><label>AI to use<select onchange="db.provider=this.value;save()"><option value="gemini">Gemini</option><option value="ollama" ${db.provider==='ollama'?'selected':''}>Ollama on this computer</option></select></label>${field('localUrl','Ollama address','http://localhost:11434')}${field('localModel','Model','llama3.2')}<button class="btn" onclick="run(async()=>toast(await ai('Say hello')))">Test</button></div>`,
+livebot:async()=>`<div class="card"><p>Replies to your Chat commands and posts Timers in your active YouTube live chat, while this tab is open. Banned words are flagged here.</p><button class="btn" onclick="startBot()">Start bot</button><button class="btn" onclick="stopBot()">Stop</button></div><div id="chat" class="card">Chat appears here</div>`,
+gallery:async()=>'<div class="grid">'+['FORCE FIELD','BLUE FLARE','BRAVE','NEON'].map((n,i)=>`<div class="card"><div style="height:90px;border-radius:8px;background:linear-gradient(135deg,#111,${COL[i]});color:#fff;display:grid;place-items:center">${n}</div><button class="btn" onclick="list('overlays').push('${n}');save();toast('Added to Overlays')">Add</button></div>`).join('')+'</div>',
+apps:async()=>`<div class="card">Get OBS Studio from <a href="https://obsproject.com" target="_blank">obsproject.com</a></div>`,
+tipping:async()=>`<div class="card">${field('tipLink','Your tip link (UPI, PayPal, etc.)')}</div>`,
+counters:async()=>`<div class="card"><div class="big">${db.count||0}</div><button class="btn" onclick="db.count=(db.count||0)+1;save();go('counters')">+1</button><button class="btn" onclick="db.count=(db.count||0)-1;save();go('counters')">-1</button></div>`,
+spam:async()=>`<div class="card">${checks('spam_',['Caps','Links'])}<p class="muted">Matching live chat messages are flagged while the bot runs.</p></div>`,
+modules:async()=>`<div class="card"><input id="mn" placeholder="Module name"><button class="btn" onclick="addMod()">Add module</button></div>`+(db.mods||[]).map((m,i)=>`<div class="card">${esc(m.n)} (${m.g}) <button class="btn" onclick="db.mods.splice(${i},1);save();go('modules')">Delete</button></div>`).join(''),
+profile:async()=>`<div class="card">${field('pTitle','Page title','Creator Home Hub')}${field('pWeb','Website')}${field('pDiscord','Discord')}${field('pInsta','Instagram')}</div>`};
 
-    /* Sidebar with > arrows */
-    .sidebar {
-      width: 240px;
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      padding: 10px 8px 40px;
-      position: sticky;
-      top: 56px;
-      height: calc(100vh - 56px);
-      overflow-y: auto;
-      flex-shrink: 0;
-    }
-    .sidebar.collapsed { display: none; }
-    .nav-btn {
-      width: 100%;
-      border: none;
-      background: transparent;
-      text-align: left;
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-size: 12.5px;
-      color: #374151;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .nav-btn:hover { background: var(--surface-2); }
-    .nav-btn.active { background: #eff6ff; color: var(--brand); font-weight: 700; }
-    .nav-sub { padding-left: 20px; }
-    .nav-group-btn {
-      width: 100%;
-      border: none;
-      background: transparent;
-      padding: 9px 10px 5px;
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-    }
-    .nav-group-btn .arrow { font-size: 12px; transition: transform 0.18s var(--ease); }
-    .nav-group-btn[aria-expanded="false"] .arrow { transform: rotate(-90deg); }
-    .nav-group-items.collapsed { display: none; }
+async function go(id){cur=id;nav();$('menu').classList.remove('open');const g=NAV.find(g=>items(g).some(i=>i[0]===id))||NAV[0];const title=items(g).find(i=>i[0]===id)?.[1]||id;document.body.style.setProperty('--c',g[1]);const head=`<h1>${esc(title)}</h1>`,m=$('main');m.innerHTML=head+'Loading...';let h;
+try{if(!ch&&['analytics','insights','audience','revenue','content','comments','research'].includes(id))h=`<div class="card">Sign in to see your real data.<br><button class="btn" onclick="login()">Sign in with Google</button></div>`;else h=LISTS[id]?lists(id):PAGES[id]?await PAGES[id]():`<div class="card"><textarea placeholder="Module notes" onchange="db['${id}']=this.value;save()">${esc(db[id])}</textarea></div>`}catch(e){h=`<div class="card">${esc(e.message)}</div>`}
+if(cur===id)m.innerHTML=head+h}
 
-    /* Main Workspace */
-    .main {
-      flex: 1;
-      padding: 18px;
-      min-width: 0;
-    }
-    .view { display: none; }
-    .view.active { display: block; }
+const generate=()=>run(async()=>{const topic=$('topic').value||$('file').files[0]?.name;if(!topic)return toast('Choose a video or type a topic');toast('Generating...');const t=await ai('Reply only with JSON {"title":"","description":"","tags":""} for a YouTube video about: '+topic+'. Include hashtags in description; tags comma separated.');const j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));$('title').value=j.title;$('desc').value=j.description;$('tags').value=j.tags;log('Title, description, tags')});
+function thumb(){const f=$('file').files[0];if(!f)return toast('Choose a video first');const v=document.createElement('video');v.muted=v.playsInline=true;v.preload='auto';v.src=URL.createObjectURL(f);v.onloadedmetadata=()=>v.currentTime=Math.min(3,v.duration/2);v.onseeked=()=>{const c=$('cv'),x=c.getContext('2d');x.drawImage(v,0,0,1280,720);x.fillStyle='#000a';x.fillRect(0,540,1280,180);x.fillStyle='#ffd400';x.font='bold 70px sans-serif';x.fillText($('title').value||$('topic').value,40,655,1200);c.classList.remove('hide');log('Thumbnail')}}
+const upload=btn=>run(async()=>{const f=$('file').files[0];if(!f||!$('title').value)return toast('Video and title needed');if(!token)throw Error('Sign in with Google first');
+const status={privacyStatus:$('vis').value,selfDeclaredMadeForKids:$('kids').checked,containsSyntheticMedia:$('synth').checked};if($('when').value){status.privacyStatus='private';status.publishAt=new Date($('when').value).toISOString()}
+const meta={snippet:{title:$('title').value,description:$('desc').value,tags:$('tags').value.split(',').map(s=>s.trim()).filter(Boolean),categoryId:$('cat').value},status,paidProductPlacementDetails:{hasPaidProductPlacement:$('paid').checked}};
+const cv=$('cv'),prog=$('prog');btn.disabled=true;try{const s=await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status,paidProductPlacementDetails',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(meta)});if(!s.ok)throw Error((await s.json()).error.message);
+const vid=await new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('PUT',s.headers.get('Location'));x.upload.onprogress=e=>prog.textContent=Math.round(100*e.loaded/e.total)+'%';x.onload=()=>x.status<300?ok(JSON.parse(x.response)):no(Error('Upload failed '+x.status));x.onerror=()=>no(Error('Network error'));x.send(f)});
+log('Upload');prog.textContent='Uploaded: https://youtu.be/'+vid.id;
+if(!cv.classList.contains('hide')){const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.85));await api('https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId='+vid.id,{method:'POST',headers:{'Content-Type':'image/jpeg'},body:b})}}finally{btn.disabled=false}});
+const fixVideo=id=>run(async()=>{const v=(await yt('videos?part=snippet&id='+id)).items[0];const t=(await ai('Reply with one better YouTube title only, under 90 characters, for: '+v.snippet.title)).trim().replace(/^"|"$/g,'').slice(0,100);if(!confirm('Change title to:\n'+t))return;await yt('videos?part=snippet',{method:'PUT',body:JSON.stringify({id,snippet:{...v.snippet,title:t}})});log('Old video fix');go('content')});
+const draft=(id,b)=>run(async()=>{const box=$('r'+id);box.value=await ai('Write a short friendly reply to this YouTube comment: '+b.parentNode.querySelector('p').textContent);log('Comment draft')});
+const reply=id=>run(async()=>{const text=$('r'+id).value.trim();if(!text)return;await yt('comments?part=snippet',{method:'POST',body:JSON.stringify({snippet:{parentId:id,textOriginal:text}})});toast('Reply sent')});
+const research=()=>run(async()=>{const d=await yt('search?part=snippet&type=video&order=viewCount&maxResults=8&publishedAfter='+day(60)+'T00:00:00Z&q='+encodeURIComponent($('q').value));$('ans').innerHTML=d.items.map(v=>`<a class="card" target="_blank" href="https://youtu.be/${v.id.videoId}"><img src="${v.snippet.thumbnails.medium.url}"><br>${esc(v.snippet.title)}</a>`).join('')});
+const health=()=>run(async()=>{const d=await(await fetch((db.worker||WORKER)+'/health')).json();toast(d.geminiConfigured?'Gemini connected':'Worker reached, Gemini key missing')});
+function addMod(){const n=$('mn').value.trim();if(!n)return;const t=n.toLowerCase(),g=/overlay|alert|widget|anim|scene/.test(t)?'Streaming tools':/bot|chat|quote|timer/.test(t)?'Chatbot':/tip|merch|pay/.test(t)?'Revenue':'Other';(db.mods??=[]).push({id:Date.now(),n,g});save();go('modules')}
 
-    /* Desktop Right Rail (Matches Desktop PDF) */
-    .right-rail {
-      width: 260px;
-      background: var(--surface);
-      border-left: 1px solid var(--border);
-      padding: 14px;
-      flex-shrink: 0;
-    }
-    .rail-card {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 12px;
-      font-size: 12.5px;
-    }
-    .rail-title { font-weight: 800; margin-bottom: 6px; font-size: 12.5px; }
-
-    /* Cards & Grids */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 12px;
-    }
-    .page-title { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
-    .muted { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
-    .kpi-val { font-size: 22px; font-weight: 800; margin-top: 4px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-    .stack { display: flex; flex-direction: column; gap: 10px; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
-    input, select, textarea {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--surface-2);
-      font-size: 12.5px;
-    }
-    .toggle-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 9px 0;
-      border-bottom: 1px solid #f1f5f9;
-      font-size: 13px;
-    }
-    .pill {
-      font-size: 10px;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: #f3f4f6;
-      color: #4b5563;
-      font-weight: 700;
-    }
-
-    /* Graph Animations */
-    @keyframes barGrow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-    .bar-wrap {
-      display: flex;
-      align-items: flex-end;
-      gap: 6px;
-      height: 130px;
-      padding-top: 12px;
-    }
-    .bar {
-      flex: 1;
-      border-radius: 5px 5px 0 0;
-      min-height: 4px;
-      transform-origin: bottom;
-      animation: barGrow 0.6s var(--ease) both;
-    }
-    .svg-chart { width: 100%; height: 120px; }
-    .svg-line {
-      fill: none;
-      stroke-width: 3;
-      stroke-dasharray: 900;
-      stroke-dashoffset: 900;
-      transition: stroke-dashoffset 1s var(--ease);
-    }
-    .svg-line.ready { stroke-dashoffset: 0; }
-
-    /* Overlays Gallery */
-    .gallery-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-    .ov-card {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-      background: #fff;
-      cursor: pointer;
-    }
-    .ov-thumb {
-      height: 100px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      font-weight: 900;
-      letter-spacing: 0.04em;
-    }
-    @keyframes pulseGlow { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.25); } }
-    .ov-anim .ov-thumb { animation: pulseGlow 2.4s ease-in-out infinite; }
-    .ov-meta { padding: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; }
-
-    #toast {
-      position: fixed;
-      right: 16px;
-      bottom: 16px;
-      background: var(--dark);
-      color: #fff;
-      padding: 10px 14px;
-      border-radius: 9px;
-      font-size: 12.5px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s;
-      z-index: 300;
-    }
-    #toast.show { opacity: 1; }
-
-    @media (max-width: 1024px) {
-      .right-rail { display: none; }
-    }
-    @media (max-width: 820px) {
-      .sidebar { position: fixed; left: 0; z-index: 120; box-shadow: 0 12px 30px rgba(0,0,0,0.18); }
-      .kpi-grid, .grid-2, .grid-3, .gallery-grid { grid-template-columns: 1fr; }
-      .search-bar { display: none; }
-    }
-  </style>
-</head>
-<body>
-  <!-- ================= 1. ENTRY & CONNECT WITH ================= -->
-  <section id="entry-screen">
-    <!-- Creator Home Hub SVG Logo (from PDF) -->
-    <div class="chh-logo">
-      <svg width="38" height="38" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 28L32 10L52 28V50C52 52.2 50.2 54 48 54H16C13.8 54 12 52.2 12 50V28Z" fill="#f97316"/>
-        <polygon points="27,26 42,35 27,44" fill="#111118"/>
-      </svg>
-    </div>
-
-    <div id="entry-intro">
-      <h1 class="entry-title">Creator Home Hub</h1>
-      <p class="entry-sub">Manage YouTube, live chat bot, AI uploads, analytics graphs, and animated overlays in one hub.</p>
-      <button class="btn-dark" onclick="showConnectPanel()">Get started</button>
-    </div>
-
-    <div id="connect-panel">
-      <div class="connect-heading">Connect with</div>
-      <button class="pill-btn pill-google" onclick="startGoogleOAuth()">Sign in with Google</button>
-      <button class="pill-btn pill-yt" onclick="startGoogleOAuth()">YouTube</button>
-      <button class="pill-btn pill-twitch" onclick="toast('Twitch — Coming Soon')">Twitch</button>
-      <button class="pill-btn pill-ig" onclick="enterDashboard('ig-reels')">Instagram</button>
-      <button class="pill-btn pill-x" onclick="toast('X — Coming Soon')">X</button>
-      <button class="pill-btn pill-kick" onclick="toast('Kick — Coming Soon')">Kick</button>
-      <button class="btn btn-sm" style="margin-top:6px;background:transparent;color:#a1a1aa;border-color:rgba(255,255,255,0.2);" onclick="enterDashboard('dashboard')">Preview Dashboard (without login)</button>
-      <div id="oauth-status"></div>
-    </div>
-  </section>
-
-  <!-- ================= 2. APP SHELL ================= -->
-  <div id="app-shell">
-    <header class="topbar">
-      <div class="tb-left">
-        <button class="btn btn-sm" onclick="toggleSidebar()" title="Toggle menu">☰</button>
-        <strong style="font-size:14px;">Creator Home Hub</strong>
-      </div>
-      <input class="search-bar" placeholder="Search videos, tools and settings..." oninput="filterSidebar(this.value)" />
-      <div class="tb-right">
-        <button class="btn btn-sm btn-primary" onclick="switchView('ai-upload')">Upload</button>
-        <button class="btn btn-sm" onclick="switchView('ai-studio')">AI Studio</button>
-        <button class="btn btn-sm" id="top-conn-btn" onclick="backToConnect()">Connect</button>
-      </div>
-    </header>
-
-    <div class="shell-grid">
-      <!-- Left Sidebar -->
-      <aside id="sidebar" class="sidebar">
-        <button class="nav-group-btn" aria-expanded="true" onclick="toggleGroup(this)">
-          <span>Data &amp; reports</span><span class="arrow">&gt;</span>
-        </button>
-        <div class="nav-group-items">
-          <button class="nav-btn active" data-view="dashboard">Dashboard</button>
-          <button class="nav-btn nav-sub" data-view="activity">Activity feed</button>
-          <button class="nav-btn nav-sub" data-view="revenue-history">Revenue history</button>
-        </div>
-
-        <button class="nav-group-btn" aria-expanded="true" onclick="toggleGroup(this)">
-          <span>↑ Upload with AI</span><span class="arrow">&gt;</span>
-        </button>
-        <div class="nav-group-items">
-          <button class="nav-btn nav-sub" data-view="ai-upload">AI upload</button>
-          <button class="nav-btn nav-sub" data-view="yt-api">YouTube API</button>
-          <button class="nav-btn nav-sub" data-view="gemini-api">Gemini API</button>
-          <button class="nav-btn nav-sub" data-view="local-ai">Local AI connect</button>
-        </div>
-
-        <button class="nav-group-btn" aria-expanded="true" onclick="toggleGroup(this)">
-          <span>YouTube Studio</span><span class="arrow">&gt;</span>
-        </button>
-        <div class="nav-group-items">
-          <button class="nav-btn nav-sub" data-view="studio-dash">Studio dashboard</button>
-          <button class="nav-btn nav-sub" data-view="content">Content</button>
-          <button class="nav-btn nav-sub" data-view="analytics">Analytics</button>
-          <button class="nav-btn nav-sub" data-view="content-insights">Content insights</button>
-          <button class="nav-btn nav-sub" data-view="audience">Audience</button>
-          <button class="nav-btn nav-sub" data-view="research">Research</button>
-          <button class="nav-btn nav-sub" data-view="ai-work-report">AI work report</button>
-          <button class="nav-btn nav-sub" data-view="comments">Comments</button>
-          <button class="nav-btn nav-sub" data-view="revenue">Revenue</button>
-          <button class="nav-btn nav-sub" data-view="ai-coach">AI growth coach</button>
-          <button class="nav-btn nav-sub" data-view="ai-studio">AI Studio</button>
-          <button class="nav-btn nav-sub" data-view="channel-check">Channel check</button>
-          <button class="nav-btn nav-sub" data-view="grow-views">Grow views</button>
-        </div>
-
-        <button class="nav-group-btn" aria-expanded="true" onclick="toggleGroup(this)">
-          <span>Streaming tools</span><span class="arrow">&gt;</span>
-        </button>
-        <div class="nav-group-items">
-          <button class="nav-btn nav-sub" data-view="overlays">Overlays</button>
-          <button class="nav-btn nav-sub" data-view="overlays-gallery">Overlays gallery</button>
-          <div id="nav-dyn-overlays"></div>
-          <button class="nav-btn nav-sub" data-view="elements">Elements</button>
-          <button class="nav-btn nav-sub" data-view="desktop-apps">Desktop apps</button>
-          <button class="nav-btn nav-sub" data-view="live-chat-bot">Live chat bot</button>
-        </div>
-
-        <button class="nav-group-btn" aria-expanded="false" onclick="toggleGroup(this)">
-          <span>Sponsorships</span><span class="arrow">&gt;</span>
-        </button>
-        <div class="nav-group-items collapsed">
-          <button class="nav-btn nav-sub" data-view="campaigns">Campaigns</button>
-          <button class="nav-btn nav-sub" data-view="payouts">Payouts</button>
-        </div>
-
-        <button class="nav-group-btn" aria-expanded="false" onclick="toggleGroup(this)">
-          <span>Revenue</span><span class="arrow">&gt;</span>
-        </button>
-        <div class="nav-group-items collapsed">
-          <button class="nav-btn nav-sub" data-view="tipping">Tipping settings</button>
-          <button class="nav-btn nav-sub" data-view="merch">Merch</button>
-          <button class="nav-btn nav-sub" data-view="ig-reels">Instagram Reels <span class="pill">Soon</span></button>
-          <div id="nav-dyn-revenue"></div>
-        </div>
-
-        <button class="nav-group-btn" aria-expanded="true" onclick="toggleGroup(this)">
-          <span>Chatbot</span><span class="arrow">&gt;</span>
-        </button>
-        <div class="nav-group-items">
-          <button class="nav-btn nav-sub" data-view="bot-overview">Overview</button>
-          <button class="nav-btn nav-sub" data-view="bot-commands">Chat commands</button>
-          <button class="nav-btn nav-sub" data-view="bot-modules">Modules</button>
-          <div id="nav-dyn-chatbot"></div>
-          <button class="nav-btn nav-sub" data-view="bot-timers">Timers</button>
-          <button class="nav-btn nav-sub" data-view="bot-counters"># Counters</button>
-          <button class="nav-btn nav-sub" data-view="bot-spam">Spam filters</button>
-          <button class="nav-btn nav-sub" data-view="bot-banned">Banned words</button>
-          <button class="nav-btn nav-sub" data-view="bot-quotes">Quotes</button>
-        </div>
-
-        <button class="nav-group-btn" aria-expanded="true" onclick="toggleGroup(this)">
-          <span>Other</span><span class="arrow">&gt;</span>
-        </button>
-        <div class="nav-group-items">
-          <button class="nav-btn nav-sub" data-view="profile">Profile page</button>
-          <div id="nav-dyn-other"></div>
-        </div>
-      </aside>
-
-      <!-- Main Views -->
-      <main id="views-container" class="main">
-        <section id="view-dashboard" class="view active">
-          <div class="page-title">Dashboard</div>
-          <p class="muted" style="margin-bottom:12px;">This week</p>
-          <div class="kpi-grid">
-            <div class="card"><div class="muted">Subscribers</div><div class="kpi-val" id="k-subs">0</div></div>
-            <div class="card"><div class="muted">Total Views</div><div class="kpi-val" id="k-views">0</div></div>
-            <div class="card"><div class="muted">Videos</div><div class="kpi-val" id="k-vids">0</div></div>
-            <div class="card"><div class="muted">Tips</div><div class="kpi-val">$0</div></div>
-          </div>
-          <div class="card">
-            <div class="row-between"><strong>Status</strong><span class="pill" id="dash-bot-status">Bot status: not in chat</span></div>
-            <div class="muted" style="margin-top:6px;">Members: 0 · Sponsorships: $0 · Super chats: $0</div>
-          </div>
-        </section>
-
-        <section id="view-analytics" class="view">
-          <div class="page-title">Analytics</div>
-          <p class="muted" style="margin-bottom:12px;">Performance after you connect YouTube</p>
-          <div class="grid-2">
-            <div class="card">
-              <strong>48 hour views</strong>
-              <div class="bar-wrap" id="bar-48h"></div>
-            </div>
-            <div class="card">
-              <strong>Views trend</strong>
-              <svg class="svg-chart" viewBox="0 0 400 110">
-                <path id="line-views" class="svg-line" stroke="#7c3aed" d="M 10 95 L 60 95 L 110 18 L 160 90 L 210 88 L 260 80 L 310 62 L 390 66" />
-              </svg>
-            </div>
-          </div>
-        </section>
-
-        <section id="view-ai-upload" class="view">
-          <div class="page-title">AI upload</div>
-          <p class="muted" style="margin-bottom:12px;">Pick a video and let AI write the details</p>
-          <div class="card stack">
-            <div><label>Select a video file</label><input id="yt-file" type="file" accept="video/*" /></div>
-            <div><label>Title</label><input id="yt-title" placeholder="Stream highlight" /></div>
-            <div><label>Description &amp; hashtags</label><textarea id="yt-desc" rows="3"></textarea></div>
-            <div class="row">
-              <button class="btn btn-primary btn-sm" onclick="generateWithGemini()">Generate with AI</button>
-              <span class="muted" id="ai-gen-status"></span>
-            </div>
-          </div>
-        </section>
-
-        <section id="view-gemini-api" class="view">
-          <div class="page-title">Gemini API</div>
-          <div class="card stack">
-            <div><label>Model</label><input id="gem-model" value="gemini-2.5-flash" /></div>
-            <div><label>Worker URL</label><input id="worker-url" value="https://creatorhomehub.roxxgaming56.workers.dev" /></div>
-            <div class="row">
-              <button class="btn btn-primary btn-sm" onclick="testWorkerHealth()">Test Worker /health</button>
-              <span id="health-status" class="muted">Not tested</span>
-            </div>
-          </div>
-        </section>
-
-        <section id="view-overlays-gallery" class="view">
-          <div class="page-title">Overlays gallery</div>
-          <p class="muted" style="margin-bottom:12px;">Themes, alerts and widgets</p>
-          <div class="card"><strong>Animated section</strong></div>
-          <div class="gallery-grid" id="gallery-animated-grid"></div>
-          <div class="card" style="margin-top:12px;"><strong>Static section</strong></div>
-          <div class="gallery-grid" id="gallery-static-grid"></div>
-        </section>
-
-        <section id="view-bot-modules" class="view">
-          <div class="page-title">Modules</div>
-          <p class="muted" style="margin-bottom:12px;">Auto-detects overlays/animated, chatbot, revenue, and adds them to the sidebar.</p>
-          <div class="card stack">
-            <div class="grid-3">
-              <div><label>Module Name</label><input id="mod-name" placeholder="Force Field Flare" /></div>
-              <div><label>Icon</label><input id="mod-icon" value="⚡" /></div>
-              <div>
-                <label>Group</label>
-                <select id="mod-group">
-                  <option value="auto">Auto-detect</option>
-                  <option value="overlays">Overlays</option>
-                  <option value="chatbot">Chatbot</option>
-                  <option value="revenue">Revenue</option>
-                  <option value="other">Other</option>
-                </select>
-              </div>
-            </div>
-            <div class="row">
-              <button class="btn btn-primary btn-sm" onclick="addAutoModule()">Add Module</button>
-              <button class="btn btn-sm" onclick="exportModules()">Export JSON</button>
-            </div>
-            <div id="modules-list"></div>
-          </div>
-        </section>
-
-        <section id="view-bot-counters" class="view">
-          <div class="page-title"># Counters</div>
-          <div class="card row">
-            <span id="counter-val" style="font-size:22px;font-weight:800;">0</span>
-            <button class="btn btn-sm" onclick="bumpCounter(1)">+1</button>
-            <button class="btn btn-sm" onclick="bumpCounter(-1)">-1</button>
-          </div>
-        </section>
-
-        <section id="view-bot-spam" class="view">
-          <div class="page-title">Spam filters</div>
-          <div class="card">
-            <div class="toggle-row"><span>Caps</span><input type="checkbox" /></div>
-            <div class="toggle-row"><span>Links</span><input type="checkbox" /></div>
-            <div class="toggle-row"><span>Emotes</span><input type="checkbox" /></div>
-            <div class="toggle-row"><span>Zalgo</span><input type="checkbox" /></div>
-          </div>
-        </section>
-
-        <!-- Clean placeholder views for all PDF sections -->
-        <section id="view-activity" class="view"><div class="card"><strong>Activity feed</strong><p class="muted">Nothing here yet.</p></div></section>
-        <section id="view-revenue-history" class="view"><div class="card"><strong>Revenue history</strong><p class="muted">Nothing here yet.</p></div></section>
-        <section id="view-yt-api" class="view"><div class="card"><strong>YouTube API</strong><p class="muted">Uses Google OAuth 2.0 Client ID.</p><button class="btn btn-primary btn-sm" style="margin-top:8px;" onclick="startGoogleOAuth()">Connect YouTube</button></div></section>
-        <section id="view-local-ai" class="view"><div class="card"><strong>Local AI connect</strong><p class="muted">Ollama / LM Studio — Coming Soon.</p></div></section>
-        <section id="view-studio-dash" class="view"><div class="card"><strong>Studio dashboard</strong><p class="muted">Connect YouTube to load channel metrics.</p></div></section>
-        <section id="view-content" class="view"><div class="card"><strong>Content</strong><p class="muted">Videos, Shorts and live streams.</p></div></section>
-        <section id="view-content-insights" class="view"><div class="card"><strong>Content insights</strong><p class="muted">Shorts feed vs YouTube search breakdown.</p></div></section>
-        <section id="view-audience" class="view"><div class="card"><strong>Audience</strong><p class="muted">Devices, countries, age and gender.</p></div></section>
-        <section id="view-research" class="view"><div class="card"><strong>Research</strong><p class="muted">Topics and title ideas in your niche.</p></div></section>
-        <section id="view-ai-work-report" class="view"><div class="card"><strong>AI work report</strong><p class="muted">Real values appear after logging AI tasks.</p></div></section>
-        <section id="view-comments" class="view"><div class="card"><strong>Comments</strong><p class="muted">Comments and live chat with AI reply drafts.</p></div></section>
-        <section id="view-revenue" class="view"><div class="card"><strong>Revenue</strong><p class="muted">Estimated revenue: $0.</p></div></section>
-        <section id="view-ai-coach" class="view"><div class="card"><strong>AI growth coach</strong><p class="muted">Ask AI how to grow your channel.</p></div></section>
-        <section id="view-ai-studio" class="view"><div class="card"><strong>AI Studio</strong><p class="muted">Monetization eligibility &amp; channel fix checklist.</p></div></section>
-        <section id="view-channel-check" class="view"><div class="card"><strong>Channel check</strong><p class="muted">Titles, thumbnails, drop-off points, policy checks.</p></div></section>
-        <section id="view-grow-views" class="view"><div class="card"><strong>Grow views</strong><p class="muted">AI ideas to get more views.</p></div></section>
-        <section id="view-overlays" class="view"><div class="card"><strong>Overlays</strong><p class="muted">Full scenes for OBS.</p></div></section>
-        <section id="view-elements" class="view"><div class="card"><strong>Elements</strong><p class="muted">Alert box, chat and goal bar.</p></div></section>
-        <section id="view-desktop-apps" class="view"><div class="card"><strong>Desktop apps</strong><p class="muted">OBS plugin &amp; companion app.</p></div></section>
-        <section id="view-live-chat-bot" class="view"><div class="card"><strong>Live chat bot</strong><p class="muted">Malayalam &amp; English AI replies.</p></div></section>
-        <section id="view-campaigns" class="view"><div class="card"><strong>Campaigns</strong><p class="muted">Nothing here yet.</p></div></section>
-        <section id="view-payouts" class="view"><div class="card"><strong>Payouts</strong><p class="muted">Nothing here yet.</p></div></section>
-        <section id="view-tipping" class="view"><div class="card"><strong>Tipping settings</strong><p class="muted">PayPal: not connected · Stripe: not connected.</p></div></section>
-        <section id="view-merch" class="view"><div class="card"><strong>Merch</strong><p class="muted">Nothing here yet.</p></div></section>
-        <section id="view-ig-reels" class="view"><div class="card"><strong>Instagram Reels</strong><p class="muted">Coming Soon (demo placeholder).</p></div></section>
-        <section id="view-bot-overview" class="view"><div class="card"><strong>Chatbot overview</strong><p class="muted">Messages: 0 · Chatters: 0.</p></div></section>
-        <section id="view-bot-commands" class="view"><div class="card"><strong>Chat commands</strong><p class="muted">Nothing here yet.</p></div></section>
-        <section id="view-bot-timers" class="view"><div class="card"><strong>Timers</strong><p class="muted">Nothing here yet.</p></div></section>
-        <section id="view-bot-banned" class="view"><div class="card"><strong>Banned words</strong><p class="muted">Nothing here yet.</p></div></section>
-        <section id="view-bot-quotes" class="view"><div class="card"><strong>Quotes</strong><p class="muted">Nothing here yet.</p></div></section>
-        <section id="view-profile" class="view"><div class="card"><strong>Profile page</strong><p class="muted">Your public Creator Home Hub page.</p></div></section>
-      </main>
-
-      <!-- Desktop Right Rail -->
-      <aside class="right-rail">
-        <div class="rail-card">
-          <div class="rail-title">AI alerts</div>
-          <div class="muted">Daily check: 9 to 11 AM. Changes wait for your approval.</div>
-        </div>
-        <div class="rail-card stack">
-          <div class="rail-title">↑ Quick actions</div>
-          <button class="btn btn-sm" onclick="switchView('ai-upload')">Upload a video</button>
-          <button class="btn btn-sm" onclick="switchView('ai-studio')">Fix old videos</button>
-          <button class="btn btn-sm" onclick="switchView('comments')">Reply to comments</button>
-        </div>
-        <div class="rail-card">
-          <div class="rail-title">Connections</div>
-          <div class="muted" id="rail-yt">YouTube: not connected</div>
-          <div class="muted">Instagram: coming soon</div>
-          <div class="muted" id="rail-gem">Gemini API: check /health</div>
-        </div>
-      </aside>
-    </div>
-  </div>
-
-  <div id="toast">OK</div>
-
-  <script>
-    const GOOGLE_CLIENT_ID = "690084984765-5kq4nia32juo398j04amkgic4gvc7hev.apps.googleusercontent.com";
-    const STORAGE_MODULES = "chh_modules_v2";
-    const state = {
-      channel: null,
-      subs: 0,
-      views: 0,
-      videos: 0,
-      counter: 0,
-      modules: []
-    };
-
-    try {
-      state.modules = JSON.parse(localStorage.getItem(STORAGE_MODULES) || "[]");
-      if (!Array.isArray(state.modules)) state.modules = [];
-    } catch {
-      state.modules = [];
-    }
-
-    function toast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2200);
-    }
-
-    function showConnectPanel() {
-      document.getElementById("entry-intro").classList.add("hidden");
-      document.getElementById("connect-panel").classList.add("open");
-    }
-
-    function backToConnect() {
-      document.getElementById("app-shell").classList.remove("active");
-      document.getElementById("entry-screen").classList.remove("hidden");
-      showConnectPanel();
-    }
-
-    function enterDashboard(viewId = "dashboard") {
-      document.getElementById("entry-screen").classList.add("hidden");
-      document.getElementById("app-shell").classList.add("active");
-      renderOverlaysAndModules();
-      switchView(viewId);
-    }
-
-    function toggleSidebar() {
-      document.getElementById("sidebar").classList.toggle("collapsed");
-    }
-
-    function toggleGroup(btn) {
-      const expanded = btn.getAttribute("aria-expanded") === "true";
-      btn.setAttribute("aria-expanded", String(!expanded));
-      btn.nextElementSibling?.classList.toggle("collapsed", expanded);
-    }
-
-    function filterSidebar(q) {
-      const s = q.trim().toLowerCase();
-      document.querySelectorAll(".nav-btn").forEach((b) => {
-        b.style.display = !s || b.textContent.toLowerCase().includes(s) ? "" : "none";
-      });
-    }
-
-    function switchView(id) {
-      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === id));
-      document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + id));
-      if (id === "analytics") animateGraphs();
-    }
-
-    function animateGraphs() {
-      const bars = [12, 24, 18, 60, 20, 48, 86, 54, 30, 72];
-      const colors = ["#9146ff", "#2563eb", "#0891b2", "#f59e0b", "#db2777"];
-      document.getElementById("bar-48h").innerHTML = bars
-        .map((h, i) => `<div class="bar" style="height:${h}%;background:${colors[i % colors.length]};animation-delay:${i * 55}ms"></div>`)
-        .join("");
-      const line = document.getElementById("line-views");
-      line.classList.remove("ready");
-      requestAnimationFrame(() => line.classList.add("ready"));
-    }
-
-    function startGoogleOAuth() {
-      const statusEl = document.getElementById("oauth-status");
-      statusEl.textContent = "Opening Google sign-in...";
-      if (!window.google?.accounts?.oauth2) {
-        statusEl.textContent = "Google script failed to load. Check internet/adblock.";
-        return;
-      }
-      const client = google.accounts.oauth2.initTokenClient({
-        client_id: GOOGLE_CLIENT_ID,
-        scope: "openid email profile https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.force-ssl https://www.googleapis.com/auth/yt-analytics.readonly",
-        callback: async (resp) => {
-          if (resp.error || !resp.access_token) {
-            statusEl.textContent = "OAuth error: " + (resp.error || "no_token");
-            return;
-          }
-          try {
-            const r = await fetch("https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&mine=true", {
-              headers: { Authorization: "Bearer " + resp.access_token }
-            });
-            const d = await r.json();
-            if (!r.ok) {
-              statusEl.textContent = "YouTube API error: " + (d.error?.message || r.status);
-              return;
-            }
-            const ch = d.items?.[0];
-            state.channel = ch?.snippet?.title || "YouTube Creator";
-            state.subs = Number(ch?.statistics?.subscriberCount || 0);
-            state.views = Number(ch?.statistics?.viewCount || 0);
-            state.videos = Number(ch?.statistics?.videoCount || 0);
-            document.getElementById("k-subs").textContent = state.subs.toLocaleString();
-            document.getElementById("k-views").textContent = state.views.toLocaleString();
-            document.getElementById("k-vids").textContent = state.videos.toLocaleString();
-            document.getElementById("top-conn-btn").textContent = state.channel;
-            document.getElementById("rail-yt").textContent = "YouTube: " + state.channel;
-            enterDashboard("dashboard");
-            toast("Connected: " + state.channel);
-          } catch {
-            statusEl.textContent = "Network error fetching YouTube channel.";
-          }
-        }
-      });
-      client.requestAccessToken({ prompt: "consent" });
-    }
-
-    async function testWorkerHealth() {
-      const url = document.getElementById("worker-url").value.trim();
-      const out = document.getElementById("health-status");
-      out.textContent = "Testing...";
-      try {
-        const r = await fetch(`${url}/health`);
-        const d = await r.json();
-        out.textContent = d.ok ? `OK (Gemini: ${d.geminiConfigured})` : "Worker error";
-        document.getElementById("rail-gem").textContent = `Gemini API: ${d.geminiConfigured ? "connected" : "missing key"}`;
-      } catch {
-        out.textContent = "Failed to reach Worker";
-      }
-    }
-
-    async function generateWithGemini() {
-      const url = document.getElementById("worker-url").value.trim();
-      const model = document.getElementById("gem-model").value.trim() || "gemini-2.5-flash";
-      const title = document.getElementById("yt-title").value.trim() || "Live Stream";
-      const st = document.getElementById("ai-gen-status");
-      st.textContent = "Generating...";
-      try {
-        const r = await fetch(`${url}/ai`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ provider: "gemini", model, prompt: `Write a short YouTube description and 5 hashtags for: ${title}` })
-        });
-        const d = await r.json();
-        document.getElementById("yt-desc").value = d.reply || d.error || "No reply";
-        st.textContent = d.ok ? "Done" : (d.error || "Error");
-      } catch {
-        st.textContent = "Worker /ai unreachable";
-      }
-    }
-
-    function autoDetect(name, group) {
-      if (group !== "auto") return { group, section: group === "overlays" ? "animated" : "custom" };
-      const t = name.toLowerCase();
-      if (/(anim|flare|force|wave|motion|scene|hud|alert)/.test(t)) return { group: "overlays", section: "animated" };
-      if (/(overlay|widget|frame|border|obs)/.test(t)) return { group: "overlays", section: "static" };
-      if (/(bot|chat|cmd|spam|quote|timer|counter)/.test(t)) return { group: "chatbot", section: "commands" };
-      if (/(tip|rev|merch|pay|stripe)/.test(t)) return { group: "revenue", section: "tips" };
-      return { group: "other", section: "custom" };
-    }
-
-    function addAutoModule() {
-      const name = document.getElementById("mod-name").value.trim();
-      const icon = document.getElementById("mod-icon").value.trim() || "🧩";
-      const rawGroup = document.getElementById("mod-group").value;
-      if (!name) return toast("Enter module name");
-      const det = autoDetect(name, rawGroup);
-      state.modules.push({ id: "mod-" + Date.now(), name, icon, group: det.group, section: det.section });
-      localStorage.setItem(STORAGE_MODULES, JSON.stringify(state.modules));
-      renderOverlaysAndModules();
-      toast(`Added ${name} → ${det.group}/${det.section}`);
-    }
-
-    function renderOverlaysAndModules() {
-      const slots = {
-        overlays: document.getElementById("nav-dyn-overlays"),
-        chatbot: document.getElementById("nav-dyn-chatbot"),
-        revenue: document.getElementById("nav-dyn-revenue"),
-        other: document.getElementById("nav-dyn-other")
-      };
-      Object.values(slots).forEach((el) => { if (el) el.innerHTML = ""; });
-
-      const animGrid = document.getElementById("gallery-animated-grid");
-      const staticGrid = document.getElementById("gallery-static-grid");
-      const defaults = [
-        { name: "FORCE FIELD", icon: "⚡", section: "animated", bg: "linear-gradient(135deg,#0f172a,#2563eb)" },
-        { name: "BLUE FLARE", icon: "🔥", section: "animated", bg: "linear-gradient(135deg,#0284c7,#1e3a8a)" },
-        { name: "BRAVE", icon: "🛡️", section: "static", bg: "linear-gradient(135deg,#18181b,#52525b)" }
-      ];
-      animGrid.innerHTML = defaults.filter((d) => d.section === "animated").map((d) =>
-        `<div class="ov-card ov-anim"><div class="ov-thumb" style="background:${d.bg}">${d.icon} ${d.name}</div><div class="ov-meta"><strong>${d.name}</strong><span class="pill">animated</span></div></div>`
-      ).join("");
-      staticGrid.innerHTML = defaults.filter((d) => d.section === "static").map((d) =>
-        `<div class="ov-card"><div class="ov-thumb" style="background:${d.bg}">${d.icon} ${d.name}</div><div class="ov-meta"><strong>${d.name}</strong><span class="pill">static</span></div></div>`
-      ).join("");
-
-      state.modules.forEach((m) => {
-        const b = document.createElement("button");
-        b.className = "nav-btn nav-sub";
-        b.innerHTML = `<span>${m.icon} ${m.name}</span><span class="pill">${m.section}</span>`;
-        (slots[m.group] || slots.other).appendChild(b);
-
-        if (m.group === "overlays") {
-          const card = `<div class="ov-card ${m.section === "animated" ? "ov-anim" : ""}"><div class="ov-thumb" style="background:linear-gradient(135deg,#111827,#2563eb)">${m.icon} ${m.name}</div><div class="ov-meta"><strong>${m.name}</strong><span class="pill">${m.section}</span></div></div>`;
-          if (m.section === "animated") animGrid.innerHTML += card;
-          else staticGrid.innerHTML += card;
-        }
-      });
-
-      document.getElementById("modules-list").innerHTML = state.modules.map((m, i) =>
-        `<div class="toggle-row"><span>${m.icon} <strong>${m.name}</strong> <span class="muted">(${m.group}/${m.section})</span></span><button class="btn btn-sm" onclick="state.modules.splice(${i},1);localStorage.setItem('${STORAGE_MODULES}',JSON.stringify(state.modules));renderOverlaysAndModules();">Delete</button></div>`
-      ).join("") || `<div class="muted">No custom modules yet.</div>`;
-    }
-
-    function exportModules() {
-      const blob = new Blob([JSON.stringify(state.modules, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "creator-modules.json";
-      a.click();
-    }
-
-    function bumpCounter(d) {
-      state.counter += d;
-      document.getElementById("counter-val").textContent = state.counter;
-    }
-
-    document.querySelectorAll(".nav-btn[data-view]").forEach((btn) => {
-      btn.addEventListener("click", () => switchView(btn.dataset.view));
-    });
-  </script>
-</body>
-</html>
+function stopBot(){if(bot){bot.on=false;clearTimeout(bot.t);bot=null;toast('Bot stopped')}}
+const startBot=()=>run(async()=>{stopBot();const b=(await yt('liveBroadcasts?part=snippet&broadcastStatus=active')).items[0];if(!b)throw Error('No active live stream');const liveChatId=b.snippet.liveChatId,me=bot={on:true};let page='',first=true;const last={};
+const say=m=>yt('liveChat/messages?part=snippet',{method:'POST',body:JSON.stringify({snippet:{liveChatId,type:'textMessageEvent',textMessageDetails:{messageText:m}}})});
+const tick=()=>run(async()=>{const d=await yt(`liveChat/messages?part=snippet,authorDetails&liveChatId=${liveChatId}&pageToken=${page}`);if(!me.on)return;page=d.nextPageToken;
+for(const i of d.items){const m=i.snippet.displayMessage||'',flag=list('banned').some(w=>m.toLowerCase().includes(w.toLowerCase()))||(db.spam_Links&&/https?:/.test(m))||(db.spam_Caps&&m.length>10&&m===m.toUpperCase());if($('chat'))$('chat').insertAdjacentHTML('beforeend',`<p>${flag?'🚩 ':''}<b>${esc(i.authorDetails.displayName)}</b>: ${esc(m)}</p>`);const c=list('commands').map(s=>s.split('=')).find(c=>c[0].trim()===m.trim());if(c&&!first)await say(c.slice(1).join('=').trim())}
+for(const s of list('timers')){const [n,...t]=s.split('=');last[s]??=Date.now();if(+n>0&&Date.now()-last[s]>n*6e4){last[s]=Date.now();await say(t.join('=').trim())}}
+first=false;me.t=setTimeout(tick,Math.max(10000,d.pollingIntervalMillis))});tick();toast('Bot started')});
+</script></body></html>
