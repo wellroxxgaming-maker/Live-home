@@ -240,7 +240,7 @@ navigator.serviceWorker?.addEventListener('message',e=>{go('notify').then(()=>de
 setInterval(dailyCheck,3e5);setTimeout(dailyCheck,4000);
 </script>
 <script>
-const OV=[['start','Starting soon'],['brb','Be right back'],['end','Ending screen'],['frame','Webcam frame'],['lower','Name bar'],['goal','Sub goal bar'],['chat','Live chat alert'],['subs','Subscriber alert']];
+const OV=[['start','Starting soon'],['brb','Be right back'],['end','Ending screen'],['frame','Webcam frame'],['lower','Name bar'],['goal','Sub goal bar'],['bell','Subscribe + bell widget'],['chat','Live chat alert'],['subs','Subscriber alert']];
 const ovUrl=t=>{const u=new URL('overlay.html',location.href);u.searchParams.set('type',t);const x=$('ovt').value.trim();if(x)u.searchParams.set('text',x);u.searchParams.set('color',$('ovc').value.slice(1));if(t==='goal'){u.searchParams.set('now',$('ovn').value||0);u.searchParams.set('max',$('ovm').value||100)}if(t==='chat'||t==='subs'){u.searchParams.set('key',$('ovk').value.trim());u.searchParams.set('video',$('ovv').value.trim());if(ch)u.searchParams.set('channel',ch.id)}return u.href};
 const ovCopy=t=>run(async()=>{await navigator.clipboard.writeText(ovUrl(t));toast('Link copied. Paste it in an OBS Browser source.')});
 const oldGallery=PAGES.gallery;
@@ -273,5 +273,29 @@ PAGES.gallery=async()=>`<div class="card"><b>✨ Make an overlay with Gemini</b>
 PAGES.music=async()=>await library(true,'music')+await prevMusic();
 if(['gallery','music'].includes(cur))go(cur);
 $('main').addEventListener('click',()=>{if(!CHANNEL_URL||!token||db.subAsked)return;db.subAsked=true;save();const d=document.createElement('dialog');d.style.cssText='margin:auto;padding:20px;border:0;border-radius:14px;max-width:320px';d.innerHTML=`<p><b>Enjoying Creator Home Hub?</b><br>Subscribe to our channel (optional).</p><a class="btn" target="_blank" href="${CHANNEL_URL}?sub_confirmation=1">Subscribe</a><button class="btn" onclick="this.closest('dialog').remove()">Later</button>`;document.body.append(d);d.showModal()});
+</script>
+<script>
+const live=src=>`<div style="position:relative;aspect-ratio:16/9;overflow:hidden;background:#222;border-radius:8px"><iframe sandbox="allow-scripts" loading="lazy" src="${esc(src)}" style="position:absolute;width:400%;height:400%;transform:scale(.25);transform-origin:0 0;border:0"></iframe></div>`;
+const CORE=['index.html','overlay.html','privacy.html','terms.html'];
+async function repoFiles(){if(repo)return repo;const base='https://api.github.com/repos/wellroxxgaming-maker/wellroxxgaming-maker.github.io/contents/';
+const all=await Promise.all(['','modules'].map(d=>fetch(base+d,{cache:'no-store'}).then(r=>r.ok?r.json():[]).catch(()=>[])));
+return repo=all.flat().filter(x=>x.type==='file'&&!CORE.includes(x.name.toLowerCase())&&/\.(html?|mp3|wav|ogg|m4a|webm|mp4|gif|png|jpe?g)$/i.test(x.name))}
+async function library(music,page){
+const isM=n=>/\.(mp3|wav|ogg|m4a)$/i.test(n);
+const media=(n,u)=>isM(n)?`<audio controls src="${esc(u)}" style="width:100%"></audio>`:/\.html?$/i.test(n)?live(u):/\.(mp4|webm)$/i.test(n)?`<video src="${esc(u)}" autoplay muted loop playsinline style="width:100%"></video>`:`<img src="${esc(u)}">`;
+let h=`<div class="card"><b>Add your own file</b><input type="file" multiple accept="${music?'audio/*':'.html,video/*,image/*'}" onchange="addFiles(this,'${page}')"><button class="btn" onclick="repo=null;go('${page}')">Refresh</button></div>`;
+for(const x of (await repoFiles()).filter(x=>isM(x.name)===music)){const u=new URL(x.path.split('/').map(encodeURIComponent).join('/'),location.href).href;h+=`<div class="card"><b>${esc(x.name)}</b>${media(x.name,u)}<button class="btn" onclick="copyUrl('${esc(u).replace(/&#39;/g,'%27')}')">Copy OBS link</button></div>`}
+for(const x of (await idb('readonly',s=>s.getAll())).filter(x=>isM(x.name)===music)){const t=x.file.type;h+=`<div class="card"><b>${esc(x.name)}</b>${t==='text/html'?frame(await x.file.text()):media(x.name,URL.createObjectURL(x.file))}<button class="btn" onclick="dl(${x.id})">Download</button><button class="btn" onclick="rm(${x.id},'${page}')">Delete</button></div>`}
+return h}
+const galleryBefore=PAGES.gallery;
+PAGES.gallery=async()=>`<div class="card"><b>Live previews: widgets and stream screens</b></div><div class="grid">${OV.map(([t,n])=>`<div class="card"><b>${n}</b>${live('overlay.html?type='+t+'&demo=1&now=40')}</div>`).join('')}</div>`+await galleryBefore();
+PAGES.dash=async()=>{const s=ch?.statistics||{};let money=0;if(token)try{money=(await report('metrics=estimatedRevenue'))[0]?.[0]||0}catch(e){}
+return `<div class="grid">${card('Subscribers',s.subscriberCount??0)}${card('Total views',s.viewCount??0)}${card('Videos',s.videoCount??0)}${card('Earnings, 28 days (USD)',(+money).toFixed(2))}${card('Your tip entries',list('revhist').reduce((a,v)=>a+(parseFloat(v)||0),0))}</div>
+<div class="card"><b>Monetization</b><p>Subscribers: ${s.subscriberCount??0} / 1000</p><progress max="1000" value="${+s.subscriberCount||0}" style="width:100%"></progress><button class="btn" onclick="go('studio')">Details</button></div>
+<div class="card"><button class="btn" onclick="go('gemini')">✨ Gemini setup</button><button class="btn" onclick="go('coach')">Ask AI coach</button><button class="btn" onclick="go('gallery')">Overlays</button><button class="btn" onclick="go('notify')">Alerts</button><button class="btn" onclick="go('guide')">User guide</button></div>`};
+NAV.find(g=>g[0]==='Other')[2]+=',guide:📘 User guide';
+const GUIDE=[['Start','Tap YouTube, sign in and tick Select all. Sign in again if it expires (about 1 hour).'],['Dashboard','Your channel numbers, earnings and shortcuts.'],['AI upload','Choose a video, generate title and tags, check them, then upload.'],['YouTube Studio','Content, analytics, audience, comments and AI help.'],['Notification centre','Daily check while the site is open. Allow or Deny each change.'],['Overlays gallery','Preview, then Copy link. In OBS add a Browser source, 1920 x 1080.'],['Your own overlays','Upload an HTML file to the GitHub repo (main folder or modules). It appears after a few minutes; tap Refresh.'],['MP3 Music','Add music you have the right to use.'],['Chat bot','Add commands and timers, then Start bot while you are live. Keep this tab open.'],['Gemini','Gemini API page, then Test.'],['Profile','Your page details.']];
+PAGES.guide=async()=>GUIDE.map(([t,d])=>`<div class="card"><b>${t}</b><p>${d}</p></div>`).join('');
+if(['dash','gallery','music','guide'].includes(cur))go(cur);
 </script>
 </body></html>
