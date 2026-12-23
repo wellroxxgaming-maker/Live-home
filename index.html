@@ -35,7 +35,10 @@ input[type=checkbox],input[type=radio]{width:auto;margin-right:6px}label.ck{disp
 <button class="pill" onclick="login()">Sign in with Google</button><button class="pill" style="background:#f00;color:#fff" onclick="login()">YouTube</button>
 <button class="pill" style="background:#9146ff;color:#fff" onclick="soon('Twitch')">Twitch</button><button class="pill" style="background:#e1306c;color:#fff" onclick="soon('Instagram')">Instagram</button>
 <button class="pill" style="background:#000;color:#fff;border-color:#fff" onclick="soon('X')">X</button><button class="pill" style="background:#53fc18" onclick="soon('Kick')">Kick</button>
-<button class="pill" style="background:none;color:#aaa" onclick="enter()">Open without login</button></div></section>
+<button class="pill" style="background:none;color:#aaa" onclick="enter()">Open without login</button></div>
+<p style="max-width:320px;text-align:center;color:#aaa">Creator Home Hub is a dashboard for streamers to manage YouTube videos, analytics, comments, live chat moderation and overlays.</p>
+<p><a style="color:#ff8a3d" href="privacy.html">Privacy Policy</a> | <a style="color:#ff8a3d" href="terms.html">Terms of Service</a></p>
+</section>
 <div id="app" class="hide"><header><button class="btn" onclick="menu.classList.toggle('open')">☰</button><b>Creator Home Hub</b><input placeholder="Search menu" oninput="find(this.value)"><span class="sp"></span><button class="btn" style="background:#7c3aed" onclick="go('upload')">Upload</button><button class="btn" style="background:#db2777" onclick="go('studio')">AI Studio</button></header>
 <div class="shell"><nav id="menu"></nav><main id="main"></main><aside><div class="card"><b>✨ AI alerts</b><p id="alert" class="muted"></p></div><div class="card"><b>⚡ Quick actions</b><br><button class="btn" onclick="go('content')">Fix old videos</button><button class="btn" onclick="go('comments')">Reply to comments</button></div><div class="card"><b>🔗 Connections</b><p id="conn">YouTube: not connected</p></div></aside></div></div>
 <div id="toast" class="hide"></div>
