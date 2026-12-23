@@ -11,7 +11,8 @@ header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #
 header input{flex:1;min-width:0;border-radius:30px}header b{white-space:nowrap}
 .shell{display:flex;align-items:flex-start}nav{width:220px;flex:none;background:#fff;padding:10px;height:calc(100vh - 60px);overflow:auto;position:sticky;top:60px}
 nav summary{padding:9px 6px;font-weight:800;cursor:pointer;list-style:none;display:flex;justify-content:space-between}summary:after{content:'>';color:#888}details[open]>summary:after{content:'⌄'}
-nav button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:6px}nav button.on{background:var(--g);color:#fff}
+nav button{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:6px}nav button.on{background:var(--g);color:#fff}
+.badge{font-size:10px;padding:2px 6px;border-radius:999px;background:#eef2f6;color:#334155;font-weight:700}
 main{flex:1;min-width:0;padding:22px}aside{width:250px;flex:none;padding:14px}
 h1{font-size:24px;color:var(--c);margin-bottom:14px}
 .card{background:#fff;border:1px solid #dde3e5;border-radius:12px;padding:14px;margin-bottom:12px;overflow-wrap:anywhere}
@@ -19,7 +20,10 @@ h1{font-size:24px;color:var(--c);margin-bottom:14px}
 .btn{background:var(--c);color:#fff;border:0;border-radius:30px;padding:9px 16px;margin:4px 4px 0 0;font-weight:700}
 input,select,textarea{width:100%;padding:9px;border:1px solid #cfd8da;border-radius:8px;background:#fff;margin:4px 0 8px}
 input[type=checkbox],input[type=radio]{width:auto;margin-right:6px}label.ck{display:inline-block;margin:4px 14px 4px 0}
-.bars{display:flex;align-items:flex-end;gap:3px;height:140px}.bars i{flex:1;min-height:2px;border-radius:4px 4px 0 0}
+.bars{display:flex;align-items:flex-end;gap:3px;height:140px}.bars i{flex:1;min-height:2px;border-radius:4px 4px 0 0;transform-origin:bottom;animation:barGrow .6s cubic-bezier(.22,1,.36,1) both}
+@keyframes barGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.ov-anim{animation:pulseGlow 2.4s ease-in-out infinite}
+@keyframes pulseGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.22)}}
 .hb{height:6px;border-radius:4px;margin:3px 0 9px}.muted{color:#5d6b73}img{max-width:100%;border-radius:8px}
 #toast{position:fixed;bottom:16px;left:16px;right:16px;margin:auto;max-width:420px;background:#111;color:#fff;padding:12px;border-radius:10px;z-index:20}
 @media(max-width:1100px){aside{display:none}}
@@ -43,7 +47,9 @@ const COL=['#2563eb','#db2777','#f59e0b','#16a34a','#7c3aed','#0891b2','#dc2626'
 let db={};try{db=JSON.parse(localStorage.chh||'{}')}catch(e){}
 const save=()=>{try{localStorage.chh=JSON.stringify(db)}catch(e){toast('Could not save')}};
 const list=k=>((db.lists??={})[k]??=[]);
-let token='',ch=null,cur='dash',bot=null,tt;
+let sess={};try{sess=JSON.parse(sessionStorage.chh_sess||'{}')}catch(e){}
+let token=sess.token||'',ch=sess.ch||null,cur=sess.cur||'dash',bot=null,tt;
+const saveSess=()=>{try{sessionStorage.chh_sess=JSON.stringify({token,ch,cur,entered:true})}catch(e){}};
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),4500)};
 const soon=n=>toast(n+' is not connected yet: it needs its own developer app and server.');
 const log=t=>{(db.log??=[]).push({t,at:Date.now()});save()};
@@ -52,17 +58,35 @@ const NAV=[['Data & reports','#2563eb','dash:🏠 Dashboard,activity:📈 Activi
 ['Upload with AI','#7c3aed','upload:☁️ AI upload,ytapi:▶️ YouTube API,gemini:✨ Gemini API,local:🖥️ Local AI connect'],
 ['YouTube Studio','#dc2626','studio_dash:📺 Studio dashboard,content:🎬 Content,analytics:📊 Analytics,insights:🧭 Content insights,audience:👥 Audience,research:🔎 Research,report:⏱️ AI work report,comments:💬 Comments,revenue:💰 Revenue,coach:🎓 AI growth coach,studio:🤖 AI Studio,check:🛡️ Channel check,grow:🚀 Grow views'],
 ['Streaming tools','#0891b2','overlays:🖼️ Overlays,gallery:🎨 Overlays gallery,elements:🧩 Elements,apps:💻 Desktop apps,livebot:🤖 Live chat bot'],
+['MP3 Music','#0ea5e9','music:🎵 MP3 Music'],
 ['Sponsorships','#d97706','campaigns:⭐ Campaigns,payouts:🏦 Payouts'],
 ['Revenue','#16a34a','tipping:🪙 Tipping settings,merch:👕 Merch'],
 ['Chatbot','#db2777','commands:❗ Chat commands,modules:🧩 Modules,timers:⏲️ Timers,counters:#️⃣ Counters,spam:🚫 Spam filters,banned:⛔ Banned words,quotes:❝ Quotes'],
 ['Other','#475569','profile:👤 Profile page']];
-const items=g=>g[2].split(',').map(x=>x.split(':')).concat((db.mods||[]).filter(m=>m.g===g[0]).map(m=>['mod'+m.id,'🧩 '+m.n]));
-function nav(){$('menu').innerHTML=NAV.map(g=>{const it=items(g);return `<details style="--g:${g[1]}" ${it.some(i=>i[0]===cur)?'open':''}><summary style="color:${g[1]}">${g[0]}</summary>${it.map(([id,l])=>`<button class="${id===cur?'on':''}" onclick="go('${id}')">${esc(l)}</button>`).join('')}</details>`}).join('')}
+
+const RULES=[
+  {g:'MP3 Music',s:'mp3',i:'🎵',re:/mp3|music|audio|song|track|bgm|sound|beat/i},
+  {g:'Streaming tools',s:'animated',i:'⚡',re:/anim|flare|force|wave|motion|scene|hud|alert|overlay|widget|screen/i},
+  {g:'Chatbot',s:'commands',i:'🤖',re:/bot|chat|cmd|quote|timer|counter|spam/i},
+  {g:'Revenue',s:'tips',i:'💰',re:/tip|merch|pay|rev|donor/i}
+];
+function detectMod(name,explicitGroup='auto'){
+  const t=String(name||'').trim();
+  if(explicitGroup&&explicitGroup!=='auto'){
+    const sec=explicitGroup==='MP3 Music'?'mp3':explicitGroup==='Streaming tools'?'animated':'custom';
+    return {g:explicitGroup,s:sec};
+  }
+  const hit=RULES.find(r=>r.re.test(t));
+  return hit?{g:hit.g,s:hit.s}:{g:'Other',s:'custom'};
+}
+
+const items=g=>g[2].split(',').map(x=>x.split(':')).concat((db.mods||[]).filter(m=>m.g===g[0]).map(m=>['mod'+m.id,(m.i||'🧩')+' '+m.n,m.s||'']));
+function nav(){$('menu').innerHTML=NAV.map(g=>{const it=items(g);return `<details style="--g:${g[1]}" ${it.some(i=>i[0]===cur)?'open':''}><summary style="color:${g[1]}">${g[0]}</summary>${it.map(([id,l,sec])=>`<button class="${id===cur?'on':''}" onclick="go('${id}')"><span>${esc(l)}</span>${sec?`<span class="badge">${esc(sec)}</span>`:''}</button>`).join('')}</details>`}).join('')}
 function find(q){document.querySelectorAll('#menu details').forEach(d=>{let n=0;d.querySelectorAll('button').forEach(b=>{const m=b.textContent.toLowerCase().includes(q.toLowerCase());b.classList.toggle('hide',!m);n+=m});if(q)d.open=n>0})}
-function enter(){$('entry').classList.add('hide');$('app').classList.remove('hide');const h=new Date().getHours();$('alert').textContent=h>=9&&h<11?'Daily check time: review old videos and unanswered comments.':'Daily check: 9 to 11 AM while this site is open. Nothing changes without your approval.';go(cur)}
+function enter(){$('entry').classList.add('hide');$('app').classList.remove('hide');if(ch)$('conn').textContent='YouTube: '+ch.snippet.title;const h=new Date().getHours();$('alert').textContent=h>=9&&h<11?'Daily check time: review old videos and unanswered comments.':'Daily check: 9 to 11 AM while this site is open. Nothing changes without your approval.';saveSess();go(cur)}
 
 function login(){if(!window.google?.accounts)return toast('Google script not loaded yet. Try again.');
-google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.force-ssl https://www.googleapis.com/auth/yt-analytics.readonly https://www.googleapis.com/auth/yt-analytics-monetary.readonly',callback:async r=>{if(!r.access_token)return toast('Sign-in failed');token=r.access_token;try{ch=(await yt('channels?part=snippet,statistics,contentDetails&mine=true')).items?.[0];if(!ch)throw Error('No YouTube channel on this account');$('conn').textContent='YouTube: '+ch.snippet.title;enter()}catch(e){toast(e.message)}}}).requestAccessToken()}
+google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.force-ssl https://www.googleapis.com/auth/yt-analytics.readonly https://www.googleapis.com/auth/yt-analytics-monetary.readonly',callback:async r=>{if(!r.access_token)return toast('Sign-in failed');token=r.access_token;try{ch=(await yt('channels?part=snippet,statistics,contentDetails&mine=true')).items?.[0];if(!ch)throw Error('No YouTube channel on this account');$('conn').textContent='YouTube: '+ch.snippet.title;saveSess();enter()}catch(e){toast(e.message)}}}).requestAccessToken()}
 async function api(url,o={}){if(!token)throw Error('Sign in with Google first');const r=await fetch(url,{...o,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json',...o.headers}});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error?.message||'Error '+r.status);return d}
 const yt=(p,o)=>api('https://www.googleapis.com/youtube/v3/'+p,o);
 const day=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
@@ -73,10 +97,9 @@ async function ai(prompt){const local=db.provider==='ollama';const r=await fetch
 const run=async f=>{try{await f()}catch(e){toast(e.message)}};
 
 const card=(t,v)=>`<div class="card"><div class="muted">${t}</div><div class="big">${esc(v)}</div></div>`;
-const bars=(t,a)=>`<div class="card"><b>${t}</b><div class="bars">${a.map((r,i)=>`<i title="${esc(r[0])}: ${r[1]}" style="height:${100*r[1]/Math.max(1,...a.map(x=>x[1]))}%;background:${COL[i%7]}"></i>`).join('')}</div></div>`;
+const bars=(t,a)=>`<div class="card"><b>${t}</b><div class="bars">${a.map((r,i)=>`<i title="${esc(r[0])}: ${r[1]}" style="height:${100*r[1]/Math.max(1,...a.map(x=>x[1]))}%;background:${COL[i%7]};animation-delay:${i*45}ms"></i>`).join('')}</div></div>`;
 const hbars=(t,a)=>{const m=Math.max(1,...a.map(r=>r[1]));return `<div class="card"><b>${t}</b>${a.map((r,i)=>`<div>${esc(r[0])}: ${Math.round(r[1]*10)/10}</div><div class="hb" style="width:${100*r[1]/m}%;background:${COL[i%7]}"></div>`).join('')||'<p class="muted">Not enough data</p>'}</div>`};
 
-/* saved lists: add and delete */
 const LISTS={activity:'Note an event',revhist:'Amount and note, e.g. 100 tip',payouts:'Amount and note',campaigns:'Sponsor and deal',merch:'Product and price',overlays:'Overlay name and URL',elements:'Element name and URL',commands:'!discord = your reply',timers:'Minutes = message, e.g. 10 = Please subscribe',banned:'Word to flag',quotes:'Quote'};
 function lists(k){return `<div class="card"><input id="item" placeholder="${esc(LISTS[k])}"><button class="btn" onclick="addItem('${k}')">Add</button></div>`+list(k).map((v,i)=>`<div class="card">${esc(v)} <button class="btn" onclick="delItem('${k}',${i})">Delete</button></div>`).join('')+(['revhist','payouts'].includes(k)?card('Total of your entries',list(k).reduce((s,v)=>s+(parseFloat(v)||0),0)):'')}
 function addItem(k){const v=$('item').value.trim();if(v){list(k).push(v);save();go(k)}}
@@ -110,15 +133,16 @@ ytapi:async()=>`<div class="card"><p>${ch?'Connected: '+esc(ch.snippet.title):'N
 gemini:async()=>`<div class="card">${field('worker','Worker URL',WORKER)}${field('model','Model','gemini-2.5-flash')}<button class="btn" onclick="health()">Test</button></div>`,
 local:async()=>`<div class="card"><label>AI to use<select onchange="db.provider=this.value;save()"><option value="gemini">Gemini</option><option value="ollama" ${db.provider==='ollama'?'selected':''}>Ollama on this computer</option></select></label>${field('localUrl','Ollama address','http://localhost:11434')}${field('localModel','Model','llama3.2')}<button class="btn" onclick="run(async()=>toast(await ai('Say hello')))">Test</button></div>`,
 livebot:async()=>`<div class="card"><p>Replies to your Chat commands and posts Timers in your active YouTube live chat, while this tab is open. Banned words are flagged here.</p><button class="btn" onclick="startBot()">Start bot</button><button class="btn" onclick="stopBot()">Stop</button></div><div id="chat" class="card">Chat appears here</div>`,
-gallery:async()=>'<div class="grid">'+['FORCE FIELD','BLUE FLARE','BRAVE','NEON'].map((n,i)=>`<div class="card"><div style="height:90px;border-radius:8px;background:linear-gradient(135deg,#111,${COL[i]});color:#fff;display:grid;place-items:center">${n}</div><button class="btn" onclick="list('overlays').push('${n}');save();toast('Added to Overlays')">Add</button></div>`).join('')+'</div>',
+gallery:async()=>{const dyn=(db.mods||[]).filter(m=>m.g==='Streaming tools');const cards=['FORCE FIELD','BLUE FLARE','BRAVE','NEON'].map((n,i)=>`<div class="card ov-anim"><div style="height:90px;border-radius:8px;background:linear-gradient(135deg,#111,${COL[i]});color:#fff;display:grid;place-items:center">${n}</div><button class="btn" onclick="list('overlays').push('${n}');save();toast('Added to Overlays')">Add</button></div>`).concat(dyn.map((m,i)=>`<div class="card ov-anim"><div style="height:90px;border-radius:8px;background:linear-gradient(135deg,#16132b,${COL[(i+2)%7]});color:#fff;display:grid;place-items:center">${esc(m.i||'⚡')} ${esc(m.n)}</div><span class="badge">${esc(m.s||'animated')}</span></div>`));return '<div class="grid">'+cards.join('')+'</div>'},
+music:async()=>{const tracks=(db.mods||[]).filter(m=>m.g==='MP3 Music');return `<div class="card"><b>MP3 Music Section</b><p class="muted">Add MP3 / BGM modules in Modules (Auto-Detect) to auto-place them here.</p></div>`+(tracks.map(m=>`<div class="card"><b>${esc(m.i||'🎵')} ${esc(m.n)}</b> <span class="badge">${esc(m.s||'mp3')}</span>${m.url?`<div><audio controls src="${esc(m.url)}"></audio></div>`:''}</div>`).join('')||`<div class="card muted">No MP3 tracks yet.</div>`)},
 apps:async()=>`<div class="card">Get OBS Studio from <a href="https://obsproject.com" target="_blank">obsproject.com</a></div>`,
 tipping:async()=>`<div class="card">${field('tipLink','Your tip link (UPI, PayPal, etc.)')}</div>`,
 counters:async()=>`<div class="card"><div class="big">${db.count||0}</div><button class="btn" onclick="db.count=(db.count||0)+1;save();go('counters')">+1</button><button class="btn" onclick="db.count=(db.count||0)-1;save();go('counters')">-1</button></div>`,
 spam:async()=>`<div class="card">${checks('spam_',['Caps','Links'])}<p class="muted">Matching live chat messages are flagged while the bot runs.</p></div>`,
-modules:async()=>`<div class="card"><input id="mn" placeholder="Module name"><button class="btn" onclick="addMod()">Add module</button></div>`+(db.mods||[]).map((m,i)=>`<div class="card">${esc(m.n)} (${m.g}) <button class="btn" onclick="db.mods.splice(${i},1);save();go('modules')">Delete</button></div>`).join(''),
+modules:async()=>`<div class="card"><input id="mn" placeholder="Module name (e.g. Force Field Flare / BGM MP3)"><input id="mi" placeholder="Icon (e.g. ⚡ or 🎵)"><input id="mu" placeholder="Optional MP3 / Overlay URL"><select id="mg"><option value="auto">Auto-detect</option><option value="MP3 Music">MP3 Music</option><option value="Streaming tools">Streaming tools</option><option value="Chatbot">Chatbot</option><option value="Revenue">Revenue</option><option value="Other">Other</option></select><button class="btn" onclick="addMod()">Add & Auto-Place</button></div>`+(db.mods||[]).map((m,i)=>`<div class="card">${esc(m.i||'🧩')} <b>${esc(m.n)}</b> <span class="badge">${esc(m.g)} / ${esc(m.s||'custom')}</span> <button class="btn" onclick="db.mods.splice(${i},1);save();go('modules')">Delete</button></div>`).join(''),
 profile:async()=>`<div class="card">${field('pTitle','Page title','Creator Home Hub')}${field('pWeb','Website')}${field('pDiscord','Discord')}${field('pInsta','Instagram')}</div>`};
 
-async function go(id){cur=id;nav();$('menu').classList.remove('open');const g=NAV.find(g=>items(g).some(i=>i[0]===id))||NAV[0];const title=items(g).find(i=>i[0]===id)?.[1]||id;document.body.style.setProperty('--c',g[1]);const head=`<h1>${esc(title)}</h1>`,m=$('main');m.innerHTML=head+'Loading...';let h;
+async function go(id){cur=id;saveSess();nav();$('menu').classList.remove('open');const g=NAV.find(g=>items(g).some(i=>i[0]===id))||NAV[0];const title=items(g).find(i=>i[0]===id)?.[1]||id;document.body.style.setProperty('--c',g[1]);const head=`<h1>${esc(title)}</h1>`,m=$('main');m.innerHTML=head+'Loading...';let h;
 try{if(!ch&&['analytics','insights','audience','revenue','content','comments','research'].includes(id))h=`<div class="card">Sign in to see your real data.<br><button class="btn" onclick="login()">Sign in with Google</button></div>`;else h=LISTS[id]?lists(id):PAGES[id]?await PAGES[id]():`<div class="card"><textarea placeholder="Module notes" onchange="db['${id}']=this.value;save()">${esc(db[id])}</textarea></div>`}catch(e){h=`<div class="card">${esc(e.message)}</div>`}
 if(cur===id)m.innerHTML=head+h}
 
@@ -136,7 +160,7 @@ const draft=(id,b)=>run(async()=>{const box=$('r'+id);box.value=await ai('Write 
 const reply=id=>run(async()=>{const text=$('r'+id).value.trim();if(!text)return;await yt('comments?part=snippet',{method:'POST',body:JSON.stringify({snippet:{parentId:id,textOriginal:text}})});toast('Reply sent')});
 const research=()=>run(async()=>{const d=await yt('search?part=snippet&type=video&order=viewCount&maxResults=8&publishedAfter='+day(60)+'T00:00:00Z&q='+encodeURIComponent($('q').value));$('ans').innerHTML=d.items.map(v=>`<a class="card" target="_blank" href="https://youtu.be/${v.id.videoId}"><img src="${v.snippet.thumbnails.medium.url}"><br>${esc(v.snippet.title)}</a>`).join('')});
 const health=()=>run(async()=>{const d=await(await fetch((db.worker||WORKER)+'/health')).json();toast(d.geminiConfigured?'Gemini connected':'Worker reached, Gemini key missing')});
-function addMod(){const n=$('mn').value.trim();if(!n)return;const t=n.toLowerCase(),g=/overlay|alert|widget|anim|scene/.test(t)?'Streaming tools':/bot|chat|quote|timer/.test(t)?'Chatbot':/tip|merch|pay/.test(t)?'Revenue':'Other';(db.mods??=[]).push({id:Date.now(),n,g});save();go('modules')}
+function addMod(){const n=$('mn').value.trim();if(!n)return;const i=($('mi')?.value||'').trim()||'🧩',u=($('mu')?.value||'').trim(),raw=$('mg')?.value||'auto';const det=detectMod(n,raw);(db.mods??=[]).push({id:Date.now(),n,g:det.g,s:det.s,i,url:u});save();toast(`Auto-placed in ${det.g} (${det.s})`);go('modules')}
 
 function stopBot(){if(bot){bot.on=false;clearTimeout(bot.t);bot=null;toast('Bot stopped')}}
 const startBot=()=>run(async()=>{stopBot();const b=(await yt('liveBroadcasts?part=snippet&broadcastStatus=active')).items[0];if(!b)throw Error('No active live stream');const liveChatId=b.snippet.liveChatId,me=bot={on:true};let page='',first=true;const last={};
@@ -145,4 +169,6 @@ const tick=()=>run(async()=>{const d=await yt(`liveChat/messages?part=snippet,au
 for(const i of d.items){const m=i.snippet.displayMessage||'',flag=list('banned').some(w=>m.toLowerCase().includes(w.toLowerCase()))||(db.spam_Links&&/https?:/.test(m))||(db.spam_Caps&&m.length>10&&m===m.toUpperCase());if($('chat'))$('chat').insertAdjacentHTML('beforeend',`<p>${flag?'🚩 ':''}<b>${esc(i.authorDetails.displayName)}</b>: ${esc(m)}</p>`);const c=list('commands').map(s=>s.split('=')).find(c=>c[0].trim()===m.trim());if(c&&!first)await say(c.slice(1).join('=').trim())}
 for(const s of list('timers')){const [n,...t]=s.split('=');last[s]??=Date.now();if(+n>0&&Date.now()-last[s]>n*6e4){last[s]=Date.now();await say(t.join('=').trim())}}
 first=false;me.t=setTimeout(tick,Math.max(10000,d.pollingIntervalMillis))});tick();toast('Bot started')});
+
+if(sess.entered)enter();
 </script></body></html>
