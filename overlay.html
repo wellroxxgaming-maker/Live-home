@@ -24,10 +24,10 @@ if(type==='chat'){if(!chat){chat=(await get('videos?part=liveStreamingDetails&id
 const d=await get('liveChat/messages?part=snippet,authorDetails&liveChatId='+chat+'&pageToken='+page);page=d.nextPageToken;if(!first)d.items.forEach(i=>add('💬 '+i.authorDetails.displayName+': '+(i.snippet.displayMessage||'')));first=false}
 else{const n=+(await get('channels?part=statistics&id='+q.get('channel'))).items[0].statistics.subscriberCount;if(count!==undefined&&n>count)add('🎉 New subscriber! Total '+n);count=n}
 }catch(e){add(e.message);wait=60000}setTimeout(tick,wait)};
-if(q.get('demo'))add(type==='chat'?'💬 Viewer: Hello bro!':'🎉 New subscriber!');else tick()}
+if(q.get('demo')){const d=()=>add(type==='chat'?'💬 Viewer: Hello bro!':'🎉 New subscriber!');d();setInterval(d,6000)}else tick()}
+else if(type==='bell'){const b=el('.al','🔔 '+(text||'Subscribe & hit the bell'));let i=0;const at=[['40px','auto','auto','40px'],['auto','40px','auto','40px'],['auto','40px','40px','auto'],['40px','auto','40px','auto']];const move=()=>{[b.style.left,b.style.right,b.style.top,b.style.bottom]=at[i++%4];b.style.animation='none';b.offsetWidth;b.style.animation='in .6s both, p 1s infinite'};move();setInterval(move,8000)}
 else if(type==='frame')el('.frame');
 else if(type==='lower')el('.low',text||'Your Channel Name');
 else if(type==='goal'){const n=+q.get('now')||0,m=+q.get('max')||100,g=el('.goal');el('i','',g).style.width=`calc(${Math.min(100,100*n/m)}% - 16px)`;el('span',`${text||'Sub goal'}: ${n} / ${m}`,g)}
 else el('h1',text||{start:'STARTING SOON',brb:'BE RIGHT BACK',end:'THANKS FOR WATCHING'}[type]||'LIVE',el('.full'))
 </script></body></html>
-overlay.html
