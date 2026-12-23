@@ -1,231 +1,33 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Well Roxx Hub — Universal 24/7 Overlay</title>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,1,0" />
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body {
-      background: transparent;
-      color: #fff;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      padding: 16px;
-    }
-
-    :root {
-      --accent: #2563eb;
-      --bg: rgba(15, 23, 42, 0.92);
-      --text: #ffffff;
-      --border: rgba(255, 255, 255, 0.18);
-    }
-
-    .widget {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 14px 20px;
-      background: var(--bg);
-      border: 2px solid var(--accent);
-      border-radius: 14px;
-      color: var(--text);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-      backdrop-filter: blur(8px);
-      animation: popIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-      max-width: 95vw;
-    }
-
-    /* 5 Styles matching index.html */
-    .widget.neon { box-shadow: 0 0 20px var(--accent), inset 0 0 10px rgba(255,255,255,0.08); }
-    .widget.minimal { background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border); border-left: 5px solid var(--accent); border-radius: 8px; }
-    .widget.pill { border-radius: 999px; padding: 11px 24px; }
-    .widget.gaming { clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%); padding: 14px 30px; }
-    .widget.classic { border-radius: 12px; }
-
-    @keyframes popIn {
-      from { opacity: 0; transform: translateY(14px) scale(0.95); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    .icon-box {
-      width: 44px; height: 44px; border-radius: 11px;
-      background: var(--accent); color: #fff;
-      display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0;
-    }
-    .icon-box .material-symbols-rounded { font-size: 25px; }
-
-    .info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-    .label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; opacity: 0.85; display: flex; align-items: center; gap: 6px; }
-    .value { font-size: 22px; font-weight: 900; line-height: 1.1; white-space: nowrap; }
-    .sub { font-size: 12px; opacity: 0.85; }
-
-    /* Goal Bar */
-    .goal-wrap { width: 250px; }
-    .bar-bg { width: 100%; height: 9px; background: rgba(255,255,255,0.2); border-radius: 99px; overflow: hidden; margin-top: 6px; }
-    .bar-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.6s ease; }
-
-    /* Live Dot */
-    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; display: inline-block; animation: pulse 1.4s infinite; }
-    .live-dot.kick { background: #53fc18; }
-    @keyframes pulse { 0%,100%{transform:scale(1);opacity:1;} 50%{transform:scale(1.45);opacity:0.4;} }
-
-    /* Alert Toast */
-    .alert-toast {
-      position: fixed;
-      top: 22px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-150%);
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 99;
-    }
-    .alert-toast.show { transform: translateX(-50%) translateY(0); }
-  </style>
-</head>
-<body>
-
-  <div id="mount"></div>
-
-  <div id="sub-alert" class="widget neon alert-toast">
-    <div class="icon-box"><span class="material-symbols-rounded">notifications_active</span></div>
-    <div class="info">
-      <div class="label" id="alert-label">New Subscriber!</div>
-      <div class="value" id="alert-text">Thanks for Subscribing!</div>
-    </div>
-  </div>
-
-  <script>
-    // === AUTO-SYNCED WITH index.html (localStorage + Defaults) ===
-    const CONFIG = {
-      GOOGLE_CLIENT_ID: localStorage.getItem('google_client_id') || '690084984765-5kq4nia32juo398j04amkgic4gvc7hev.apps.googleusercontent.com',
-      KICK_CLIENT_ID: localStorage.getItem('kick_client_id') || '01MAEN97MJ2YYY12T5WSA9TXSP',
-      YT_API_KEY: localStorage.getItem('yt_api_key') || '',
-      YT_CHANNEL_ID: localStorage.getItem('yt_channel_id') || ''
-    };
-
-    const params = new URLSearchParams(window.location.search);
-    const type = params.get('type') || 'sub';           // sub, alert, goal, chat, timer, status
-    const style = params.get('style') || 'neon';        // neon, minimal, pill, gaming, classic
-    const platform = params.get('platform') || 'yt';    // yt or kick
-    const color = params.get('color') || (platform === 'kick' ? '#53fc18' : '#2563eb');
-    const title = params.get('title') || 'Well Roxx Gaming';
-    const apiKey = params.get('key') || CONFIG.YT_API_KEY;
-    const chId = params.get('channel') || CONFIG.YT_CHANNEL_ID;
-    const goalTarget = Math.max(1, parseInt(params.get('goal') || '1000', 10));
-
-    document.documentElement.style.setProperty('--accent', color);
-    const mount = document.getElementById('mount');
-    const cls = `widget ${style}`;
-    const dotCls = platform === 'kick' ? 'live-dot kick' : 'live-dot';
-    let lastSubs = null;
-
-    function render(data = {}) {
-      const subs = Number(data.subs || 0);
-      const views = Number(data.views || 0);
-      const name = data.name || title;
-      const pTag = platform === 'kick' ? 'KICK' : 'YT';
-
-      if (type === 'sub') {
-        mount.innerHTML = `
-          <div class="${cls}">
-            <div class="icon-box"><span class="material-symbols-rounded">${platform === 'kick' ? 'bolt' : 'group'}</span></div>
-            <div class="info">
-              <div class="label"><span class="${dotCls}"></span>${name} • ${pTag}</div>
-              <div class="value">${subs ? subs.toLocaleString() : 'Live Ready'}</div>
-              <div class="sub">${platform === 'kick' ? 'Followers' : 'Subscribers'}${views ? ' • ' + views.toLocaleString() + ' views' : ''}</div>
-            </div>
-          </div>`;
-      } else if (type === 'alert') {
-        mount.innerHTML = `
-          <div class="${cls}">
-            <div class="icon-box"><span class="material-symbols-rounded">notifications_active</span></div>
-            <div class="info">
-              <div class="label"><span class="${dotCls}"></span>${pTag} Alert Active</div>
-              <div class="value">${platform === 'kick' ? 'Thanks for Following!' : 'Thanks for Subscribing!'}</div>
-              <div class="sub">${name}</div>
-            </div>
-          </div>`;
-      } else if (type === 'goal') {
-        const displaySubs = subs || 680;
-        const pct = Math.min(100, Math.round((displaySubs / goalTarget) * 100));
-        mount.innerHTML = `
-          <div class="${cls}">
-            <div class="icon-box"><span class="material-symbols-rounded">flag</span></div>
-            <div class="info goal-wrap">
-              <div class="label">${pTag} Goal (${pct}%)</div>
-              <div class="value">${displaySubs.toLocaleString()} / ${goalTarget.toLocaleString()}</div>
-              <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
-            </div>
-          </div>`;
-      } else if (type === 'chat') {
-        mount.innerHTML = `
-          <div class="${cls}">
-            <div class="icon-box"><span class="material-symbols-rounded">forum</span></div>
-            <div class="info">
-              <div class="label"><span class="${dotCls}"></span>${pTag} Live Chat Bot</div>
-              <div class="value">!hi • !sub • !rules</div>
-              <div class="sub">Auto-Reply Engine Ready</div>
-            </div>
-          </div>`;
-      } else if (type === 'timer') {
-        mount.innerHTML = `
-          <div class="${cls}">
-            <div class="icon-box"><span class="material-symbols-rounded">schedule</span></div>
-            <div class="info">
-              <div class="label">Reminder</div>
-              <div class="value">Like • Share • Follow</div>
-              <div class="sub">${name}</div>
-            </div>
-          </div>`;
-      } else {
-        mount.innerHTML = `
-          <div class="${cls}">
-            <div class="icon-box"><span class="material-symbols-rounded">podcasts</span></div>
-            <div class="info">
-              <div class="label"><span class="${dotCls}"></span>ON AIR 24/7</div>
-              <div class="value">${name}</div>
-              <div class="sub">${new Date().toLocaleTimeString('en-IN', { hour12: true })}</div>
-            </div>
-          </div>`;
-      }
-    }
-
-    function triggerAlert(label, msg) {
-      const box = document.getElementById('sub-alert');
-      document.getElementById('alert-label').textContent = label || 'New Subscriber!';
-      document.getElementById('alert-text').textContent = msg || 'Thanks for Subscribing!';
-      box.classList.add('show');
-      setTimeout(() => box.classList.remove('show'), 5500);
-    }
-
-    async function syncLiveStats() {
-      if (platform === 'kick' || !apiKey || !chId) { render(); return; }
-      try {
-        const r = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&id=${encodeURIComponent(chId)}&key=${encodeURIComponent(apiKey)}`);
-        const d = await r.json();
-        const ch = d.items && d.items[0];
-        if (!ch) { render(); return; }
-        const subs = Number(ch.statistics.subscriberCount || 0);
-        const views = Number(ch.statistics.viewCount || 0);
-        render({ name: ch.snippet.title, subs, views });
-        if (lastSubs !== null && subs > lastSubs) {
-          triggerAlert('New Subscriber!', `Total: ${subs.toLocaleString()} 🎉`);
-        }
-        lastSubs = subs;
-      } catch (e) {
-        render();
-      }
-    }
-
-    render();
-    syncLiveStats();
-    setInterval(syncLiveStats, 60000);
-    if (type === 'status') setInterval(() => render(), 1000);
-  </script>
-</body>
-</html>
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>CHH Overlay</title><style>
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,sans-serif;color:#fff;background:transparent}
+.full{height:100%;display:grid;place-content:center;text-align:center;background:linear-gradient(120deg,#0b0820,#3b1466,#0b0820,#0a3a55);background-size:300% 300%;animation:bg 8s ease infinite}
+h1{font-size:8vw;margin:0;text-shadow:0 0 25px var(--c);animation:p 2s ease-in-out infinite}
+.frame{position:fixed;inset:10px;border:8px solid var(--c);border-radius:20px;box-shadow:0 0 25px var(--c),inset 0 0 25px var(--c);animation:p 2s infinite}
+.low{position:fixed;left:40px;bottom:40px;padding:16px 34px;background:#000c;border-left:10px solid var(--c);font-size:36px;font-weight:800;animation:in .8s both}
+.goal{position:fixed;left:30px;right:30px;bottom:30px;background:#000c;border-radius:30px;padding:8px;font-size:26px;font-weight:800;text-align:center}
+.goal i{position:absolute;inset:8px auto 8px 8px;background:var(--c);border-radius:30px}.goal span{position:relative;line-height:44px}
+@keyframes bg{50%{background-position:100% 100%}}@keyframes p{50%{filter:brightness(1.5)}}@keyframes in{from{transform:translateX(-120%)}}
+.al{position:fixed;left:40px;bottom:120px;max-width:70%;padding:18px 28px;background:#120c24ee;border:4px solid var(--c);border-radius:18px;font-size:30px;font-weight:800;box-shadow:0 0 30px var(--c);animation:in .6s both}
+</style></head><body><script>
+const q=new URLSearchParams(location.search),type=q.get('type')||'start';
+document.body.style.setProperty('--c',/^[0-9a-f]{6}$/i.test(q.get('color'))?'#'+q.get('color'):'#ff8a3d');
+const el=(c,t,p=document.body)=>{const e=document.createElement(c[0]==='.'?'div':c);if(c[0]==='.')e.className=c.slice(1);if(t)e.textContent=t;return p.appendChild(e)};
+const text=q.get('text');
+if(type==='chat'||type==='subs'){
+const key=q.get('key'),queue=[];let busy=false;
+const show=()=>{if(busy||!queue.length)return;busy=true;const a=el('.al',queue.shift());setTimeout(()=>{a.remove();busy=false;show()},5000)};
+const add=t=>{queue.push(t);if(queue.length>5)queue.shift();show()};
+const get=async p=>{const d=await(await fetch('https://www.googleapis.com/youtube/v3/'+p+'&key='+key)).json();if(d.error)throw Error(d.error.message);return d};
+let chat,page='',first=true,count;
+const tick=async()=>{let wait=type==='chat'?15000:60000;try{
+if(type==='chat'){if(!chat){chat=(await get('videos?part=liveStreamingDetails&id='+q.get('video'))).items[0]?.liveStreamingDetails?.activeLiveChatId;if(!chat)throw Error('No live chat found')}
+const d=await get('liveChat/messages?part=snippet,authorDetails&liveChatId='+chat+'&pageToken='+page);page=d.nextPageToken;if(!first)d.items.forEach(i=>add('💬 '+i.authorDetails.displayName+': '+(i.snippet.displayMessage||'')));first=false}
+else{const n=+(await get('channels?part=statistics&id='+q.get('channel'))).items[0].statistics.subscriberCount;if(count!==undefined&&n>count)add('🎉 New subscriber! Total '+n);count=n}
+}catch(e){add(e.message);wait=60000}setTimeout(tick,wait)};
+if(q.get('demo'))add(type==='chat'?'💬 Viewer: Hello bro!':'🎉 New subscriber!');else tick()}
+else if(type==='frame')el('.frame');
+else if(type==='lower')el('.low',text||'Your Channel Name');
+else if(type==='goal'){const n=+q.get('now')||0,m=+q.get('max')||100,g=el('.goal');el('i','',g).style.width=`calc(${Math.min(100,100*n/m)}% - 16px)`;el('span',`${text||'Sub goal'}: ${n} / ${m}`,g)}
+else el('h1',text||{start:'STARTING SOON',brb:'BE RIGHT BACK',end:'THANKS FOR WATCHING'}[type]||'LIVE',el('.full'))
+</script></body></html>
+overlay.html
